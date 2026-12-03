@@ -39,7 +39,7 @@ let package = Package(
             name: "PDF",
             dependencies: [
                 // Unconditional until SwiftPM resolves mixed trait requests
-                // (rule-codes/Issues#123); the code stays behind #if HTML.
+                // (rule-codes/toolchain-issues#1); the code stays behind #if HTML.
                 .product(name: "HTML", package: "html"),
                 .product(name: "PDF HTML Rendering", package: "pdf-html-render"),
                 .product(name: "File System", package: "file-system"),
