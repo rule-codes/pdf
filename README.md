@@ -1,10 +1,7 @@
 # pdf
 
-Use this package when you want to generate PDF files from Swift, with content written as HTML views or Markdown. Start from `PDF.Document`. If you only need the HTML-to-PDF renderer, use swift-pdf-html-render. If you lay out pages with `PDF.View` and don't need to write files, use swift-pdf-render.
+Use this package for the `PDF` namespace that the PDF packages share. It declares `PDF` and nothing else. To lay out and render pages, use swift-pdf-render (`PDF.Render`); to render HTML and Markdown to PDF, use swift-pdf-html-render. The file format itself is ISO 32000, in swift-iso-32000.
 
 ## Laws
 
-- `PDF.Document` renders its content when it's created, so `pages` is already complete by the time you write the file.
-- A document has an `outline` only if `generateOutline` is true and the content has at least one heading. Otherwise `outline` is nil.
-- Headings count toward the outline however they're written: as HTML views, in Markdown, or nested inside a container such as a header.
-- Text is encoded as WinAnsi, with symbols ZapfDingbats can encode set in that font. Any other character goes through a small fallback map, and anything still unmapped becomes `?`. Text in Cyrillic, Chinese and similar scripts therefore comes out as question marks, and no error is thrown.
+- `PDF` is an uninhabited namespace. A package named `pdf-x` declares `PDF.X` beneath it and depends on this package.
