@@ -7,7 +7,7 @@ extension `PDF.Debug.Crash Tests` {
     @Suite struct DebugCrashInvestigation {
 
         @Test func `font copy destroy cycle`() {
-            var font = PDF.Font.helvetica
+            var font = ISO.`32000`.Font.helvetica
             for _ in 0..<100 {
                 font = font.bold
                 font = font.italic
@@ -17,7 +17,7 @@ extension `PDF.Debug.Crash Tests` {
         }
 
         @Test func `nested inout font assignment`() {
-            struct Inner { var font: PDF.Font = .helvetica }
+            struct Inner { var font: ISO.`32000`.Font = .helvetica }
             struct Middle { var style: Inner = .init() }
             struct Outer { var pdf: Middle = .init() }
             var context = Outer()
