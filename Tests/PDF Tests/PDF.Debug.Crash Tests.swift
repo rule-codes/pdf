@@ -27,7 +27,7 @@ extension `PDF.Debug.Crash Tests` {
 
         #if HTML
             @Test func `markdown plain`() throws {
-                let doc = try PDF.Document(info: .init(title: "T", author: "T")) {
+                let doc = try ISO.`32000`.Document(info: .init(title: "T", author: "T")) {
                     p { "Hello" }
                 }
                 #expect(doc.pages.count >= 1)
@@ -36,7 +36,7 @@ extension `PDF.Debug.Crash Tests` {
 
         #if Markdown
             @Test func `markdown heading`() throws {
-                let doc = try PDF.Document(info: .init(title: "T", author: "T")) {
+                let doc = try ISO.`32000`.Document(info: .init(title: "T", author: "T")) {
                     Markdown { "# Heading" }
                 }
                 #expect(doc.pages.count >= 1)

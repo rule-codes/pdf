@@ -2,19 +2,17 @@ import PDF
 import Testing
 
 #if Markdown
-    extension PDF {
-        enum Test {
-            @Suite struct Unit {}
-        }
+    enum `PDF Tests` {
+        @Suite struct Unit {}
     }
 
-    extension PDF.Test.Unit {
+    extension `PDF Tests`.Unit {
         @Suite
         struct `Markdown to PDF` {
 
             @Test
             func `Basic markdown renders to PDF`() throws {
-                let doc = try PDF.Document(
+                let doc = try ISO.`32000`.Document(
                     info: .init(
                         title: "Markdown Demo",
                         author: "Test Suite"
@@ -61,7 +59,7 @@ import Testing
 
             @Test
             func `Markdown with tables renders to PDF`() throws {
-                let doc = try PDF.Document(
+                let doc = try ISO.`32000`.Document(
                     info: .init(
                         title: "Markdown Table Demo",
                         author: "Test Suite"
@@ -98,7 +96,7 @@ import Testing
             @Test
             func `Complex markdown document renders to PDF`() throws {
 
-                let doc = try PDF.Document(
+                let doc = try ISO.`32000`.Document(
                     info: .init(
                         title: "Technical Documentation",
                         author: "Test Suite"
@@ -137,7 +135,7 @@ import Testing
                         ```swift
                         import PDF
 
-                        let doc = try PDF.Document {
+                        let doc = try ISO.`32000`.Document {
                             H1 { "Hello, PDF!" }
                             Paragraph { "This is my first PDF document." }
                         }
@@ -150,7 +148,7 @@ import Testing
                         ```swift
                         let markdown = Markdown()
 
-                        let doc = try PDF.Document {
+                        let doc = try ISO.`32000`.Document {
                             markdown {
                                 \"\"\"
                                 # My Document
