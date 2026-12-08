@@ -11,4 +11,4 @@ homepage: "https://rule.codes"
 readme:
   family: E
 embedded-target: PDF
-layer: compositions
+class: composition
