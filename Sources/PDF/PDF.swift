@@ -1,1 +1,1 @@
-public typealias PDF = PortableDocumentFormat
+public typealias PDF = `Portable Document Format`
