@@ -1,1 +1,1 @@
-public typealias PDF = `Portable Document Format`
+public enum PDF {}
