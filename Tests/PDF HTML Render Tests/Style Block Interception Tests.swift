@@ -2,7 +2,7 @@
     import Binary
     import Byte
     import Foundation
-    import HTML_Render
+    import WHATWG_HTML_Render
     import ISO_32000_12_Interactive_features
     import ISO_32000_9_Text
     import Ownership

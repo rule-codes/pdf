@@ -1,7 +1,7 @@
 #if HTML
     import Binary
     import Byte
-    import HTML_Render
+    import WHATWG_HTML_Render
     import ISO
     import ISO_32000_12_Interactive_features
     import PDF_Render

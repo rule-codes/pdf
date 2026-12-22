@@ -42,8 +42,7 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/ordinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/binary", branch: "main", traits: ["Serializer"]),
         .package(url: "https://github.com/rule-codes/byte", branch: "main"),
-        .package(url: "https://github.com/rule-codes/html-render", branch: "main"),
-        .package(url: "https://github.com/rule-codes/whatwg-html", branch: "main"),
+        .package(url: "https://github.com/rule-codes/whatwg-html", branch: "main", traits: [.trait(name: "Render", condition: .when(traits: ["HTML"]))]),
         .package(url: "https://github.com/rule-codes/css", branch: "main"),
         .package(url: "https://github.com/rule-codes/w3c-css", branch: "main"),
         .package(url: "https://github.com/rule-codes/dictionary", branch: "main"),
@@ -117,7 +116,7 @@ let package = Package(
         .target(
             name: "PDF HTML Render",
             dependencies: [
-                .product(name: "HTML Render", package: "html-render", condition: .when(traits: ["HTML"])),
+                .product(name: "WHATWG HTML Render", package: "whatwg-html", condition: .when(traits: ["HTML"])),
                 .target(name: "PDF Render"),
                 .product(name: "Copy on Write", package: "copy-on-write", condition: .when(traits: ["HTML"])),
                 .product(name: "Cardinal", package: "cardinal", condition: .when(traits: ["HTML"])),
@@ -169,7 +168,7 @@ let package = Package(
                 .product(name: "ISO", package: "iso", condition: .when(traits: ["HTML"])),
                 .product(name: "Byte", package: "byte", condition: .when(traits: ["HTML"])),
                 .target(name: "PDF HTML Render"),
-                .product(name: "HTML Render", package: "html-render", condition: .when(traits: ["HTML"])),
+                .product(name: "WHATWG HTML Render", package: "whatwg-html", condition: .when(traits: ["HTML"])),
                 .product(name: "Renderer Document", package: "renderer", condition: .when(traits: ["HTML"])),
                 .product(name: "Binary", package: "binary", condition: .when(traits: ["HTML"])),
                 .product(name: "CSS", package: "css", condition: .when(traits: ["HTML"])),

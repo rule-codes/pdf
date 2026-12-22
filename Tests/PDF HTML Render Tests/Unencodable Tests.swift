@@ -1,5 +1,5 @@
 #if HTML
-    import HTML_Render
+    import WHATWG_HTML_Render
     import PDF_Render
     import Testing
 

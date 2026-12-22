@@ -1,6 +1,6 @@
 #if HTML
     import Geometry
-    import HTML_Render
+    import WHATWG_HTML_Render
     public import ISO
     public import ISO_32000_12_Interactive_features
     public import ISO_32000_3_Terms_and_definitions

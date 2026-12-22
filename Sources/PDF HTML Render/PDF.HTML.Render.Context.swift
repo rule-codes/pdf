@@ -8,7 +8,7 @@
     import Dictionary
     import Dictionary_Ordered
     import Geometry
-    import HTML_Render
+    import WHATWG_HTML_Render
     import Hash_Table_Indexed
     import IETF_RFC_3986
     import ISO

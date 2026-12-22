@@ -4,7 +4,7 @@
     import CSS
     import CSS_HTML_Render
     import Foundation
-    import HTML_Render
+    import WHATWG_HTML_Render
     import ISO
     import ISO_32000
     import ISO_32000_12_Interactive_features
