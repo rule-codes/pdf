@@ -1,0 +1,55 @@
+#if Render
+    public import Direction
+    public import Geometry
+    public import ISO
+    public import ISO_32000
+    public import ISO_32000_12_Interactive_features
+    public import ISO_32000_3_Terms_and_definitions
+    public import ISO_32000_8_Graphics
+    public import ISO_32000_9_Text
+    public import Layout
+
+    extension PDF.Render {
+
+        public struct Style: Sendable, Equatable {
+            public var font: ISO.`32000`.Font
+            public var size: ISO.`32000`.UserSpace.Size<1>
+            public var color: ISO.`32000`.Color
+            public var leading: Scale<1, Double>
+            public var markup: ISO.`32000`.Annotation.Text.Markup.Kind?
+            public var rise: ISO.`32000`.UserSpace.Height
+            public var alignment: Direction::Direction.Horizontal.Alignment
+
+            public init(
+                font: ISO.`32000`.Font,
+                size: ISO.`32000`.UserSpace.Size<1>,
+                color: ISO.`32000`.Color,
+                leading: Scale<1, Double>,
+                markup: ISO.`32000`.Annotation.Text.Markup.Kind? = nil,
+                rise: ISO.`32000`.UserSpace.Height = .quantized(0),
+                alignment: Direction::Direction.Horizontal.Alignment = .leading
+            ) {
+                self.font = font
+                self.size = size
+                self.color = color
+                self.leading = leading
+                self.markup = markup
+                self.rise = rise
+                self.alignment = alignment
+            }
+        }
+    }
+
+    extension PDF.Render.Style {
+
+        public var line: Layout<Double, ISO.`32000`.Space>.Line.Box {
+            .init(
+                ascender: font.metrics.ascender(atSize: size),
+                descender: (-font.metrics.descender(atSize: size)),
+                height: size.height * leading
+            )
+        }
+    }
+
+    extension PDF.Render.Style: Swift.Hashable {}
+#endif

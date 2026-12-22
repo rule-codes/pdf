@@ -3,3 +3,5 @@ builder:
   configs:
   - documentation_targets:
     - PDF
+    - PDF Render
+    - PDF HTML Render
