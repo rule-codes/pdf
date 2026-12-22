@@ -3,7 +3,7 @@
 
     extension PDF.HTML.Render.Configuration {
 
-        @frozen public struct Typography: Sendable, Equatable {
+        @frozen public struct Typography: Equatable {
 
             public var sub: PDF.HTML.Render.Configuration.Script
 
@@ -22,4 +22,6 @@
             }
         }
     }
+
+    extension PDF.HTML.Render.Configuration.Typography: Swift.Hashable {}
 #endif

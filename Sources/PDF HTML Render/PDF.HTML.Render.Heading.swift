@@ -6,7 +6,7 @@
 
     extension PDF.HTML.Render {
 
-        @frozen public struct Heading: Sendable {
+        @frozen public struct Heading {
 
             public let level: Int
 
@@ -17,4 +17,7 @@
             public let y: ISO.`32000`.UserSpace.Y
         }
     }
+
+    extension PDF.HTML.Render.Heading: Swift.Equatable {}
+    extension PDF.HTML.Render.Heading: Swift.Hashable {}
 #endif

@@ -8,7 +8,7 @@
 
     extension PDF.HTML.Render.Configuration {
 
-        @frozen public struct Outline: Sendable, Equatable {
+        @frozen public struct Outline: Equatable {
 
             public var expanded: Cardinal
 
@@ -27,4 +27,6 @@
             }
         }
     }
+
+    extension PDF.HTML.Render.Configuration.Outline: Swift.Hashable {}
 #endif

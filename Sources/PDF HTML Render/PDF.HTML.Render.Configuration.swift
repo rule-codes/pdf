@@ -12,7 +12,7 @@
 
     extension PDF.HTML.Render {
 
-        @frozen public struct Configuration: Sendable {
+        @frozen public struct Configuration {
 
             public var paper: ISO.`32000`.UserSpace.Rectangle
 
@@ -152,4 +152,7 @@
             }
         }
     }
+
+    extension PDF.HTML.Render.Configuration: Swift.Equatable {}
+    extension PDF.HTML.Render.Configuration: Swift.Hashable {}
 #endif

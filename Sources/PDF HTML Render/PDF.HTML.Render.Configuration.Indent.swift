@@ -6,7 +6,7 @@
 
     extension PDF.HTML.Render.Configuration {
 
-        @frozen public struct Indent: Sendable, Equatable {
+        @frozen public struct Indent: Equatable {
 
             public var list: ISO.`32000`.UserSpace.Width
 
@@ -25,4 +25,6 @@
             }
         }
     }
+
+    extension PDF.HTML.Render.Configuration.Indent: Swift.Hashable {}
 #endif

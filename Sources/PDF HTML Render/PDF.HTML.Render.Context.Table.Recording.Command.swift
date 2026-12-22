@@ -1,5 +1,4 @@
 #if HTML
-    import Byte
     import Renderer
     import Renderer_Document
 
@@ -14,9 +13,6 @@
             case pageBreak
 
             case setAttribute(name: String, value: String?)
-            case addClass(String)
-            case writeRaw([Byte])
-
             case inlineStyle(Any)
 
             case pushBlock(

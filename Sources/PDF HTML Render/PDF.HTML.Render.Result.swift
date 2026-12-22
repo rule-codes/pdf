@@ -6,7 +6,7 @@
 
     extension PDF.HTML.Render {
 
-        @frozen public struct Result: Sendable {
+        @frozen public struct Result {
 
             public let pages: [ISO.`32000`.Page]
 
@@ -15,4 +15,7 @@
             public let destinations: [String: PDF.HTML.Render.Destination]
         }
     }
+
+    extension PDF.HTML.Render.Result: Swift.Equatable {}
+    extension PDF.HTML.Render.Result: Swift.Hashable {}
 #endif

@@ -177,18 +177,6 @@
                     record(.attribute(set: $0, value: $1))
                     state.value.set(attribute: $0, $1)
                 },
-                addClass: {
-                    record(.class(add: $0))
-                    state.value.add(class: $0)
-                },
-                writeRaw: {
-                    record(.raw($0))
-                    state.value.write(raw: $0)
-                },
-                registerStyle: {
-                    record(.style(register: $0, atRule: $1, selector: $2, pseudo: $3))
-                    return state.value.register(style: $0, atRule: $1, selector: $2, pseudo: $3)
-                },
                 applyInlineStyle: {
                     let handled = state.value.apply(inlineStyle: $0)
 

@@ -54,4 +54,7 @@
             )
         }
     }
+
+    extension PDF.Render.Configuration: Swift.Equatable {}
+    extension PDF.Render.Configuration: Swift.Hashable {}
 #endif

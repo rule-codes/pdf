@@ -3,7 +3,7 @@
 
     extension PDF.HTML.Render.Configuration {
 
-        @frozen public struct Script: Sendable, Equatable {
+        @frozen public struct Script: Equatable {
 
             public var scale: Scale::Scale<1, Double>
 
@@ -15,4 +15,6 @@
             }
         }
     }
+
+    extension PDF.HTML.Render.Configuration.Script: Swift.Hashable {}
 #endif

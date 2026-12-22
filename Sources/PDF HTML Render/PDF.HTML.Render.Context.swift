@@ -105,48 +105,6 @@
     }
 
     extension PDF.HTML.Render.Context {
-
-        mutating func withSavedStyleState(
-            _ body: (inout PDF.HTML.Render.Context) -> Void
-        ) {
-            let snapshot = Style.Snapshot(from: self)
-            body(&self)
-            snapshot.restore(to: &self)
-        }
-    }
-
-    extension PDF.HTML.Render.Context {
-
-        mutating func measureContentHeight(
-            _ render: (inout PDF.HTML.Render.Context) -> Void
-        ) -> ISO.`32000`.UserSpace.Height {
-            let snapshot = Snapshot(from: pdf)
-            let configuration = configuration
-            let pendingBottomMargin = pendingBottomMargin
-
-            return pdf.measure { measureContext in
-                var tempContext = PDF.HTML.Render.Context(pdf: measureContext, configuration: configuration)
-                tempContext.pendingBottomMargin = pendingBottomMargin
-                snapshot.restore(to: &tempContext.pdf)
-                render(&tempContext)
-                tempContext.pdf.flush.inline()
-                measureContext.layout.box.lly = tempContext.pdf.layout.box.lly
-            }
-        }
-    }
-
-    extension PDF.HTML.Render.Context {
-        mutating func with<T>(
-            _ keyPath: WritableKeyPath<PDF.HTML.Render.Context, T>,
-            _ body: (inout T) -> Void
-        ) {
-            var value = self[keyPath: keyPath]
-            body(&value)
-            self[keyPath: keyPath] = value
-        }
-    }
-
-    extension PDF.HTML.Render.Context {
         mutating func with<T>(
             _ keyPath: WritableKeyPath<PDF.HTML.Render.Context, T?>,
             _ body: (inout T) -> Void
@@ -209,11 +167,9 @@
 
             case .image(let source, let alt): image(source: source, alt: alt)
             case .attribute(let name, let value): set(attribute: name, value)
-            case .class(let name): add(class: name)
-            case .raw(let bytes): write(raw: bytes)
 
-            case .style(let declaration, let atRule, let selector, let pseudo):
-                _ = register(style: declaration, atRule: atRule, selector: selector, pseudo: pseudo)
+            case .class, .raw, .style:
+                break
 
             case .push(let push):
                 switch push {
@@ -439,32 +395,6 @@
             } else {
                 attributes[name] = nil
             }
-        }
-
-        mutating func add(class name: String) {
-            if table?.recording != nil {
-                table?.recording?.commands.append(.addClass(name))
-                return
-            }
-
-        }
-
-        mutating func write(raw bytes: [Byte]) {
-            if table?.recording != nil {
-                table?.recording?.commands.append(.writeRaw(bytes))
-                return
-            }
-
-        }
-
-        mutating func register(
-            style declaration: String,
-            atRule: String?,
-            selector: String?,
-            pseudo: String?
-        ) -> String? {
-
-            nil
         }
 
         mutating func apply(inlineStyle property: Any) -> Bool {
@@ -1139,17 +1069,12 @@
                     context.pendingTableBorderWidth = nil
                 }
 
-            case "thead":
-                context.with(\.table) { tc in
-                    tc.header.startCapturing()
-                }
-
-            case "tbody", "tfoot":
+            case "thead", "tbody", "tfoot":
                 break
 
             case "tr":
                 if var tableCtx = context.table {
-                    let rowHeight = context.pdf.style.line.height + tableCtx.cell.padding.height * 2
+                    let rowHeight = context.pdf.style.line.height + tableCtx.cellPadding.height * 2
 
                     if context.pdf.page.exceeds(adding: rowHeight) {
 
@@ -1207,7 +1132,7 @@
                     if column < tableCtx.columnCount {
                         let cellX = tableCtx.xForColumn(column)
                         let cellWidth = tableCtx.widthForColumns(column, count: colspan)
-                        let cellPadding = tableCtx.cell.padding
+                        let cellPadding = tableCtx.cellPadding
                         let contentX = cellX + cellPadding.width
                         let contentWidth = cellWidth - cellPadding.width * 2
                         let contentY = tableCtx.bounds.lly + cellPadding.height
@@ -1295,15 +1220,7 @@
 
                 context.table = scope.savedTable
 
-            case "thead":
-                context.with(\.table) { tc in
-                    tc.header.finalizeCapture()
-                    if !tc.rowHeights.isEmpty {
-                        tc.header.rowHeight = tc.rowHeights[0]
-                    }
-                }
-
-            case "tbody", "tfoot":
+            case "thead", "tbody", "tfoot":
                 break
 
             case "tr":
@@ -1503,12 +1420,6 @@
                 case .setAttribute(let name, let value):
                     context.set(attribute: name, value)
 
-                case .addClass(let name):
-                    context.add(class: name)
-
-                case .writeRaw(let bytes):
-                    context.write(raw: bytes)
-
                 case .inlineStyle(let property):
                     _ = context.apply(inlineStyle: property)
 
@@ -1582,7 +1493,7 @@
                 context.pdf.flush.inline()
             }
 
-            let minRowHeight = context.pdf.style.line.height + tableCtx.cell.padding.height * 2
+            let minRowHeight = context.pdf.style.line.height + tableCtx.cellPadding.height * 2
             let actualRowHeight =
                 tableCtx.maxCellHeightInCurrentRow > minRowHeight
                 ? tableCtx.maxCellHeightInCurrentRow
@@ -1678,7 +1589,7 @@
             if let tableCtx = context.table {
                 cellContentHeight =
                     (context.pdf.layout.box.lly - tableCtx.bounds.lly)
-                    .retag(Space::Space.Extent.Y<ISO.`32000`.Space>.self) + tableCtx.cell.padding.height
+                    .retag(Space::Space.Extent.Y<ISO.`32000`.Space>.self) + tableCtx.cellPadding.height
             } else {
                 cellContentHeight = .quantized(0)
             }

@@ -10,7 +10,7 @@
 
     extension PDF.HTML.Render.Configuration {
 
-        @frozen public struct Text: Sendable {
+        @frozen public struct Text {
 
             public var font: ISO.`32000`.Font
 
@@ -33,4 +33,7 @@
             }
         }
     }
+
+    extension PDF.HTML.Render.Configuration.Text: Swift.Equatable {}
+    extension PDF.HTML.Render.Configuration.Text: Swift.Hashable {}
 #endif
