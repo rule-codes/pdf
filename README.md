@@ -1,7 +1,30 @@
 # pdf
 
-Use this package for the `PDF` namespace that the PDF packages share. It declares `PDF` and nothing else. To lay out and render pages, use pdf-render (`PDF.Render`); to render HTML and Markdown to PDF, use pdf-html-render. The file format itself is ISO 32000, in iso-32000.
+Use this package for the PDF namespace that the PDF packages share.
 
-## Laws
+Class: composition.
 
-- `PDF` is an uninhabited namespace. A package named `pdf-x` declares `PDF.X` beneath it and depends on this package.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+
+## Install
+
+- `.package(url: "https://github.com/rule-codes/pdf", branch: "main")`
+- `.product(name: "PDF", package: "pdf")`
+
+## Products
+
+- `PDF` (library)
+
+## Platforms
+
+- macOS 27
+- iOS 27
+- tvOS 27
+- watchOS 27
+- visionOS 27
+
+## Interface
+
+### PDF
+
+- `PDF` (enum)
