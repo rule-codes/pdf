@@ -1,7 +1,7 @@
 #if HTML
     extension PDF.HTML.Render.Page {
 
-        @frozen public struct Info: Sendable {
+        @frozen public struct Info {
 
             public let number: Int
 
@@ -32,4 +32,7 @@
             }
         }
     }
+
+    extension PDF.HTML.Render.Page.Info: Swift.Equatable {}
+    extension PDF.HTML.Render.Page.Info: Swift.Hashable {}
 #endif

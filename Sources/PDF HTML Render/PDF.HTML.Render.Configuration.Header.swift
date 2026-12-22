@@ -6,7 +6,7 @@
 
     extension PDF.HTML.Render.Configuration {
 
-        @frozen public struct Header: Sendable, Equatable {
+        @frozen public struct Header: Equatable {
 
             public var height: ISO.`32000`.UserSpace.Height
 
@@ -17,4 +17,6 @@
             }
         }
     }
+
+    extension PDF.HTML.Render.Configuration.Header: Swift.Hashable {}
 #endif

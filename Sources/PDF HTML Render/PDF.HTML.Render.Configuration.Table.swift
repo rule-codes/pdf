@@ -8,7 +8,7 @@
 
     extension PDF.HTML.Render.Configuration {
 
-        @frozen public struct Table: Sendable, Equatable {
+        @frozen public struct Table: Equatable {
 
             public var padding: ISO.`32000`.UserSpace.Size<1>
 
@@ -31,4 +31,6 @@
             }
         }
     }
+
+    extension PDF.HTML.Render.Configuration.Table: Swift.Hashable {}
 #endif

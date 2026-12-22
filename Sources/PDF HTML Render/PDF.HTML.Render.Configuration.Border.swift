@@ -8,7 +8,7 @@
 
     extension PDF.HTML.Render.Configuration {
 
-        @frozen public struct Border: Sendable, Equatable {
+        @frozen public struct Border: Equatable {
 
             public var color: ISO.`32000`.Color
 
@@ -23,4 +23,6 @@
             }
         }
     }
+
+    extension PDF.HTML.Render.Configuration.Border: Swift.Hashable {}
 #endif

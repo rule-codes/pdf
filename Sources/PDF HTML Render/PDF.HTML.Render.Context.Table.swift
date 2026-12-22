@@ -22,16 +22,9 @@
                 }
             }
 
-            var rowHeights: [ISO.`32000`.UserSpace.Height] {
-                didSet {
-
-                    _recomputeCumulativeRowHeights()
-                }
-            }
+            var rowHeights: [ISO.`32000`.UserSpace.Height]
 
             private var _cumulativeColumnWidths: [ISO.`32000`.UserSpace.Width] = [.zero]
-
-            private var _cumulativeRowHeights: [ISO.`32000`.UserSpace.Height] = [.zero]
 
             var spans: Grid = .init()
 
@@ -39,7 +32,7 @@
 
             var currentColumn: Int = 0
 
-            internal var _cellPadding: ISO.`32000`.UserSpace.Size<1>
+            var cellPadding: ISO.`32000`.UserSpace.Size<1>
 
             var borderColor: ISO.`32000`.Color
 
@@ -62,8 +55,6 @@
             var pendingCellBorders: [Frame] = []
 
             var deferredSpanningCells: [Deferred] = []
-
-            var header: Header = .init()
 
             var tableStartY: ISO.`32000`.UserSpace.Y = ISO.`32000`.UserSpace.Y(0)
 
@@ -94,14 +85,13 @@
                 self.bounds = bounds
                 self.columnWidths = columnWidths
                 self.rowHeights = rowHeights
-                self._cellPadding = cellPadding
+                self.cellPadding = cellPadding
                 self.borderColor = borderColor
                 self.borderWidth = borderWidth
                 self.headerBackground = headerBackground
                 self.alternatingRowColor = alternatingRowColor
 
                 _recomputeCumulativeColumnWidths()
-                _recomputeCumulativeRowHeights()
             }
         }
     }
@@ -119,29 +109,11 @@
             _cumulativeColumnWidths = cumulative
         }
 
-        private mutating func _recomputeCumulativeRowHeights() {
-            var cumulative: [ISO.`32000`.UserSpace.Height] = [.zero]
-            cumulative.reserveCapacity(rowHeights.count + 1)
-            var sum: ISO.`32000`.UserSpace.Height = .zero
-            for height in rowHeights {
-                sum += height
-                cumulative.append(sum)
-            }
-            _cumulativeRowHeights = cumulative
-        }
-
         var columnCount: Int { columnWidths.count }
-
-        var rowCount: Int { rowHeights.count }
 
         func xForColumn(_ column: Int) -> ISO.`32000`.UserSpace.X {
             let offset = widthForColumns(0, count: column)
             return bounds.llx + offset
-        }
-
-        func yForRow(_ row: Int) -> ISO.`32000`.UserSpace.Y {
-            let offset = heightForRows(0, count: row)
-            return bounds.lly + offset
         }
 
         func widthForColumns(_ startColumn: Int, count: Int) -> ISO.`32000`.UserSpace.Width {
@@ -149,17 +121,6 @@
             guard endColumn > startColumn else { return .zero }
 
             return _cumulativeColumnWidths[endColumn] - _cumulativeColumnWidths[startColumn]
-        }
-
-        func heightForRows(_ startRow: Int, count: Int) -> ISO.`32000`.UserSpace.Height {
-            let endRow = min(startRow + count, rowHeights.count)
-            guard endRow > startRow else { return .zero }
-
-            return _cumulativeRowHeights[endRow] - _cumulativeRowHeights[startRow]
-        }
-
-        var cell: Cell {
-            Cell(table: self, row: nil, column: nil, colspan: 1, rowspan: 1)
         }
 
         mutating func advanceToNextAvailableColumn() {

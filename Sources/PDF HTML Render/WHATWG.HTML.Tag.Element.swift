@@ -136,22 +136,6 @@
                 context.pdf.emit.line(from: from, to: to, color: color, width: width)
             }
         }
-
-        static func drawCellBackground(
-            bounds: ISO.`32000`.UserSpace.Rectangle,
-            color: ISO.`32000`.Color,
-            borderWidth: ISO.`32000`.UserSpace.Size<1> = 0,
-            context: inout PDF.HTML.Render.Context
-        ) {
-
-            let insetX = borderWidth.width / 2
-            let insetY = borderWidth.height / 2
-            context.pdf.emit.rectangle(
-                bounds.inset(dx: insetX, dy: insetY),
-                fill: color,
-                stroke: nil
-            )
-        }
     }
 
     extension WHATWG.HTML.Tag.Element {
@@ -291,10 +275,6 @@
             case "h6": return 6
             default: return nil
             }
-        }
-
-        static func isListContainer(_ tagName: String) -> Bool {
-            tagName == "ol" || tagName == "ul"
         }
 
         static func listType(for tagName: String) -> PDF.Render.List? {
