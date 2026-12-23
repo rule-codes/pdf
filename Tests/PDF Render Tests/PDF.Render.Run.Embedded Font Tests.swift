@@ -78,42 +78,42 @@
                 let count = mapping.count + 1
                 let simple = [0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x64, 0x00, 0x64, 0x00, 0x00].map(Byte.init(bitPattern:))
                 let offsets = (0...count).map { UInt32($0 * simple.count) }
-                let font = ISO.`1449622`.FontFile(
+                let font = ISO.`14496-22`.FontFile(
                     data: [],
-                    head: ISO.`1449622`.HeadTable(),
-                    hhea: ISO.`1449622`.HheaTable(
+                    head: ISO.`14496-22`.HeadTable(),
+                    hhea: ISO.`14496-22`.HheaTable(
                         ascender: 800,
                         descender: -200,
                         lineGap: 0,
                         advanceWidthMax: 700,
                         numberOfHMetrics: UInt16(count)
                     ),
-                    hmtx: ISO.`1449622`.HmtxTable(
+                    hmtx: ISO.`14496-22`.HmtxTable(
                         hMetrics: (0..<count).map {
-                            ISO.`1449622`.LongHorMetric(advanceWidth: 500 + UInt16($0 % 20) * 10, leftSideBearing: 0)
+                            ISO.`14496-22`.LongHorMetric(advanceWidth: 500 + UInt16($0 % 20) * 10, leftSideBearing: 0)
                         },
                         leftSideBearings: [],
                         numberOfHMetrics: UInt16(count)
                     ),
-                    maxp: ISO.`1449622`.MaxpTable(numGlyphs: UInt16(count)),
-                    cmap: ISO.`1449622`.CmapTable(version: 0, encodingRecords: [], unicodeMapping: mapping),
-                    name: ISO.`1449622`.NameTable(format: 0, nameRecords: [], strings: [.postScriptName: "Fixture-Regular"]),
-                    post: ISO.`1449622`.PostTable(
-                        version: ISO.`1449622`.Fixed(integer: 3, fraction: 0),
+                    maxp: ISO.`14496-22`.MaxpTable(numGlyphs: UInt16(count)),
+                    cmap: ISO.`14496-22`.CmapTable(version: 0, encodingRecords: [], unicodeMapping: mapping),
+                    name: ISO.`14496-22`.NameTable(format: 0, nameRecords: [], strings: [.postScriptName: "Fixture-Regular"]),
+                    post: ISO.`14496-22`.PostTable(
+                        version: ISO.`14496-22`.Fixed(integer: 3, fraction: 0),
                         italicAngle: 0,
                         underlinePosition: -100,
                         underlineThickness: 50,
                         isFixedPitch: false
                     ),
-                    loca: ISO.`1449622`.LocaTable(offsets: offsets),
-                    glyf: ISO.`1449622`.GlyfTable(data: Array(repeating: simple, count: count).flatMap { $0 }, tableOffset: 0)
+                    loca: ISO.`14496-22`.LocaTable(offsets: offsets),
+                    glyf: ISO.`14496-22`.GlyfTable(data: Array(repeating: simple, count: count).flatMap { $0 }, tableOffset: 0)
                 )
                 var all = Set<Character>()
                 for scalar in characters {
                     all.insert(Character(scalar))
                 }
-                do throws(ISO.`1449622`.FontSubsetter.SubsetError) {
-                    return try ISO.`1449622`.FontSubsetter(fontFile: font).subset(characters: all)
+                do throws(ISO.`14496-22`.FontSubsetter.SubsetError) {
+                    return try ISO.`14496-22`.FontSubsetter(fontFile: font).subset(characters: all)
                 } catch {
                     return []
                 }
