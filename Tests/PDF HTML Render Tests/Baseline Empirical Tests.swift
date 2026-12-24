@@ -1,18 +1,16 @@
 #if HTML
     import Binary
     import Byte
-    import CSS
-    import CSS_HTML_Render
     import Foundation
-    import WHATWG_HTML_Render
+    import HTML
+    import HTML_CSS
     import ISO
     import ISO_32000
     import ISO_32000_12_Interactive_features
     import ISO_32000_9_Text
+    @testable import PDF_HTML_Render
     import PDF_Render
     import Testing
-
-    @testable import PDF_HTML_Render
 
     extension Array where Element == Byte {
 
@@ -81,8 +79,8 @@
 
             @Test
             func `default cell content baseline is at top of cell padding-inset area`() throws {
-                struct TestView: WHATWG.HTML.View {
-                    var body: some WHATWG.HTML.View {
+                struct TestView: HTML.View {
+                    var body: some HTML.View {
                         WHATWG.HTML.Table.Element {
                             WHATWG.HTML.TableRow.Element {
                                 WHATWG.HTML.TableDataCell.Element { "ANCHOR" }
@@ -103,8 +101,8 @@
 
             @Test
             func `td width percent 100 yields proportional column allocation`() throws {
-                struct TestView: WHATWG.HTML.View {
-                    var body: some WHATWG.HTML.View {
+                struct TestView: HTML.View {
+                    var body: some HTML.View {
                         WHATWG.HTML.Table.Element {
                             WHATWG.HTML.TableRow.Element {
                                 WHATWG.HTML.TableDataCell.Element { "LEFT" }.css.width(.percent(100))
@@ -130,8 +128,8 @@
 
             @Test
             func `default border-collapse draws shared cell edges (fewer strokes than separate)`() throws {
-                struct TestView: WHATWG.HTML.View {
-                    var body: some WHATWG.HTML.View {
+                struct TestView: HTML.View {
+                    var body: some HTML.View {
                         WHATWG.HTML.Table.Element {
                             WHATWG.HTML.TableBody.Element {
                                 WHATWG.HTML.TableRow.Element {
@@ -156,8 +154,8 @@
 
             @Test
             func `configuration with table border width 0 produces zero border strokes`() throws {
-                struct TestView: WHATWG.HTML.View {
-                    var body: some WHATWG.HTML.View {
+                struct TestView: HTML.View {
+                    var body: some HTML.View {
                         WHATWG.HTML.Table.Element {
                             WHATWG.HTML.TableBody.Element {
                                 WHATWG.HTML.TableRow.Element {
@@ -184,8 +182,8 @@
 
             @Test
             func `discriminating: isolated 2-col table cells render side-by-side`() throws {
-                struct TestView: WHATWG.HTML.View {
-                    var body: some WHATWG.HTML.View {
+                struct TestView: HTML.View {
+                    var body: some HTML.View {
                         WHATWG.HTML.Table.Element {
                             WHATWG.HTML.TableRow.Element {
                                 WHATWG.HTML.TableDataCell.Element { "ALPHA" }.css.width(.percent(60))
@@ -211,9 +209,9 @@
 
             @Test
             func `white-space nowrap suppresses wrap-on-overflow line-breaks`() throws {
-                struct WideText: WHATWG.HTML.View {
+                struct WideText: HTML.View {
                     let nowrap: Bool
-                    var body: some WHATWG.HTML.View {
+                    var body: some HTML.View {
                         WHATWG.HTML.Paragraph.Element {
                             "Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua."
                         }
@@ -236,8 +234,8 @@
 
             @Test
             func `outer table css width(.percent(100)) does not collapse layout box`() throws {
-                struct TestView: WHATWG.HTML.View {
-                    var body: some WHATWG.HTML.View {
+                struct TestView: HTML.View {
+                    var body: some HTML.View {
                         WHATWG.HTML.Table.Element {
                             WHATWG.HTML.TableRow.Element {
                                 WHATWG.HTML.TableDataCell.Element { "LEFT" }.css.width(.percent(100))
@@ -260,8 +258,8 @@
 
             @Test
             func `sibling tables: second table column-width hints reach their state`() throws {
-                struct TestView: WHATWG.HTML.View {
-                    var body: some WHATWG.HTML.View {
+                struct TestView: HTML.View {
+                    var body: some HTML.View {
                         WHATWG.HTML.Table.Element {
                             WHATWG.HTML.TableRow.Element {
                                 WHATWG.HTML.TableDataCell.Element { "A1" }.css.width(.percent(60))
@@ -298,8 +296,8 @@
 
             @Test
             func `Void elements before sibling cell do not nil context.table`() throws {
-                struct V: WHATWG.HTML.View {
-                    var body: some WHATWG.HTML.View {
+                struct V: HTML.View {
+                    var body: some HTML.View {
                         WHATWG.HTML.Table.Element {
                             WHATWG.HTML.TableRow.Element {
                                 WHATWG.HTML.TableDataCell.Element {
@@ -349,8 +347,8 @@
 
             @Test
             func `C-11: nested-table mid-row break does not force next block to new page`() throws {
-                struct V: WHATWG.HTML.View {
-                    var body: some WHATWG.HTML.View {
+                struct V: HTML.View {
+                    var body: some HTML.View {
 
                         WHATWG.HTML.Table.Element {
                             WHATWG.HTML.TableRow.Element {
@@ -470,7 +468,7 @@
 
                         WHATWG.HTML.Table.Element {
                             WHATWG.HTML.TableRow.Element {
-                                WHATWG.HTML.TableDataCell.Element { WHATWG.HTML.Empty() }.css.width(.percent(100))
+                                WHATWG.HTML.TableDataCell.Element { HTML.Empty() }.css.width(.percent(100))
                                 WHATWG.HTML.TableDataCell.Element {
                                     WHATWG.HTML.Table.Element {
                                         WHATWG.HTML.TableRow.Element {
@@ -520,8 +518,8 @@
 
             @Test
             func `Width constraint does not leak into descendant box-model resolution`() throws {
-                struct V: WHATWG.HTML.View {
-                    var body: some WHATWG.HTML.View {
+                struct V: HTML.View {
+                    var body: some HTML.View {
                         WHATWG.HTML.Table.Element {
                             WHATWG.HTML.TableRow.Element {
                                 WHATWG.HTML.TableDataCell.Element { "LEFT" }
@@ -556,8 +554,8 @@
 
             @Test
             func `C-E1: nested 2-col table cells render side-by-side`() throws {
-                struct V: WHATWG.HTML.View {
-                    var body: some WHATWG.HTML.View {
+                struct V: HTML.View {
+                    var body: some HTML.View {
                         WHATWG.HTML.Table.Element {
                             WHATWG.HTML.TableRow.Element {
                                 WHATWG.HTML.TableDataCell.Element { "OUTER_LEFT" }
@@ -614,8 +612,8 @@
 
             @Test
             func `C-E2: row height stable across rows with same visible content shape`() throws {
-                struct V: WHATWG.HTML.View {
-                    var body: some WHATWG.HTML.View {
+                struct V: HTML.View {
+                    var body: some HTML.View {
                         WHATWG.HTML.Table.Element {
                             WHATWG.HTML.TableRow.Element {
                                 WHATWG.HTML.TableDataCell.Element { "OUTER_LEFT" }.css.verticalAlign(.top)
@@ -675,8 +673,8 @@
 
             @Test
             func `C-E3: row height stable after preceding multi-line br-stack row`() throws {
-                struct V: WHATWG.HTML.View {
-                    var body: some WHATWG.HTML.View {
+                struct V: HTML.View {
+                    var body: some HTML.View {
                         WHATWG.HTML.Table.Element {
                             WHATWG.HTML.TableRow.Element {
                                 WHATWG.HTML.TableDataCell.Element { "OUTER_LEFT" }.css.verticalAlign(.top)
@@ -684,7 +682,7 @@
                                     WHATWG.HTML.Table.Element {
 
                                         WHATWG.HTML.TableRow.Element {
-                                            WHATWG.HTML.TableDataCell.Element { WHATWG.HTML.Empty() }
+                                            WHATWG.HTML.TableDataCell.Element { HTML.Empty() }
                                             WHATWG.HTML.TableDataCell.Element {
                                                 WHATWG.HTML.Small.Element { "ADDR1" }
                                                 WHATWG.HTML.BR.Element()
@@ -762,8 +760,8 @@
 
             @Test
             func `C-E4: Letter.Header + Letter.Sender exact-shape replica`() throws {
-                struct V: WHATWG.HTML.View {
-                    var body: some WHATWG.HTML.View {
+                struct V: HTML.View {
+                    var body: some HTML.View {
                         WHATWG.HTML.Table.Element {
                             WHATWG.HTML.TableRow.Element {
                                 WHATWG.HTML.TableDataCell.Element { "RECIPIENT" }
@@ -773,7 +771,7 @@
                                         .css.margin(top: 0).margin(bottom: 0).textAlign(.right)
                                     WHATWG.HTML.Table.Element {
                                         WHATWG.HTML.TableRow.Element {
-                                            WHATWG.HTML.TableDataCell.Element { WHATWG.HTML.Empty() }
+                                            WHATWG.HTML.TableDataCell.Element { HTML.Empty() }
                                             WHATWG.HTML.TableDataCell.Element {
                                                 WHATWG.HTML.Small.Element { "ADDR1" }
                                                 WHATWG.HTML.BR.Element()
@@ -847,11 +845,11 @@
 
             @Test
             func `C-E5: paragraph wraps despite nowrap child in middle`() throws {
-                struct V: WHATWG.HTML.View {
-                    var body: some WHATWG.HTML.View {
+                struct V: HTML.View {
+                    var body: some HTML.View {
                         WHATWG.HTML.Paragraph.Element {
                             "Lorem ipsum dolor sit amet consectetur adipiscing elit sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. "
-                            WHATWG.HTML.Text("NOWRAP_TOKEN").css.whiteSpace(.nowrap)
+                            HTML.Text("NOWRAP_TOKEN").css.whiteSpace(.nowrap)
                             " Ut enim ad minim veniam quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat."
                         }
                     }
@@ -866,8 +864,8 @@
 
             @Test
             func `css.borderBottom on TR emits one horizontal stroke at row bottom`() throws {
-                struct V: WHATWG.HTML.View {
-                    var body: some WHATWG.HTML.View {
+                struct V: HTML.View {
+                    var body: some HTML.View {
                         WHATWG.HTML.Table.Element {
                             WHATWG.HTML.TableRow.Element {
                                 WHATWG.HTML.TableDataCell.Element { "TOPCELL" }
@@ -892,8 +890,8 @@
 
             @Test
             func `css.borderBottom with double style emits two parallel strokes`() throws {
-                struct V: WHATWG.HTML.View {
-                    var body: some WHATWG.HTML.View {
+                struct V: HTML.View {
+                    var body: some HTML.View {
                         WHATWG.HTML.Table.Element {
                             WHATWG.HTML.TableRow.Element {
                                 WHATWG.HTML.TableDataCell.Element { "CELL" }

@@ -1,6 +1,6 @@
 #if HTML
     import Geometry
-    import WHATWG_HTML_Render
+    import HTML
     import ISO
     import ISO_32000_3_Terms_and_definitions
     import Layout
@@ -93,12 +93,12 @@
                     },
                     element: { tagName, isBlock, isVoid, isPreElement in
                         if isBlock {
-                            let isHeading = WHATWG.HTML.Tag.Element<Never>.headingLevel(for: tagName) != nil
+                            let isHeading = HTML.Tag.Element<Never>.headingLevel(for: tagName) != nil
 
                             if !isHeading && state.value.speculativeSnapshot != nil {
                                 let lineHeight = state.value.pdf.style.line.height
                                 let marginTop = ISO.`32000`.UserSpace.Size<1>(
-                                    WHATWG.HTML.Tag.Element<Never>.blockMargins(
+                                    HTML.Tag.Element<Never>.blockMargins(
                                         for: tagName,
                                         configuration: state.value.configuration
                                     )?.top ?? .length(.em(0)),

@@ -1,5 +1,5 @@
 #if HTML
-    import WHATWG_HTML_Render
+    import HTML
     public import ISO
     public import ISO_32000
     public import ISO_32000_12_Interactive_features
@@ -7,10 +7,10 @@
 
     extension ISO.`32000`.Document {
 
-        public init<H: WHATWG_HTML_Render::WHATWG.HTML.View>(
+        public init<H: HTML::HTML.View>(
             info: ISO.`32000`.Document.Info? = nil,
             configuration: PDF.HTML.Render.Configuration = .init(),
-            @WHATWG_HTML_Render::WHATWG.HTML.Builder _ html: () -> H
+            @HTML::HTML.Builder _ html: () -> H
         ) throws(PDF.Render.Text.Error) {
             let viewer: ISO.`32000`.Viewer? = configuration.viewer == .init() ? nil : configuration.viewer
 

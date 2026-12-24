@@ -2,13 +2,12 @@
     import Binary
     import Byte
     import Foundation
-    import WHATWG_HTML_Render
+    import HTML
     import ISO
     import ISO_32000_12_Interactive_features
+    @testable import PDF_HTML_Render
     import PDF_Render
     import Testing
-
-    @testable import PDF_HTML_Render
 
     enum `ConditionalTable Tests` {}
 
@@ -18,9 +17,9 @@
 
             @Test
             func `Conditional TableRow inside TableBody`() throws {
-                struct TestTable: WHATWG.HTML.View {
+                struct TestTable: HTML.View {
                     let showExtraRow = true
-                    var body: some WHATWG.HTML.View {
+                    var body: some HTML.View {
                         WHATWG.HTML.Table.Element {
                             WHATWG.HTML.TableBody.Element {
                                 WHATWG.HTML.TableRow.Element {
@@ -37,16 +36,16 @@
                 }
 
                 let document = try ISO.`32000`.Document {
-                    WHATWG.HTML.Document { TestTable() }
+                    HTML.Document { TestTable() }
                 }
                 let _ = try [Byte](document)
             }
 
             @Test
             func `Conditional content inside TableDataCell`() throws {
-                struct TestTable: WHATWG.HTML.View {
+                struct TestTable: HTML.View {
                     let useAlternateText = true
-                    var body: some WHATWG.HTML.View {
+                    var body: some HTML.View {
                         WHATWG.HTML.Table.Element {
                             WHATWG.HTML.TableBody.Element {
                                 WHATWG.HTML.TableRow.Element {
@@ -64,16 +63,16 @@
                 }
 
                 let document = try ISO.`32000`.Document {
-                    WHATWG.HTML.Document { TestTable() }
+                    HTML.Document { TestTable() }
                 }
                 let _ = try [Byte](document)
             }
 
             @Test
             func `Conditional TableRow with styled content inside TableBody`() throws {
-                struct TestChecklist: WHATWG.HTML.View {
+                struct TestChecklist: HTML.View {
                     let showSCorpRow = true
-                    var body: some WHATWG.HTML.View {
+                    var body: some HTML.View {
                         WHATWG.HTML.Table.Element {
                             WHATWG.HTML.TableHead.Element {
                                 WHATWG.HTML.TableRow.Element {
@@ -111,16 +110,16 @@
                 }
 
                 let document = try ISO.`32000`.Document {
-                    WHATWG.HTML.Document { TestChecklist() }
+                    HTML.Document { TestChecklist() }
                 }
                 let _ = try [Byte](document)
             }
 
             @Test
             func `Conditional styled content inside TableDataCell`() throws {
-                struct TestTable: WHATWG.HTML.View {
+                struct TestTable: HTML.View {
                     let isSCorp = true
-                    var body: some WHATWG.HTML.View {
+                    var body: some HTML.View {
                         WHATWG.HTML.Table.Element {
                             WHATWG.HTML.TableBody.Element {
                                 WHATWG.HTML.TableRow.Element {
@@ -143,18 +142,18 @@
                 }
 
                 let document = try ISO.`32000`.Document {
-                    WHATWG.HTML.Document { TestTable() }
+                    HTML.Document { TestTable() }
                 }
                 let _ = try [Byte](document)
             }
 
             @Test
             func `Multiple conditional sections in table`() throws {
-                struct TestTable: WHATWG.HTML.View {
+                struct TestTable: HTML.View {
                     let showSection1 = true
                     let showSection2 = false
                     let showSection3 = true
-                    var body: some WHATWG.HTML.View {
+                    var body: some HTML.View {
                         WHATWG.HTML.Table.Element {
                             WHATWG.HTML.TableBody.Element {
                                 WHATWG.HTML.TableRow.Element {
@@ -187,16 +186,16 @@
                 }
 
                 let document = try ISO.`32000`.Document {
-                    WHATWG.HTML.Document { TestTable() }
+                    HTML.Document { TestTable() }
                 }
                 let _ = try [Byte](document)
             }
 
             @Test
-            func `Optional TableRow inside HTML.TableBody.Element (if without else)`() throws {
-                struct TestChecklist: WHATWG.HTML.View {
+            func `Optional TableRow inside WHATWG.HTML.TableBody.Element (if without else)`() throws {
+                struct TestChecklist: HTML.View {
                     let showSCorpRow = true
-                    var body: some WHATWG.HTML.View {
+                    var body: some HTML.View {
                         WHATWG.HTML.Table.Element {
                             WHATWG.HTML.TableHead.Element {
                                 WHATWG.HTML.TableRow.Element {
@@ -236,16 +235,16 @@
                 }
 
                 let document = try ISO.`32000`.Document {
-                    WHATWG.HTML.Document { TestChecklist() }
+                    HTML.Document { TestChecklist() }
                 }
                 let _ = try [Byte](document)
             }
 
             @Test
             func `Optional TableRow with false condition (nil case)`() throws {
-                struct TestTable: WHATWG.HTML.View {
+                struct TestTable: HTML.View {
                     let showOptionalRow = false
-                    var body: some WHATWG.HTML.View {
+                    var body: some HTML.View {
                         WHATWG.HTML.Table.Element {
                             WHATWG.HTML.TableBody.Element {
                                 WHATWG.HTML.TableRow.Element {
@@ -267,7 +266,7 @@
                 }
 
                 let document = try ISO.`32000`.Document {
-                    WHATWG.HTML.Document { TestTable() }
+                    HTML.Document { TestTable() }
                 }
                 let _ = try [Byte](document)
             }

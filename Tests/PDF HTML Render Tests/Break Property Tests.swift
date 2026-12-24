@@ -1,23 +1,21 @@
 #if HTML
     import Binary
-    import CSS
-    import CSS_HTML_Render
     import Foundation
-    import WHATWG_HTML_Render
+    import HTML
+    import HTML_CSS
     import ISO_32000_12_Interactive_features
     import ISO_32000_9_Text
+    @testable import PDF_HTML_Render
     import PDF_Render
     import Testing
-
-    @testable import PDF_HTML_Render
 
     @Suite
     struct `PageBreakAfter Tests` {
 
         @Test
         func `pageBreakAfter avoid keeps header with following content`() throws {
-            struct TestView: WHATWG.HTML.View {
-                var body: some WHATWG.HTML.View {
+            struct TestView: HTML.View {
+                var body: some HTML.View {
 
                     for i in 1...40 {
                         WHATWG.HTML.Paragraph.Element { "Filler \(i)" }
@@ -40,8 +38,8 @@
 
         @Test
         func `pageBreakAfter always forces page break`() throws {
-            struct TestView: WHATWG.HTML.View {
-                var body: some WHATWG.HTML.View {
+            struct TestView: HTML.View {
+                var body: some HTML.View {
                     WHATWG.HTML.Paragraph.Element { "PAGE_ONE_CONTENT" }
                         .css.pageBreakAfter(.always)
 
@@ -56,8 +54,8 @@
 
         @Test
         func `pageBreakAfter auto allows natural flow`() throws {
-            struct TestView: WHATWG.HTML.View {
-                var body: some WHATWG.HTML.View {
+            struct TestView: HTML.View {
+                var body: some HTML.View {
                     WHATWG.HTML.Paragraph.Element { "SHORT_CONTENT" }
                         .css.pageBreakAfter(.auto)
 
@@ -76,8 +74,8 @@
 
         @Test
         func `pageBreakBefore always forces page break`() throws {
-            struct TestView: WHATWG.HTML.View {
-                var body: some WHATWG.HTML.View {
+            struct TestView: HTML.View {
+                var body: some HTML.View {
                     WHATWG.HTML.Paragraph.Element { "PAGE_ONE_CONTENT" }
 
                     WHATWG.HTML.Paragraph.Element { "PAGE_TWO_CONTENT" }
@@ -92,8 +90,8 @@
 
         @Test
         func `pageBreakBefore auto allows natural flow`() throws {
-            struct TestView: WHATWG.HTML.View {
-                var body: some WHATWG.HTML.View {
+            struct TestView: HTML.View {
+                var body: some HTML.View {
                     WHATWG.HTML.Paragraph.Element { "FIRST" }
                     WHATWG.HTML.Paragraph.Element { "SECOND" }
                         .css.pageBreakBefore(.auto)
@@ -111,8 +109,8 @@
 
         @Test
         func `pageBreakInside avoid keeps element together`() throws {
-            struct TestView: WHATWG.HTML.View {
-                var body: some WHATWG.HTML.View {
+            struct TestView: HTML.View {
+                var body: some HTML.View {
 
                     for i in 1...35 {
                         WHATWG.HTML.Paragraph.Element { "Filler \(i)" }
@@ -140,8 +138,8 @@
 
         @Test
         func `breakAfter avoid keeps header with following content`() throws {
-            struct TestView: WHATWG.HTML.View {
-                var body: some WHATWG.HTML.View {
+            struct TestView: HTML.View {
+                var body: some HTML.View {
 
                     for i in 1...40 {
                         WHATWG.HTML.Paragraph.Element { "Filler \(i)" }
@@ -164,8 +162,8 @@
 
         @Test
         func `breakAfter avoidPage keeps header with following content`() throws {
-            struct TestView: WHATWG.HTML.View {
-                var body: some WHATWG.HTML.View {
+            struct TestView: HTML.View {
+                var body: some HTML.View {
                     for i in 1...40 {
                         WHATWG.HTML.Paragraph.Element { "Filler \(i)" }
                     }
@@ -187,8 +185,8 @@
 
         @Test
         func `breakAfter always forces page break`() throws {
-            struct TestView: WHATWG.HTML.View {
-                var body: some WHATWG.HTML.View {
+            struct TestView: HTML.View {
+                var body: some HTML.View {
                     WHATWG.HTML.Paragraph.Element { "BEFORE_BREAK" }
                         .css.breakAfter(.always)
 
@@ -203,8 +201,8 @@
 
         @Test
         func `breakAfter page forces page break`() throws {
-            struct TestView: WHATWG.HTML.View {
-                var body: some WHATWG.HTML.View {
+            struct TestView: HTML.View {
+                var body: some HTML.View {
                     WHATWG.HTML.Paragraph.Element { "BEFORE_PAGE_BREAK" }
                         .css.breakAfter(.page)
 
@@ -223,8 +221,8 @@
 
         @Test
         func `breakBefore always forces page break`() throws {
-            struct TestView: WHATWG.HTML.View {
-                var body: some WHATWG.HTML.View {
+            struct TestView: HTML.View {
+                var body: some HTML.View {
                     WHATWG.HTML.Paragraph.Element { "BEFORE_CONTENT" }
 
                     WHATWG.HTML.Paragraph.Element { "AFTER_BREAK_CONTENT" }
@@ -239,8 +237,8 @@
 
         @Test
         func `breakBefore page forces page break`() throws {
-            struct TestView: WHATWG.HTML.View {
-                var body: some WHATWG.HTML.View {
+            struct TestView: HTML.View {
+                var body: some HTML.View {
                     WHATWG.HTML.Paragraph.Element { "FIRST_PAGE" }
 
                     WHATWG.HTML.Paragraph.Element { "SECOND_PAGE" }
@@ -255,8 +253,8 @@
 
         @Test
         func `breakBefore auto allows natural flow`() throws {
-            struct TestView: WHATWG.HTML.View {
-                var body: some WHATWG.HTML.View {
+            struct TestView: HTML.View {
+                var body: some HTML.View {
                     WHATWG.HTML.Paragraph.Element { "A" }
                     WHATWG.HTML.Paragraph.Element { "B" }
                         .css.breakBefore(.auto)
@@ -274,8 +272,8 @@
 
         @Test
         func `breakInside avoid keeps element together`() throws {
-            struct TestView: WHATWG.HTML.View {
-                var body: some WHATWG.HTML.View {
+            struct TestView: HTML.View {
+                var body: some HTML.View {
                     for i in 1...35 {
                         WHATWG.HTML.Paragraph.Element { "Filler \(i)" }
                     }
@@ -298,8 +296,8 @@
 
         @Test
         func `breakInside avoidPage keeps element together`() throws {
-            struct TestView: WHATWG.HTML.View {
-                var body: some WHATWG.HTML.View {
+            struct TestView: HTML.View {
+                var body: some HTML.View {
                     for i in 1...35 {
                         WHATWG.HTML.Paragraph.Element { "Filler \(i)" }
                     }
@@ -329,8 +327,8 @@
 
             @Test
             func `Consecutive sticky headers chain together`() throws {
-                struct TestView: WHATWG.HTML.View {
-                    var body: some WHATWG.HTML.View {
+                struct TestView: HTML.View {
+                    var body: some HTML.View {
                         for i in 1...40 {
                             WHATWG.HTML.Paragraph.Element { "Filler \(i)" }
                         }
@@ -356,8 +354,8 @@
 
             @Test
             func `Modern consecutive sticky headers chain together`() throws {
-                struct TestView: WHATWG.HTML.View {
-                    var body: some WHATWG.HTML.View {
+                struct TestView: HTML.View {
+                    var body: some HTML.View {
                         for i in 1...40 {
                             WHATWG.HTML.Paragraph.Element { "Filler \(i)" }
                         }
@@ -389,8 +387,8 @@
 
             @Test
             func `Sticky header inside Section wrapper works`() throws {
-                struct TestView: WHATWG.HTML.View {
-                    var body: some WHATWG.HTML.View {
+                struct TestView: HTML.View {
+                    var body: some HTML.View {
                         for i in 1...40 {
                             WHATWG.HTML.Paragraph.Element { "Filler \(i)" }
                         }
@@ -414,8 +412,8 @@
 
             @Test
             func `Modern sticky header inside Section wrapper works`() throws {
-                struct TestView: WHATWG.HTML.View {
-                    var body: some WHATWG.HTML.View {
+                struct TestView: HTML.View {
+                    var body: some HTML.View {
                         for i in 1...40 {
                             WHATWG.HTML.Paragraph.Element { "Filler \(i)" }
                         }
@@ -445,8 +443,8 @@
 
             @Test
             func `Sticky header with following table`() throws {
-                struct TestView: WHATWG.HTML.View {
-                    var body: some WHATWG.HTML.View {
+                struct TestView: HTML.View {
+                    var body: some HTML.View {
                         for i in 1...38 {
                             WHATWG.HTML.Paragraph.Element { "Filler \(i)" }
                         }

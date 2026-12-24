@@ -2,21 +2,20 @@
     import Binary
     import Byte
     import Foundation
-    import WHATWG_HTML_Render
+    import HTML
     import ISO
     import ISO_32000_12_Interactive_features
+    @testable import PDF_HTML_Render
     import PDF_Render
     import Testing
-
-    @testable import PDF_HTML_Render
 
     @Suite
     struct `Rowspan Tests` {
 
         @Test
         func `rowspan cell content should appear inside cell`() throws {
-            struct MinimalRowspanTable: WHATWG.HTML.View {
-                var body: some WHATWG.HTML.View {
+            struct MinimalRowspanTable: HTML.View {
+                var body: some HTML.View {
                     WHATWG.HTML.Table.Element {
                         WHATWG.HTML.TableBody.Element {
                             WHATWG.HTML.TableRow.Element {
@@ -33,7 +32,7 @@
             }
 
             let document = try ISO.`32000`.Document {
-                WHATWG.HTML.Document {
+                HTML.Document {
                     MinimalRowspanTable()
                 }
             }
@@ -43,8 +42,8 @@
 
         @Test
         func `multiple rowspan cells content positioning`() throws {
-            struct MultipleRowspanTable: WHATWG.HTML.View {
-                var body: some WHATWG.HTML.View {
+            struct MultipleRowspanTable: HTML.View {
+                var body: some HTML.View {
                     WHATWG.HTML.Table.Element {
                         WHATWG.HTML.TableHead.Element {
                             WHATWG.HTML.TableRow.Element {
@@ -82,7 +81,7 @@
             }
 
             let document = try ISO.`32000`.Document {
-                WHATWG.HTML.Document {
+                HTML.Document {
                     MultipleRowspanTable()
                 }
             }
@@ -92,8 +91,8 @@
 
         @Test
         func `table without rowspan renders correctly`() throws {
-            struct SimpleTable: WHATWG.HTML.View {
-                var body: some WHATWG.HTML.View {
+            struct SimpleTable: HTML.View {
+                var body: some HTML.View {
                     WHATWG.HTML.Table.Element {
                         WHATWG.HTML.TableBody.Element {
                             WHATWG.HTML.TableRow.Element {
@@ -110,7 +109,7 @@
             }
 
             let document = try ISO.`32000`.Document {
-                WHATWG.HTML.Document {
+                HTML.Document {
                     SimpleTable()
                 }
             }
@@ -120,8 +119,8 @@
 
         @Test
         func `rowspan with thead colspan and tfoot`() throws {
-            struct ComplexTable: WHATWG.HTML.View {
-                var body: some WHATWG.HTML.View {
+            struct ComplexTable: HTML.View {
+                var body: some HTML.View {
                     WHATWG.HTML.Table.Element {
                         WHATWG.HTML.TableHead.Element {
                             WHATWG.HTML.TableRow.Element {
@@ -169,7 +168,7 @@
             }
 
             let document = try ISO.`32000`.Document {
-                WHATWG.HTML.Document {
+                HTML.Document {
                     ComplexTable()
                 }
             }

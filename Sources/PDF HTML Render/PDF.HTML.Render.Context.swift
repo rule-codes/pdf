@@ -8,8 +8,8 @@
     import Dictionary
     import Dictionary_Ordered
     import Geometry
-    import WHATWG_HTML_Render
     import Hash_Table_Indexed
+    import HTML
     import IETF_RFC_3986
     import ISO
     import ISO_32000_3_Terms_and_definitions
@@ -45,7 +45,7 @@
 
             var pendingExplicitWidth: Bool = false
 
-            var attributes: WHATWG.HTML.Context.Attributes = .init()
+            var attributes: HTML.Context.Attributes = .init()
 
             var link: Link = .init()
 
@@ -748,7 +748,7 @@
                 break
             }
 
-            WHATWG.HTML.Tag.Element<Never>.applyTagStyle(tagName, context: &context)
+            HTML.Tag.Element<Never>.applyTagStyle(tagName, context: &context)
 
             context.applyParsedCSSRules(forTagName: loweredTag)
 
@@ -784,7 +784,7 @@
                     || context.pdf.margin.bottom != nil
                 if !isNestedList,
                     !userOverrodeMargin,
-                    let margins = WHATWG.HTML.Tag.Element<Never>.blockMargins(
+                    let margins = HTML.Tag.Element<Never>.blockMargins(
                         for: tagName,
                         configuration: context.configuration
                     )
@@ -806,7 +806,7 @@
                     }
                 }
 
-                if let headingLevel = WHATWG.HTML.Tag.Element<Never>.headingLevel(for: tagName) {
+                if let headingLevel = HTML.Tag.Element<Never>.headingLevel(for: tagName) {
                     pushHeading(level: headingLevel, tagName: tagName, context: &context)
                 }
 
@@ -1079,7 +1079,7 @@
                     if context.pdf.page.exceeds(adding: rowHeight) {
 
                         if tableCtx.totalRowsRendered > 0 {
-                            WHATWG.HTML.Tag.Element<Never>.drawFragmentRightAndBottomBorders(
+                            HTML.Tag.Element<Never>.drawFragmentRightAndBottomBorders(
                                 tableCtx: tableCtx,
                                 fragmentStartY: tableCtx.currentFragmentStartY,
                                 fragmentEndY: tableCtx.currentFragmentEndY,
@@ -1151,7 +1151,7 @@
                 }
 
             case "ol", "ul":
-                if let listType = WHATWG.HTML.Tag.Element<Never>.listType(for: tagName) {
+                if let listType = HTML.Tag.Element<Never>.listType(for: tagName) {
                     context.pdf.push(list: listType)
                     let indent = context.configuration.indent.list
                     context.pdf.layout.box.llx += indent
@@ -1212,7 +1212,7 @@
             case "table":
 
                 if let tc = context.table {
-                    WHATWG.HTML.Tag.Element<Never>.drawTableRightAndBottomBorders(
+                    HTML.Tag.Element<Never>.drawTableRightAndBottomBorders(
                         tableCtx: tc,
                         context: &context
                     )
@@ -1247,7 +1247,7 @@
             default:
 
                 if let heading = context.section.activeHeading,
-                    WHATWG.HTML.Tag.Element<Never>.headingLevel(for: scope.tagName) != nil
+                    HTML.Tag.Element<Never>.headingLevel(for: scope.tagName) != nil
                 {
                     let text = String(
                         heading.text.drop(while: { $0 == " " }).reversed().drop(while: { $0 == " " })
@@ -1510,7 +1510,7 @@
                     width: cellWidth,
                     height: actualRowHeight
                 )
-                WHATWG.HTML.Tag.Element<Never>.drawCellBorder(
+                HTML.Tag.Element<Never>.drawCellBorder(
                     bounds: cellBounds,
                     tableCtx: tableCtx,
                     context: &context
@@ -1626,7 +1626,7 @@
             context: inout PDF.HTML.Render.Context
         ) {
             if let top {
-                WHATWG.HTML.Tag.Element<Never>.drawHorizontalBorder(
+                HTML.Tag.Element<Never>.drawHorizontalBorder(
                     from: ISO.`32000`.UserSpace.Coordinate(x: bounds.llx, y: bounds.lly),
                     to: ISO.`32000`.UserSpace.Coordinate(x: bounds.urx, y: bounds.lly),
                     color: top.color,
@@ -1636,7 +1636,7 @@
                 )
             }
             if let bottom {
-                WHATWG.HTML.Tag.Element<Never>.drawHorizontalBorder(
+                HTML.Tag.Element<Never>.drawHorizontalBorder(
                     from: ISO.`32000`.UserSpace.Coordinate(x: bounds.llx, y: bounds.ury),
                     to: ISO.`32000`.UserSpace.Coordinate(x: bounds.urx, y: bounds.ury),
                     color: bottom.color,
@@ -1646,7 +1646,7 @@
                 )
             }
             if let left {
-                WHATWG.HTML.Tag.Element<Never>.drawVerticalBorder(
+                HTML.Tag.Element<Never>.drawVerticalBorder(
                     from: ISO.`32000`.UserSpace.Coordinate(x: bounds.llx, y: bounds.lly),
                     to: ISO.`32000`.UserSpace.Coordinate(x: bounds.llx, y: bounds.ury),
                     color: left.color,
@@ -1656,7 +1656,7 @@
                 )
             }
             if let right {
-                WHATWG.HTML.Tag.Element<Never>.drawVerticalBorder(
+                HTML.Tag.Element<Never>.drawVerticalBorder(
                     from: ISO.`32000`.UserSpace.Coordinate(x: bounds.urx, y: bounds.lly),
                     to: ISO.`32000`.UserSpace.Coordinate(x: bounds.urx, y: bounds.ury),
                     color: right.color,

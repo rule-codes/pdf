@@ -1,9 +1,8 @@
 #if HTML
-    import WHATWG_HTML_Render
+    import HTML
+    @testable import PDF_HTML_Render
     import PDF_Render
     import Testing
-
-    @testable import PDF_HTML_Render
 
     @Suite
     struct `Unencodable Tests` {

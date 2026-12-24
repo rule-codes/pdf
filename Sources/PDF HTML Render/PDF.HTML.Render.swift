@@ -1,6 +1,6 @@
 #if HTML
     import Geometry
-    import WHATWG_HTML_Render
+    import HTML
     public import ISO
     public import ISO_32000_12_Interactive_features
     public import ISO_32000_3_Terms_and_definitions
@@ -18,7 +18,7 @@
 
         public static func render<H: Renderer::Renderer.Document.View>(
             configuration: PDF.HTML.Render.Configuration = .init(),
-            @WHATWG.HTML.Builder html: () -> H
+            @HTML.Builder html: () -> H
         ) throws(PDF.Render.Text.Error) -> PDF.HTML.Render.Result {
             let state = Ownership.Mutable(prepareContext(configuration: configuration))
             var renderCtx = Renderer::Renderer.Document.Context.pdfHTML(state: state)
@@ -35,11 +35,11 @@
             Footer: Renderer::Renderer.Document.View
         >(
             configuration: PDF.HTML.Render.Configuration = .init(),
-            @WHATWG.HTML.Builder content: () -> Content,
-            @WHATWG.HTML.Builder header: @escaping (Page.Info) -> Header = { _ in
+            @HTML.Builder content: () -> Content,
+            @HTML.Builder header: @escaping (Page.Info) -> Header = { _ in
                 Renderer::Renderer.Document.Empty()
             },
-            @WHATWG.HTML.Builder footer: @escaping (Page.Info) -> Footer = { _ in
+            @HTML.Builder footer: @escaping (Page.Info) -> Footer = { _ in
                 Renderer::Renderer.Document.Empty()
             }
         ) throws(PDF.Render.Text.Error) -> [ISO.`32000`.Page] {

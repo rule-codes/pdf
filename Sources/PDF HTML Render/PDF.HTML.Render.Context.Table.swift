@@ -1,7 +1,7 @@
 #if HTML
     import Dictionary
     import Geometry
-    import WHATWG_HTML_Render
+    import HTML
     import ISO
     import ISO_32000_3_Terms_and_definitions
     import ISO_32000_8_Graphics

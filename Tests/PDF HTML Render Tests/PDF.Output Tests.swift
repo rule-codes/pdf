@@ -2,20 +2,19 @@
     import Binary
     import Byte
     import Foundation
-    import WHATWG_HTML_Render
+    import HTML
     import ISO
     import ISO_32000_12_Interactive_features
+    @testable import PDF_HTML_Render
     import PDF_Render
     import Testing
-
-    @testable import PDF_HTML_Render
 
     @Suite
     struct `PDFOutput Tests` {
         @Test
         func `Writes Basic HTMLTo PDF`() throws {
-            struct SampleDocument: WHATWG.HTML.View {
-                var body: some WHATWG.HTML.View {
+            struct SampleDocument: HTML.View {
+                var body: some HTML.View {
                     WHATWG.HTML.ContentDivision.Element {
                         WHATWG.HTML.H1.Element { "HTML to PDF Test Document" }
 
@@ -53,7 +52,7 @@
             }
 
             let document = try ISO.`32000`.Document {
-                WHATWG.HTML.Document {
+                HTML.Document {
                     SampleDocument()
                 }
             }
@@ -64,8 +63,8 @@
 
         @Test
         func `Writes Table To PDF`() throws {
-            struct TableDocument: WHATWG.HTML.View {
-                var body: some WHATWG.HTML.View {
+            struct TableDocument: HTML.View {
+                var body: some HTML.View {
                     WHATWG.HTML.ContentDivision.Element {
                         WHATWG.HTML.H1.Element { "Table Test" }
 
@@ -100,7 +99,7 @@
             }
 
             let document = try ISO.`32000`.Document {
-                WHATWG.HTML.Document {
+                HTML.Document {
                     TableDocument()
                 }
             }
@@ -111,8 +110,8 @@
 
         @Test
         func `Writes Multi Page To PDF`() throws {
-            struct MultiPageDocument: WHATWG.HTML.View {
-                var body: some WHATWG.HTML.View {
+            struct MultiPageDocument: HTML.View {
+                var body: some HTML.View {
                     WHATWG.HTML.ContentDivision.Element {
                         WHATWG.HTML.H1.Element { "Multi-Page Document" }
 
@@ -126,7 +125,7 @@
             }
 
             let document = try ISO.`32000`.Document {
-                WHATWG.HTML.Document {
+                HTML.Document {
                     MultiPageDocument()
                 }
             }
@@ -137,8 +136,8 @@
 
         @Test
         func `Writes Styled HTMLTo PDF`() throws {
-            struct StyledDocument: WHATWG.HTML.View {
-                var body: some WHATWG.HTML.View {
+            struct StyledDocument: HTML.View {
+                var body: some HTML.View {
                     WHATWG.HTML.ContentDivision.Element {
                         WHATWG.HTML.H1.Element { "Styled Document" }
                             .css
@@ -163,7 +162,7 @@
             }
 
             let document = try ISO.`32000`.Document {
-                WHATWG.HTML.Document {
+                HTML.Document {
                     StyledDocument()
                 }
             }

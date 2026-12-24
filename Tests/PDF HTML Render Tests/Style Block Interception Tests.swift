@@ -2,15 +2,14 @@
     import Binary
     import Byte
     import Foundation
-    import WHATWG_HTML_Render
+    import HTML
     import ISO_32000_12_Interactive_features
     import ISO_32000_9_Text
     import Ownership
+    @testable import PDF_HTML_Render
     import Renderer
     import Renderer_Document
     import Testing
-
-    @testable import PDF_HTML_Render
 
     enum `StyleBlockInterception Tests` {}
 
@@ -20,10 +19,10 @@
 
             @Test
             func `style text captures to collectedStyleBlocks; not rendered as visible text`() throws {
-                let doc = WHATWG.HTML.Document {
-                    WHATWG.HTML.ContentDivision.Element { WHATWG.HTML.Text("BODY_CONTENT_MARKER") }
+                let doc = HTML.Document {
+                    WHATWG.HTML.ContentDivision.Element { HTML.Text("BODY_CONTENT_MARKER") }
                 } head: {
-                    WHATWG.HTML.Style.Element { WHATWG.HTML.Text("html { line-height: 1.5 }") }
+                    WHATWG.HTML.Style.Element { HTML.Text("html { line-height: 1.5 }") }
                 }
 
                 let state = Ownership.Mutable(PDF.HTML.Render.prepareContext(configuration: .init()))
@@ -53,10 +52,10 @@
 
             @Test
             func `title text silently suppressed; body content unaffected`() throws {
-                let doc = WHATWG.HTML.Document {
-                    WHATWG.HTML.ContentDivision.Element { WHATWG.HTML.Text("VISIBLE_BODY") }
+                let doc = HTML.Document {
+                    WHATWG.HTML.ContentDivision.Element { HTML.Text("VISIBLE_BODY") }
                 } head: {
-                    WHATWG.HTML.Title.Element { WHATWG.HTML.Text("INVISIBLE_TITLE") }
+                    WHATWG.HTML.Title.Element { HTML.Text("INVISIBLE_TITLE") }
                 }
 
                 let state = Ownership.Mutable(PDF.HTML.Render.prepareContext(configuration: .init()))
@@ -77,11 +76,11 @@
 
             @Test
             func `multiple style blocks preserve source order in collectedStyleBlocks`() throws {
-                let doc = WHATWG.HTML.Document {
-                    WHATWG.HTML.ContentDivision.Element { WHATWG.HTML.Text("body") }
+                let doc = HTML.Document {
+                    WHATWG.HTML.ContentDivision.Element { HTML.Text("body") }
                 } head: {
-                    WHATWG.HTML.Style.Element { WHATWG.HTML.Text("FIRST_RULE") }
-                    WHATWG.HTML.Style.Element { WHATWG.HTML.Text("SECOND_RULE") }
+                    WHATWG.HTML.Style.Element { HTML.Text("FIRST_RULE") }
+                    WHATWG.HTML.Style.Element { HTML.Text("SECOND_RULE") }
                 }
 
                 let state = Ownership.Mutable(PDF.HTML.Render.prepareContext(configuration: .init()))

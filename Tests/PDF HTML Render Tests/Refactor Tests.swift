@@ -1,20 +1,18 @@
 #if HTML
     import Binary
     import Byte
-    import CSS
-    import CSS_HTML_Render
     import Foundation
     import Geometry
-    import WHATWG_HTML_Render
+    import HTML
+    import HTML_CSS
     import ISO
     import ISO_32000_12_Interactive_features
     import ISO_32000_3_Terms_and_definitions
     import ISO_32000_8_Graphics
     import ISO_32000_9_Text
+    @testable import PDF_HTML_Render
     import PDF_Render
     import Testing
-
-    @testable import PDF_HTML_Render
 
     @Suite
     struct `PDF.HTML.View Tests` {
@@ -31,8 +29,8 @@
 
         @Test
         func `Paragraph transforms with spacing`() throws {
-            struct TestView: WHATWG.HTML.View {
-                var body: some WHATWG.HTML.View {
+            struct TestView: HTML.View {
+                var body: some HTML.View {
                     WHATWG.HTML.Paragraph.Element { "Test paragraph" }
                 }
             }
@@ -45,8 +43,8 @@
 
         @Test
         func `Heading transforms`() throws {
-            struct TestView: WHATWG.HTML.View {
-                var body: some WHATWG.HTML.View {
+            struct TestView: HTML.View {
+                var body: some HTML.View {
                     WHATWG.HTML.H1.Element { "Big Heading" }
                 }
             }
@@ -58,8 +56,8 @@
 
         @Test
         func `Inline elements render together`() throws {
-            struct TestView: WHATWG.HTML.View {
-                var body: some WHATWG.HTML.View {
+            struct TestView: HTML.View {
+                var body: some HTML.View {
                     WHATWG.HTML.Paragraph.Element {
                         "Normal "
                         WHATWG.HTML.StrongImportance.Element { "bold" }
@@ -79,8 +77,8 @@
 
         @Test
         func `PDF.Document can be created from HTML`() throws {
-            struct TestView: WHATWG.HTML.View {
-                var body: some WHATWG.HTML.View {
+            struct TestView: HTML.View {
+                var body: some HTML.View {
                     WHATWG.HTML.H1.Element { "Title" }
                     WHATWG.HTML.Paragraph.Element { "Content" }
                 }
@@ -96,8 +94,8 @@
 
         @Test
         func `PDF bytes can be generated from HTML`() throws {
-            struct TestView: WHATWG.HTML.View {
-                var body: some WHATWG.HTML.View {
+            struct TestView: HTML.View {
+                var body: some HTML.View {
                     WHATWG.HTML.Paragraph.Element { "Hello PDF" }
                 }
             }
@@ -138,8 +136,8 @@
 
             @Test
             func `Basic sticky header document renders`() throws {
-                struct TestView: WHATWG.HTML.View {
-                    var body: some WHATWG.HTML.View {
+                struct TestView: HTML.View {
+                    var body: some HTML.View {
 
                         WHATWG.HTML.Paragraph.Element { "Filler 1" }
                         WHATWG.HTML.Paragraph.Element { "Filler 2" }
@@ -201,8 +199,8 @@
 
             @Test
             func `Sticky header at document end renders`() throws {
-                struct TestView: WHATWG.HTML.View {
-                    var body: some WHATWG.HTML.View {
+                struct TestView: HTML.View {
+                    var body: some HTML.View {
                         WHATWG.HTML.Paragraph.Element { "Some content" }
 
                         WHATWG.HTML.H2.Element { "ORPHAN_HEADER" }
@@ -289,8 +287,8 @@
         }
     }
 
-    private struct TechnicalSpecificationView: WHATWG.HTML.View {
-        var body: some WHATWG.HTML.View {
+    private struct TechnicalSpecificationView: HTML.View {
+        var body: some HTML.View {
 
             WHATWG.HTML.H1.Element { "Technical Specification XYZ-2024" }
                 .css.textAlign(.center)
@@ -421,8 +419,8 @@
         }
     }
 
-    private struct ComplexView: WHATWG.HTML.View {
-        var body: some WHATWG.HTML.View {
+    private struct ComplexView: HTML.View {
+        var body: some HTML.View {
             TextStylingDemo()
             LinksDemo()
             BlockElementsDemo()
@@ -439,8 +437,8 @@
         }
     }
 
-    private struct TextStylingDemo: WHATWG.HTML.View {
-        var body: some WHATWG.HTML.View {
+    private struct TextStylingDemo: HTML.View {
+        var body: some HTML.View {
             WHATWG.HTML.H1.Element { "All HTML Elements Demo" }
             WHATWG.HTML.H2.Element { "1. Text Styling" }
             WHATWG.HTML.Paragraph.Element {
@@ -513,8 +511,8 @@
         }
     }
 
-    private struct LinksDemo: WHATWG.HTML.View {
-        var body: some WHATWG.HTML.View {
+    private struct LinksDemo: HTML.View {
+        var body: some HTML.View {
             WHATWG.HTML.H2.Element { "2. Links" }
             WHATWG.HTML.Paragraph.Element {
                 "Visit "
@@ -528,8 +526,8 @@
         }
     }
 
-    private struct BlockElementsDemo: WHATWG.HTML.View {
-        var body: some WHATWG.HTML.View {
+    private struct BlockElementsDemo: HTML.View {
+        var body: some HTML.View {
             WHATWG.HTML.H2.Element { "3. Block Elements" }
             WHATWG.HTML.BlockQuote.Element {
                 WHATWG.HTML.Paragraph.Element { "This is a block quotation." }
@@ -541,8 +539,8 @@
         }
     }
 
-    private struct ListsDemo: WHATWG.HTML.View {
-        var body: some WHATWG.HTML.View {
+    private struct ListsDemo: HTML.View {
+        var body: some HTML.View {
             WHATWG.HTML.H2.Element { "4. Lists" }
                 .css.pageBreakAfter(.avoid)
 
@@ -671,8 +669,8 @@
         }
     }
 
-    private struct HeadingsDemo: WHATWG.HTML.View {
-        var body: some WHATWG.HTML.View {
+    private struct HeadingsDemo: HTML.View {
+        var body: some HTML.View {
             WHATWG.HTML.H2.Element { "5. Headings" }
             WHATWG.HTML.H1.Element { "H1" }
             WHATWG.HTML.H2.Element { "H2" }
@@ -683,8 +681,8 @@
         }
     }
 
-    private struct TableDemo: WHATWG.HTML.View {
-        var body: some WHATWG.HTML.View {
+    private struct TableDemo: HTML.View {
+        var body: some HTML.View {
             WHATWG.HTML.H2.Element { "6. Tables" }
                 .css.pageBreakAfter(.avoid)
 
@@ -1005,8 +1003,8 @@
         }
     }
 
-    private struct DescriptionListDemo: WHATWG.HTML.View {
-        var body: some WHATWG.HTML.View {
+    private struct DescriptionListDemo: HTML.View {
+        var body: some HTML.View {
             WHATWG.HTML.DescriptionList.Element {
                 WHATWG.HTML.DescriptionTerm.Element { "HTML" }
                 WHATWG.HTML.DescriptionDetails.Element { "HyperText Markup Language" }
@@ -1018,8 +1016,8 @@
         }
     }
 
-    private struct SemanticDemo: WHATWG.HTML.View {
-        var body: some WHATWG.HTML.View {
+    private struct SemanticDemo: HTML.View {
+        var body: some HTML.View {
             WHATWG.HTML.Article.Element {
                 WHATWG.HTML.Header.Element {
                     WHATWG.HTML.H3.Element { "Article Title" }
@@ -1034,8 +1032,8 @@
         }
     }
 
-    private struct FigureDemo: WHATWG.HTML.View {
-        var body: some WHATWG.HTML.View {
+    private struct FigureDemo: HTML.View {
+        var body: some HTML.View {
             WHATWG.HTML.Figure.Element {
                 WHATWG.HTML.Paragraph.Element { "[Image placeholder]" }
                 WHATWG.HTML.FigureCaption.Element { "Figure 1: Sample figure." }
@@ -1043,8 +1041,8 @@
         }
     }
 
-    private struct NestedListDemo: WHATWG.HTML.View {
-        var body: some WHATWG.HTML.View {
+    private struct NestedListDemo: HTML.View {
+        var body: some HTML.View {
             WHATWG.HTML.UnorderedList.Element {
                 WHATWG.HTML.ListItem.Element { "Item 1" }
                 WHATWG.HTML.ListItem.Element {
@@ -1059,8 +1057,8 @@
         }
     }
 
-    private struct NDADemo: WHATWG.HTML.View {
-        var body: some WHATWG.HTML.View {
+    private struct NDADemo: HTML.View {
+        var body: some HTML.View {
 
             WHATWG.HTML.ContentDivision.Element {
                 WHATWG.HTML.H1.Element { "NON-DISCLOSURE AGREEMENT" }
@@ -1232,8 +1230,8 @@
         }
     }
 
-    private struct InlineStyleDemo: WHATWG.HTML.View {
-        var body: some WHATWG.HTML.View {
+    private struct InlineStyleDemo: HTML.View {
+        var body: some HTML.View {
             WHATWG.HTML.H2.Element { "10. CSS Styling" }
             WHATWG.HTML.Paragraph.Element {
                 "Color: "

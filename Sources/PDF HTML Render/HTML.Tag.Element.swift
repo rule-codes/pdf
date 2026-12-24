@@ -1,6 +1,6 @@
 #if HTML
     import Geometry
-    import WHATWG_HTML_Render
+    import HTML
     import ISO
     import ISO_32000_12_Interactive_features
     import ISO_32000_3_Terms_and_definitions
@@ -8,7 +8,7 @@
     import ISO_32000_9_Text
     import PDF_Render
 
-    extension WHATWG.HTML.Tag.Element {
+    extension HTML.Tag.Element {
 
         static func drawCellBorder(
             bounds: ISO.`32000`.UserSpace.Rectangle,
@@ -138,7 +138,7 @@
         }
     }
 
-    extension WHATWG.HTML.Tag.Element {
+    extension HTML.Tag.Element {
 
         static func applyTagStyle(_ tagName: String, context: inout PDF.HTML.Render.Context) {
             switch tagName {

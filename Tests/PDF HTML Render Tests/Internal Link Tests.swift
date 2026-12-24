@@ -1,12 +1,11 @@
 #if HTML
-    import WHATWG_HTML_Render
+    import HTML
     import ISO
     import ISO_32000
     import ISO_32000_12_Interactive_features
+    @testable import PDF_HTML_Render
     import PDF_Render
     import Testing
-
-    @testable import PDF_HTML_Render
 
     enum `Internal Link Tests` {}
 

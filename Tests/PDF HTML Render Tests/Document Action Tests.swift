@@ -1,7 +1,6 @@
 #if HTML
-    import CSS
-    import CSS_HTML_Render
-    import WHATWG_HTML_Render
+    import HTML
+    import HTML_CSS
     import ISO
     import ISO_32000
     import ISO_32000_12_Interactive_features

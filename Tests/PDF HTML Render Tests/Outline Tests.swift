@@ -1,24 +1,22 @@
 #if HTML
     import Binary
     import Byte
-    import CSS
-    import CSS_HTML_Render
     import Foundation
-    import WHATWG_HTML_Render
+    import HTML
+    import HTML_CSS
     import ISO
     import ISO_32000
     import ISO_32000_12_Interactive_features
+    @testable import PDF_HTML_Render
     import PDF_Render
     import Testing
 
-    @testable import PDF_HTML_Render
-
     struct H<let N: Int> {
 
-        @WHATWG.HTML.Builder
+        @HTML.Builder
         func callAsFunction(
-            @WHATWG.HTML.Builder _ content: () -> some WHATWG.HTML.View
-        ) -> some WHATWG.HTML.View {
+            @HTML.Builder _ content: () -> some HTML.View
+        ) -> some HTML.View {
             switch N {
             case 1: WHATWG.HTML.H1.Element { content() }.css.pageBreakAfter(.avoid)
             case 2: WHATWG.HTML.H2.Element { content() }.css.pageBreakAfter(.avoid)

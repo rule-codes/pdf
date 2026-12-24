@@ -1,13 +1,12 @@
 #if HTML
     import Binary
     import Byte
-    import WHATWG_HTML_Render
+    import HTML
     import ISO
     import ISO_32000_12_Interactive_features
+    @testable import PDF_HTML_Render
     import PDF_Render
     import Testing
-
-    @testable import PDF_HTML_Render
 
     enum `IterativeTuple Tests` {}
 
@@ -15,9 +14,9 @@
         @Suite
         struct `Iterative Tuple Tests` {
 
-            private func render<V: WHATWG.HTML.View>(_ view: V) throws -> [Byte] {
+            private func render<V: HTML.View>(_ view: V) throws -> [Byte] {
                 let document = try ISO.`32000`.Document {
-                    WHATWG.HTML.Document { view }
+                    HTML.Document { view }
                 }
                 return try [Byte](document)
             }
@@ -54,8 +53,8 @@
         }
     }
 
-    private struct Row10: WHATWG.HTML.View {
-        var body: some WHATWG.HTML.View {
+    private struct Row10: HTML.View {
+        var body: some HTML.View {
             WHATWG.HTML.TableRow.Element {
                 WHATWG.HTML.TableDataCell.Element { "C1" }
                 WHATWG.HTML.TableDataCell.Element { "C2" }
@@ -71,8 +70,8 @@
         }
     }
 
-    private struct Rows10x10: WHATWG.HTML.View {
-        var body: some WHATWG.HTML.View {
+    private struct Rows10x10: HTML.View {
+        var body: some HTML.View {
             Row10()
             Row10()
             Row10()
@@ -86,8 +85,8 @@
         }
     }
 
-    private struct Table10x10: WHATWG.HTML.View {
-        var body: some WHATWG.HTML.View {
+    private struct Table10x10: HTML.View {
+        var body: some HTML.View {
             WHATWG.HTML.Table.Element {
                 WHATWG.HTML.TableHead.Element {
                     WHATWG.HTML.TableRow.Element {
@@ -110,8 +109,8 @@
         }
     }
 
-    private struct Table10x30: WHATWG.HTML.View {
-        var body: some WHATWG.HTML.View {
+    private struct Table10x30: HTML.View {
+        var body: some HTML.View {
             WHATWG.HTML.Table.Element {
                 WHATWG.HTML.TableHead.Element {
                     WHATWG.HTML.TableRow.Element {
@@ -136,8 +135,8 @@
         }
     }
 
-    private struct StyledTable5x10: WHATWG.HTML.View {
-        var body: some WHATWG.HTML.View {
+    private struct StyledTable5x10: HTML.View {
+        var body: some HTML.View {
             WHATWG.HTML.Table.Element {
                 WHATWG.HTML.TableHead.Element {
                     WHATWG.HTML.TableRow.Element {
@@ -164,8 +163,8 @@
         }
     }
 
-    private struct StyledRow5: WHATWG.HTML.View {
-        var body: some WHATWG.HTML.View {
+    private struct StyledRow5: HTML.View {
+        var body: some HTML.View {
             WHATWG.HTML.TableRow.Element {
                 WHATWG.HTML.TableDataCell.Element { "Alice" }
                 WHATWG.HTML.TableDataCell.Element { "30" }
@@ -176,8 +175,8 @@
         }
     }
 
-    private struct FlatView30: WHATWG.HTML.View {
-        var body: some WHATWG.HTML.View {
+    private struct FlatView30: HTML.View {
+        var body: some HTML.View {
             WHATWG.HTML.Paragraph.Element { "Line 1" }
             WHATWG.HTML.Paragraph.Element { "Line 2" }
             WHATWG.HTML.Paragraph.Element { "Line 3" }
@@ -211,8 +210,8 @@
         }
     }
 
-    private struct FlatView50: WHATWG.HTML.View {
-        var body: some WHATWG.HTML.View {
+    private struct FlatView50: HTML.View {
+        var body: some HTML.View {
             FlatView30()
             WHATWG.HTML.Paragraph.Element { "Line 31" }
             WHATWG.HTML.Paragraph.Element { "Line 32" }

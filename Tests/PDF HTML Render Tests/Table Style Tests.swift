@@ -1,7 +1,6 @@
 #if HTML
-    import CSS
-    import CSS_HTML_Render
-    import WHATWG_HTML_Render
+    import HTML
+    import HTML_CSS
     import ISO
     import ISO_32000
     import ISO_32000_12_Interactive_features
@@ -15,8 +14,8 @@
             .joined(separator: "\n")
     }
 
-    private struct Grid: WHATWG.HTML.View {
-        var body: some WHATWG.HTML.View {
+    private struct Grid: HTML.View {
+        var body: some HTML.View {
             WHATWG.HTML.Table.Element {
                 WHATWG.HTML.TableRow.Element {
                     WHATWG.HTML.TableDataCell.Element { "CELL" }
@@ -26,14 +25,14 @@
         }
     }
 
-    private struct Sided<Property: W3C.CSS.Property>: WHATWG.HTML.View {
+    private struct Sided<Property: W3C.CSS.Property>: HTML.View {
         let value: String
 
-        var body: some WHATWG.HTML.View {
+        var body: some HTML.View {
             WHATWG.HTML.Table.Element {
                 WHATWG.HTML.TableRow.Element {
                     WHATWG.HTML.TableDataCell.Element { "CELL" }
-                        .inline(style: WHATWG.HTML.Style.Raw<Property>(value))
+                        .inline(style: HTML.Style.Raw<Property>(value))
                 }
             }
         }
@@ -92,7 +91,7 @@
         @Test
         func `table border color and width reach the drawn lines`() throws {
             let content = stream(
-                try PDF.HTML.Render.pages { Grid().css.borderColor(.red).css.borderWidth(.thick) }
+                try PDF.HTML.Render.pages { Grid().css.borderColor(W3C.CSS.BorderColor.red).css.borderWidth(.thick) }
             )
 
             #expect(content.contains("\(red)\n3.75 w"))
@@ -166,10 +165,10 @@
 
         @Test
         func `horizontal cell padding widens the column that asks for it`() throws {
-            struct Padded: WHATWG.HTML.View {
+            struct Padded: HTML.View {
                 let padding: Double
 
-                var body: some WHATWG.HTML.View {
+                var body: some HTML.View {
                     WHATWG.HTML.Table.Element {
                         WHATWG.HTML.TableRow.Element {
                             WHATWG.HTML.TableDataCell.Element { "CELL" }
@@ -228,10 +227,10 @@
             func rendered(_ css: String) throws -> String {
                 stream(
                     try PDF.HTML.Render.pages {
-                        WHATWG.HTML.Document {
+                        HTML.Document {
                             WHATWG.HTML.Paragraph.Element { "TEXT" }
                         } head: {
-                            WHATWG.HTML.Style.Element { WHATWG.HTML.Text(css) }
+                            WHATWG.HTML.Style.Element { HTML.Text(css) }
                         }
                     }
                 )
