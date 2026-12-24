@@ -2,13 +2,13 @@
     import ASCII
     import Byte
     public import ISO
-    public import ISO_32000
-    import ISO_32000_3_Terms_and_definitions
-    public import ISO_32000_9_Text
-    import ISO_32000_Annex_D
+    public import ISO_32000_2
+    import ISO_32000_2_Terms_and_definitions
+    public import ISO_32000_2_Text
+    import ISO_32000_2_Character_sets_and_encodings
     import Layout
 
-    extension ISO.`32000`.Text: PDF.Render.View {
+    extension ISO.`32000`.`2`.Text: PDF.Render.View {
 
         public var body: Never { Self.unrendered }
 
@@ -28,8 +28,8 @@
 
         private static func _renderVertical(
             _ text: Self,
-            font: ISO.`32000`.Font,
-            size: ISO.`32000`.UserSpace.Size<1>,
+            font: ISO.`32000`.`2`.Font,
+            size: ISO.`32000`.`2`.UserSpace.Size<1>,
             context: inout PDF.Render
         ) throws(PDF.Render.Text.Error) {
 
@@ -42,12 +42,12 @@
 
                 context.page.ensure(height: context.style.line.height)
 
-                let baselineY: ISO.`32000`.UserSpace.Y =
+                let baselineY: ISO.`32000`.`2`.UserSpace.Y =
                     context.layout.box.lly + font.metrics.ascender(atSize: size)
 
                 context.emit.text(
                     try shown(line, font: font),
-                    at: ISO.`32000`.UserSpace.Coordinate(x: context.layout.box.llx, y: baselineY),
+                    at: ISO.`32000`.`2`.UserSpace.Coordinate(x: context.layout.box.llx, y: baselineY),
                     font: font,
                     size: size,
                     color: context.style.color
@@ -59,8 +59,8 @@
 
         private static func _renderHorizontal(
             _ text: Self,
-            font: ISO.`32000`.Font,
-            size: ISO.`32000`.UserSpace.Size<1>,
+            font: ISO.`32000`.`2`.Font,
+            size: ISO.`32000`.`2`.UserSpace.Size<1>,
             context: inout PDF.Render
         ) throws(PDF.Render.Text.Error) {
 
@@ -72,7 +72,7 @@
 
             context.emit.text(
                 try shown(text.content, font: font),
-                at: ISO.`32000`.UserSpace.Coordinate(x: context.layout.box.llx, y: baselineY),
+                at: ISO.`32000`.`2`.UserSpace.Coordinate(x: context.layout.box.llx, y: baselineY),
                 font: font,
                 size: size,
                 color: context.style.color
@@ -84,18 +84,18 @@
 
         private static func shown(
             _ bytes: [Byte],
-            font: ISO.`32000`.Font
+            font: ISO.`32000`.`2`.Font
         ) throws(PDF.Render.Text.Error) -> [Byte] {
             guard let embedded = font.embeddedSource else { return bytes }
             var scalars = String.UnicodeScalarView()
             for byte in bytes {
-                if let scalar = ISO.`32000`.WinAnsiEncoding.decode(byte) {
+                if let scalar = ISO.`32000`.`2`.WinAnsiEncoding.decode(byte) {
                     scalars.append(scalar)
                 } else {
                     scalars.append("\u{FFFD}")
                 }
             }
-            do throws(ISO.`32000`.Unencodable) {
+            do throws(ISO.`32000`.`2`.Unencodable) {
                 return try embedded.glyphCodes(of: String(scalars))
             } catch {
                 throw .unencodable(error.scalars)
@@ -104,9 +104,9 @@
 
         private static func forEachLine(
             of bytes: [Byte],
-            font: ISO.`32000`.Font,
-            size: ISO.`32000`.UserSpace.Size<1>,
-            maxWidth: ISO.`32000`.UserSpace.Width,
+            font: ISO.`32000`.`2`.Font,
+            size: ISO.`32000`.`2`.UserSpace.Size<1>,
+            maxWidth: ISO.`32000`.`2`.UserSpace.Width,
             _ body: ([Byte]) throws(PDF.Render.Text.Error) -> Void
         ) throws(PDF.Render.Text.Error) {
             let spaceByte = Byte(UInt8.ascii.space)
@@ -115,7 +115,7 @@
 
             var isBlank = true
             var currentLine: [Byte] = []
-            var currentLineWidth: ISO.`32000`.UserSpace.Width = .zero
+            var currentLineWidth: ISO.`32000`.`2`.UserSpace.Width = .zero
 
             var rest = ArraySlice(bytes)
             while !rest.isEmpty {

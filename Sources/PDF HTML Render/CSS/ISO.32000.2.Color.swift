@@ -1,9 +1,9 @@
 #if HTML
     import ISO
-    import ISO_32000
-    import ISO_32000_8_Graphics
+    import ISO_32000_2
+    import ISO_32000_2_Graphics
 
-    extension ISO.`32000`.Color {
+    extension ISO.`32000`.`2`.Color {
 
         init?(_ color: W3C.CSS.Color) {
 

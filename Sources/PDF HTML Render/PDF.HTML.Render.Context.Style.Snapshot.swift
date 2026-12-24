@@ -1,7 +1,7 @@
 #if HTML
     import Geometry
     import ISO
-    import ISO_32000_3_Terms_and_definitions
+    import ISO_32000_2_Terms_and_definitions
 
     extension PDF.HTML.Render.Context.Style {
 
@@ -10,8 +10,8 @@
             let margin: PDF.Render.Margin
             let padding: PDF.Render.Padding
             let constraint: PDF.Render.Constraint
-            let layoutBoxLLX: ISO.`32000`.UserSpace.X
-            let layoutBoxURX: ISO.`32000`.UserSpace.X
+            let layoutBoxLLX: ISO.`32000`.`2`.UserSpace.X
+            let layoutBoxURX: ISO.`32000`.`2`.UserSpace.X
             let forcePageBreakAfter: Bool
             let avoidPageBreakAfter: Bool
             let avoidPageBreakInside: Bool

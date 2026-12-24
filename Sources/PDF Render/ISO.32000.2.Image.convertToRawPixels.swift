@@ -3,11 +3,11 @@
     import Cardinal
     public import IETF_RFC_1950
     public import ISO
-    public import ISO_32000
-    public import ISO_32000_8_Graphics
+    public import ISO_32000_2
+    public import ISO_32000_2_Graphics
     import W3C_PNG
 
-    extension ISO.`32000`.Image {
+    extension ISO.`32000`.`2`.Image {
 
         public init(
             png pngData: [Byte],

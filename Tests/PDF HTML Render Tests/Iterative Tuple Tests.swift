@@ -3,7 +3,7 @@
     import Byte
     import HTML
     import ISO
-    import ISO_32000_12_Interactive_features
+    import ISO_32000_2_Interactive_features
     @testable import PDF_HTML_Render
     import PDF_Render
     import Testing
@@ -15,7 +15,7 @@
         struct `Iterative Tuple Tests` {
 
             private func render<V: HTML.View>(_ view: V) throws -> [Byte] {
-                let document = try ISO.`32000`.Document {
+                let document = try ISO.`32000`.`2`.Document {
                     HTML.Document { view }
                 }
                 return try [Byte](document)

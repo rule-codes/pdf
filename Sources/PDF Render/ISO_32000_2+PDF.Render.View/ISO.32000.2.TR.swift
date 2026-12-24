@@ -1,17 +1,17 @@
 #if Render
     public import ISO
-    public import ISO_32000
-    public import ISO_32000_14_Document_interchange
-    public import ISO_32000_3_Terms_and_definitions
+    public import ISO_32000_2
+    public import ISO_32000_2_Document_interchange
+    public import ISO_32000_2_Terms_and_definitions
     public import Layout
 
-    extension ISO.`32000`.TBody {
+    extension ISO.`32000`.`2`.TR {
 
         public func callAsFunction<Content: PDF.Render.View>(
             @Renderer.Document.Builder _ content: () -> Content
-        ) -> PDF.Render.Element<Self, Layout<Double, ISO.`32000`.Space>.Stack<Content>> {
+        ) -> PDF.Render.Element<Self, Layout<Double, ISO.`32000`.`2`.Space>.Stack<Content>> {
             PDF.Render.Element(tag: self) {
-                Layout<Double, ISO.`32000`.Space>.Stack(spacing: 0, content)
+                Layout<Double, ISO.`32000`.`2`.Space>.Stack(.horizontal, content)
             }
         }
 
@@ -19,9 +19,9 @@
         public func callAsFunction<Data: RandomAccessCollection, Content: PDF.Render.View>(
             _ data: Data,
             @Renderer.Document.Builder content: (Data.Element) -> Content
-        ) -> some PDF.Render.View {
+        ) -> PDF.Render.Element<Self, Layout<Double, ISO.`32000`.`2`.Space>.Stack<[Content]>> {
             PDF.Render.Element(tag: self) {
-                Layout<Double, ISO.`32000`.Space>.Stack(spacing: 0) {
+                Layout<Double, ISO.`32000`.`2`.Space>.Stack(.horizontal) {
                     data.map(content)
                 }
             }

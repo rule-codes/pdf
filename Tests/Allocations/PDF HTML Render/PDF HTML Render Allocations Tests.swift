@@ -43,10 +43,10 @@ import ISO
         // CEILING: as pages, and the document that holds them.
         @Test
         func `ISO.32000.Document.init(info:configuration:_:)`() {
-            Self.record("ISO.`32000`.Document.init(info:configuration:_:)", expected: 73) {
+            Self.record("ISO.`32000`.`2`.Document.init(info:configuration:_:)", expected: 73) {
                 do {
                     Benchmark.consume(
-                        try ISO.`32000`.Document {
+                        try ISO.`32000`.`2`.Document {
                             WHATWG.HTML.Paragraph.Element { "Hello" }
                         }
                     )

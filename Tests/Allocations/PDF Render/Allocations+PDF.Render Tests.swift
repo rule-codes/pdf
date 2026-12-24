@@ -2,12 +2,12 @@ import ISO
 #if Render && (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
     import Byte
-    import ISO_32000
-    import ISO_32000_12_Interactive_features
-    import ISO_32000_14_Document_interchange
-    import ISO_32000_3_Terms_and_definitions
-    import ISO_32000_8_Graphics
-    import ISO_32000_9_Text
+    import ISO_32000_2
+    import ISO_32000_2_Interactive_features
+    import ISO_32000_2_Document_interchange
+    import ISO_32000_2_Terms_and_definitions
+    import ISO_32000_2_Graphics
+    import ISO_32000_2_Text
     import Layout
     import PDF
     import PDF_Render
@@ -19,8 +19,8 @@ import ISO
     extension Allocations {
         @Test
         func `refusing a short png`() {
-            Self.record("ISO.`32000`.Image.init(png:compressionLevel:)", expected: 2) {
-                do { Benchmark.consume(try ISO.`32000`.Image(png: [Byte(bitPattern: 1)])) } catch {}
+            Self.record("ISO.`32000`.`2`.Image.init(png:compressionLevel:)", expected: 2) {
+                do { Benchmark.consume(try ISO.`32000`.`2`.Image(png: [Byte(bitPattern: 1)])) } catch {}
             }
         }
 
@@ -96,9 +96,9 @@ import ISO
         @Test
         func `ISO 32000 Document init renders a divider into a document`() {
             let divider = PDF.Render.Divider()
-            Self.record("ISO.`32000`.Document.init(configuration:_:)", expected: 7) {
+            Self.record("ISO.`32000`.`2`.Document.init(configuration:_:)", expected: 7) {
                 do {
-                    Benchmark.consume(try ISO.`32000`.Document({ divider }))
+                    Benchmark.consume(try ISO.`32000`.`2`.Document({ divider }))
                 } catch {
                 }
             }
@@ -106,18 +106,18 @@ import ISO
 
         @Test
         func `ISO 32000 Page init keeps its content stream in a list`() {
-            let stream = ISO.`32000`.Content.Stream()
-            Self.record("ISO.`32000`.Page.init(mediaBox:contentStream:annotations:)", expected: 1) {
-                Benchmark.consume(ISO.`32000`.Page(mediaBox: .a4, contentStream: stream))
+            let stream = ISO.`32000`.`2`.Content.Stream()
+            Self.record("ISO.`32000`.`2`.Page.init(mediaBox:contentStream:annotations:)", expected: 1) {
+                Benchmark.consume(ISO.`32000`.`2`.Page(mediaBox: .a4, contentStream: stream))
             }
         }
 
         @Test
         func `ISO 32000 TR keeps a cell for each element`() {
-            let row = ISO.`32000`.TR()
-            let cell = ISO.`32000`.Text("a")
+            let row = ISO.`32000`.`2`.TR()
+            let cell = ISO.`32000`.`2`.Text("a")
             let data = [1, 2, 3]
-            Self.record("ISO.`32000`.TR.callAsFunction(_:content:)", expected: 1) {
+            Self.record("ISO.`32000`.`2`.TR.callAsFunction(_:content:)", expected: 1) {
                 Benchmark.consume(row(data) { _ in cell })
             }
         }
@@ -187,7 +187,7 @@ import ISO
         @Test
         func `PDF Render emit image writes it into the content stream`() {
             var render = PDF.Render(PDF.Render.Configuration())
-            let image = ISO.`32000`.Image(
+            let image = ISO.`32000`.`2`.Image(
                 pixelWidth: 1,
                 pixelHeight: 1,
                 colorSpace: .deviceGray,
@@ -204,7 +204,7 @@ import ISO
         func `Pair render writes a rectangle and its text into the content stream`() {
             var render = PDF.Render(PDF.Render.Configuration())
             let box = PDF.Render.Rectangle(width: .inch, height: .inch, fill: .black)
-            let pair = Pair(box, ISO.`32000`.Text("a"))
+            let pair = Pair(box, ISO.`32000`.`2`.Text("a"))
             Self.record("Pair.render(padding:verticalAlignment:context:)", expected: 2) {
                 do {
                     Benchmark.consume(try pair.render(context: &render))

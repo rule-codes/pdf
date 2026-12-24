@@ -1,8 +1,8 @@
 #if HTML
     import Geometry
     import ISO
-    import ISO_32000
-    import ISO_32000_3_Terms_and_definitions
+    import ISO_32000_2
+    import ISO_32000_2_Terms_and_definitions
     import PDF_Render
     import W3C_CSS_Values
 
@@ -25,10 +25,10 @@
                         currentSize: currentSize,
                         baseFontSize: baseFontSize
                     )
-                }), width != ISO.`32000`.UserSpace.Size<1>(0)
+                }), width != ISO.`32000`.`2`.UserSpace.Size<1>(0)
             else { return }
 
-            guard let cssColor, let pdfColor = ISO.`32000`.Color(cssColor) else { return }
+            guard let cssColor, let pdfColor = ISO.`32000`.`2`.Color(cssColor) else { return }
 
             context.pendingSideBorderLeft = .init(
                 width: width,

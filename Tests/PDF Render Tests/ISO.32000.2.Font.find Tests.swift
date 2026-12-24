@@ -1,16 +1,16 @@
 #if Render
     import Byte
     import ISO
-    import ISO_32000
-    import ISO_32000_7_Syntax
-    import ISO_32000_9_Text
+    import ISO_32000_2
+    import ISO_32000_2_Syntax
+    import ISO_32000_2_Text
     import PDF_Render
     import Testing
 
     @Suite
-    struct `ISO.32000.Font.find Tests` {
+    struct `ISO.32000.2.Font.find Tests` {
 
-        typealias Font = ISO.`32000`.Font
+        typealias Font = ISO.`32000`.`2`.Font
 
         @Test
         func `The standard fonts are found by family, weight and style`() {
@@ -31,8 +31,8 @@
         @Test
         func `A family without a regular face keeps its own`() throws {
             let font = Font(
-                baseFontName: try ISO.`32000`.COS.Name("Mine"),
-                resourceName: try ISO.`32000`.COS.Name("F98"),
+                baseFontName: try ISO.`32000`.`2`.COS.Name("Mine"),
+                resourceName: try ISO.`32000`.`2`.COS.Name("F98"),
                 metrics: .courier,
                 pitch: .fixed,
                 weight: .bold,

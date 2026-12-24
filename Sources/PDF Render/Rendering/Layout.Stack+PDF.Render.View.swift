@@ -2,12 +2,12 @@
     public import Axis
     import Geometry
     public import ISO
-    public import ISO_32000
-    public import ISO_32000_3_Terms_and_definitions
+    public import ISO_32000_2
+    public import ISO_32000_2_Terms_and_definitions
     public import Layout
     import Space
 
-    extension Layout<Double, ISO.`32000`.Space>.Stack: PDF.Render.View where Content: PDF.Render.View {
+    extension Layout<Double, ISO.`32000`.`2`.Space>.Stack: PDF.Render.View where Content: PDF.Render.View {
         public var body: Content {
             content
         }
@@ -61,11 +61,11 @@
         }
     }
 
-    extension Layout<Double, ISO.`32000`.Space>.Stack where Content: PDF.Render.View {
+    extension Layout<Double, ISO.`32000`.`2`.Space>.Stack where Content: PDF.Render.View {
 
         public init(
             _ axis: Axis<2> = .vertical,
-            spacing: Layout<Double, ISO.`32000`.Space>.Spacing = 0,
+            spacing: Layout<Double, ISO.`32000`.`2`.Space>.Spacing = 0,
             @Renderer.Document.Builder _ build: () -> Content
         ) {
             self.init(axis: axis, spacing: spacing, alignment: .center, content: build())

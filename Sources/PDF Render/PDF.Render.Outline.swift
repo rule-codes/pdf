@@ -4,8 +4,8 @@
     public import IEC_61966
     public import IEC_61966_2_1
     public import ISO
-    public import ISO_32000
-    public import ISO_32000_12_Interactive_features
+    public import ISO_32000_2
+    public import ISO_32000_2_Interactive_features
 
     extension PDF.Render {
 
@@ -15,12 +15,12 @@
 
             public var color: IEC.`61966`.`2`.`1`.SRGB?
 
-            public var flags: ISO.`32000`.Outline.ItemOptions
+            public var flags: ISO.`32000`.`2`.Outline.ItemOptions
 
             public init(
                 open: Cardinal = 1,
                 color: IEC.`61966`.`2`.`1`.SRGB? = nil,
-                flags: ISO.`32000`.Outline.ItemOptions = []
+                flags: ISO.`32000`.`2`.Outline.ItemOptions = []
             ) {
                 self.open = open
                 self.color = color

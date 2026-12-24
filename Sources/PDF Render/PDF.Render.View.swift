@@ -1,5 +1,5 @@
 #if Render
-    import ISO_32000
+    import ISO_32000_2
 
     extension PDF.Render {
 

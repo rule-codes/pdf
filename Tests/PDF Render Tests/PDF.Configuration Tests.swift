@@ -1,11 +1,11 @@
 #if Render
     import ISO
-    import ISO_32000
-    import ISO_32000_12_Interactive_features
-    import ISO_32000_3_Terms_and_definitions
-    import ISO_32000_7_Syntax
-    import ISO_32000_8_Graphics
-    import ISO_32000_9_Text
+    import ISO_32000_2
+    import ISO_32000_2_Interactive_features
+    import ISO_32000_2_Terms_and_definitions
+    import ISO_32000_2_Syntax
+    import ISO_32000_2_Graphics
+    import ISO_32000_2_Text
     import PDF_Render
     import Testing
 
@@ -30,7 +30,7 @@
         @Test
         func `default configuration uses 72 point margins`() {
             let config = PDF.Render.Configuration()
-            #expect(config.margins == ISO.`32000`.UserSpace.Insets(all: 72))
+            #expect(config.margins == ISO.`32000`.`2`.UserSpace.Insets(all: 72))
         }
 
         @Test
@@ -77,8 +77,8 @@
             )
             let content = config.content
 
-            #expect(content.width == ISO.`32000`.UserSpace.Width.quantized(612 - 144))
-            #expect(content.height == ISO.`32000`.UserSpace.Height.quantized(792 - 144))
+            #expect(content.width == ISO.`32000`.`2`.UserSpace.Width.quantized(612 - 144))
+            #expect(content.height == ISO.`32000`.`2`.UserSpace.Height.quantized(792 - 144))
         }
 
         @Test
@@ -101,7 +101,7 @@
 
         @Test
         func `info with title and author`() {
-            let info = ISO.`32000`.Document.Info(
+            let info = ISO.`32000`.`2`.Document.Info(
                 title: "Test Document",
                 author: "Test Author"
             )
@@ -136,13 +136,13 @@
 
         @Test
         func `all paper sizes are available`() {
-            let sizes: [ISO.`32000`.UserSpace.Rectangle] = [.a3, .a4, .a5, .letter, .legal, .tabloid]
+            let sizes: [ISO.`32000`.`2`.UserSpace.Rectangle] = [.a3, .a4, .a5, .letter, .legal, .tabloid]
             #expect(sizes.count == 6)
         }
 
         @Test
         func `all PDF versions are available`() {
-            let versions = ISO.`32000`.Version.allCases
+            let versions = ISO.`32000`.`2`.Version.allCases
             #expect(versions.count == 5)
             #expect(versions.contains(.v1_4))
             #expect(versions.contains(.v1_5))

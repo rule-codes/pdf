@@ -1,10 +1,10 @@
 #if Render
     import Byte
     import ISO
-    import ISO_32000
-    import ISO_32000_8_Graphics
-    import ISO_32000_9_Text
-    import ISO_32000_Annex_D
+    import ISO_32000_2
+    import ISO_32000_2_Graphics
+    import ISO_32000_2_Text
+    import ISO_32000_2_Character_sets_and_encodings
     import Space
     import Testing
 
@@ -79,14 +79,14 @@
                 paper: .letter
             )
             #expect(throws: PDF.Render.Text.Error.unencodable(["Ж"])) {
-                try ISO.`32000`.Text._render(ISO.`32000`.Text("aЖb"), context: &context)
+                try ISO.`32000`.`2`.Text._render(ISO.`32000`.`2`.Text("aЖb"), context: &context)
             }
         }
 
         @Test
         func `A document whose text cannot be encoded throws`() {
             #expect(throws: PDF.Render.Text.Error.unencodable(["中", "文"])) {
-                try ISO.`32000`.Document { ISO.`32000`.Text("中文") }
+                try ISO.`32000`.`2`.Document { ISO.`32000`.`2`.Text("中文") }
             }
         }
 

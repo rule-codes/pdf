@@ -1,8 +1,8 @@
 #if HTML
     import Geometry
     import ISO
-    import ISO_32000
-    import ISO_32000_3_Terms_and_definitions
+    import ISO_32000_2
+    import ISO_32000_2_Terms_and_definitions
     import PDF_Render
 
     extension W3C.CSS.BorderStyle: PDF.HTML.Render.Style.Context.Modifier {
@@ -11,7 +11,7 @@
 
             guard topStyle == .none || topStyle == .hidden else { return }
 
-            let zero = ISO.`32000`.UserSpace.Size<1>(0)
+            let zero = ISO.`32000`.`2`.UserSpace.Size<1>(0)
             if context.table != nil {
                 context.table?.borderWidth = zero
             } else {

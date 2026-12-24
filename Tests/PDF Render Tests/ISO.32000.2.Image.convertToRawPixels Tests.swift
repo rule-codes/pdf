@@ -2,13 +2,13 @@
     import Byte
     import IETF_RFC_1950
     import ISO
-    import ISO_32000
-    import ISO_32000_8_Graphics
+    import ISO_32000_2
+    import ISO_32000_2_Graphics
     import PDF_Render
     import Testing
 
     @Suite
-    struct `ISO.32000.Image.convertToRawPixels Tests` {
+    struct `ISO.32000.2.Image.convertToRawPixels Tests` {
 
         static let rgba: [Byte] = [
             0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0x00, 0x00, 0x00, 0x0D, 0x49, 0x48, 0x44, 0x52,
@@ -28,7 +28,7 @@
 
         @Test
         func `an RGBA PNG keeps its alpha channel as a soft mask`() throws {
-            let image = try ISO.`32000`.Image(png: Self.rgba)
+            let image = try ISO.`32000`.`2`.Image(png: Self.rgba)
             let softMask = try #require(image.softMask)
 
             #expect(try IETF.RFC.`1950`.decompress(image.data) == [255, 0, 0, 0, 255, 0].map(Byte.init(bitPattern:)))
@@ -37,7 +37,7 @@
 
         @Test
         func `a grayscale PNG with alpha keeps its alpha channel as a soft mask`() throws {
-            let image = try ISO.`32000`.Image(png: Self.grayscaleAlpha)
+            let image = try ISO.`32000`.`2`.Image(png: Self.grayscaleAlpha)
             let softMask = try #require(image.softMask)
 
             #expect(image.colorSpace == .deviceGray)

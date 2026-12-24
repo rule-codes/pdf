@@ -1,9 +1,9 @@
 #if Render
     import Byte
     import ISO
-    import ISO_32000
-    import ISO_32000_8_Graphics
-    import ISO_32000_9_Text
+    import ISO_32000_2
+    import ISO_32000_2_Graphics
+    import ISO_32000_2_Text
     import Layout
     import Space
     import Testing
@@ -15,13 +15,13 @@
 
         @Test
         func `Creates text with content`() {
-            let text = ISO.`32000`.Text("Hello, World!")
+            let text = ISO.`32000`.`2`.Text("Hello, World!")
             #expect(text.string == "Hello, World!")
         }
 
         @Test
         func `Creates text with state parameters`() {
-            let text = ISO.`32000`.Text(
+            let text = ISO.`32000`.`2`.Text(
                 "Custom text",
                 state: .init(fontSize: 18)
             )
@@ -32,7 +32,7 @@
 
         @Test
         func `Optional parameters default to nil or initial values`() {
-            let text = ISO.`32000`.Text("Simple")
+            let text = ISO.`32000`.`2`.Text("Simple")
 
             #expect(text.state.font == nil)
             #expect(text.state.fontSize == nil)
@@ -42,10 +42,10 @@
 
         @Test
         func `Creates text with full state`() {
-            var state = ISO.`32000`.Text.State()
+            var state = ISO.`32000`.`2`.Text.State()
             state.fontSize = 14
             state.characterSpacing = 1
-            let text = ISO.`32000`.Text("Styled text", state: state)
+            let text = ISO.`32000`.`2`.Text("Styled text", state: state)
 
             #expect(text.string == "Styled text")
             #expect(text.state.fontSize == 14)
@@ -56,11 +56,11 @@
         func `Renders single line text`() throws {
             var context = PDF.Render(
                 paper: .letter,
-                margins: ISO.`32000`.UserSpace.Insets(top: 72, leading: 72, bottom: 72, trailing: 72)
+                margins: ISO.`32000`.`2`.UserSpace.Insets(top: 72, leading: 72, bottom: 72, trailing: 72)
             )
 
-            let text = ISO.`32000`.Text("Hello, World!")
-            try ISO.`32000`.Text._render(text, context: &context)
+            let text = ISO.`32000`.`2`.Text("Hello, World!")
+            try ISO.`32000`.`2`.Text._render(text, context: &context)
 
             #expect(!context.stream.data.isEmpty)
         }
@@ -69,12 +69,12 @@
         func `Advances Y after rendering`() throws {
             var context = PDF.Render(
                 paper: .letter,
-                margins: ISO.`32000`.UserSpace.Insets(top: 72, leading: 72, bottom: 72, trailing: 72)
+                margins: ISO.`32000`.`2`.UserSpace.Insets(top: 72, leading: 72, bottom: 72, trailing: 72)
             )
             let startY = context.layout.box.lly
 
-            let text = ISO.`32000`.Text("Hello")
-            try ISO.`32000`.Text._render(text, context: &context)
+            let text = ISO.`32000`.`2`.Text("Hello")
+            try ISO.`32000`.`2`.Text._render(text, context: &context)
 
             #expect(context.layout.box.lly > startY)
         }
@@ -83,14 +83,14 @@
         func `Uses context font when not specified in state`() throws {
             var context = PDF.Render(
                 paper: .letter,
-                margins: ISO.`32000`.UserSpace.Insets(top: 72, leading: 72, bottom: 72, trailing: 72)
+                margins: ISO.`32000`.`2`.UserSpace.Insets(top: 72, leading: 72, bottom: 72, trailing: 72)
             )
-            context.style.font = ISO.`32000`.Font.courier.bold
+            context.style.font = ISO.`32000`.`2`.Font.courier.bold
 
-            let text = ISO.`32000`.Text("Hello")
-            try ISO.`32000`.Text._render(text, context: &context)
+            let text = ISO.`32000`.`2`.Text("Hello")
+            try ISO.`32000`.`2`.Text._render(text, context: &context)
 
-            #expect(context.stream.fontsUsed.contains(ISO.`32000`.Font.courier.bold))
+            #expect(context.stream.fontsUsed.contains(ISO.`32000`.`2`.Font.courier.bold))
         }
 
         @Test
@@ -103,9 +103,9 @@
                 paper: .letter
             )
 
-            let text = ISO.`32000`.Text("This is a longer text that should wrap to multiple lines")
+            let text = ISO.`32000`.`2`.Text("This is a longer text that should wrap to multiple lines")
             let startY = context.layout.box.lly
-            try ISO.`32000`.Text._render(text, context: &context)
+            try ISO.`32000`.`2`.Text._render(text, context: &context)
 
             let leading = context.style.line.height
             #expect(height(context.layout.box.lly - startY) > leading)
@@ -121,8 +121,8 @@
                 paper: .letter
             )
 
-            let text = ISO.`32000`.Text("Supercalifragilisticexpialidocious")
-            try ISO.`32000`.Text._render(text, context: &context)
+            let text = ISO.`32000`.`2`.Text("Supercalifragilisticexpialidocious")
+            try ISO.`32000`.`2`.Text._render(text, context: &context)
 
             #expect(!context.stream.data.isEmpty)
         }
@@ -131,24 +131,24 @@
         func `Empty text produces single empty line`() throws {
             var context = PDF.Render(
                 paper: .letter,
-                margins: ISO.`32000`.UserSpace.Insets(top: 72, leading: 72, bottom: 72, trailing: 72)
+                margins: ISO.`32000`.`2`.UserSpace.Insets(top: 72, leading: 72, bottom: 72, trailing: 72)
             )
 
-            let text = ISO.`32000`.Text("")
-            try ISO.`32000`.Text._render(text, context: &context)
+            let text = ISO.`32000`.`2`.Text("")
+            try ISO.`32000`.`2`.Text._render(text, context: &context)
 
             #expect(!context.stream.data.isEmpty)
         }
 
         @Test
         func `Stores content as bytes`() {
-            let text = ISO.`32000`.Text("ABC")
+            let text = ISO.`32000`.`2`.Text("ABC")
             #expect(text.content == [0x41, 0x42, 0x43].map(Byte.init(bitPattern:)))
         }
 
         @Test
         func `Creates from raw bytes`() {
-            let text = ISO.`32000`.Text(bytes: [0x48, 0x69].map(Byte.init(bitPattern:)))
+            let text = ISO.`32000`.`2`.Text(bytes: [0x48, 0x69].map(Byte.init(bitPattern:)))
             #expect(text.string == "Hi")
         }
 
@@ -167,7 +167,7 @@
         @Test
         func `A text breaks its lines between words and gives a long word its own line`() throws {
             var context = Self.narrow
-            try ISO.`32000`.Text._render(ISO.`32000`.Text(Self.wrapped), context: &context)
+            try ISO.`32000`.`2`.Text._render(ISO.`32000`.`2`.Text(Self.wrapped), context: &context)
             #expect(
                 Self.shown(context) == [
                     "(one two ) Tj", "(three four ) Tj", "(Supercalifragilisticexpialidocious ) Tj", "(five six ) Tj", "(seven) Tj",

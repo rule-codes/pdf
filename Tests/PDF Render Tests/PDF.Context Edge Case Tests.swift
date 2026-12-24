@@ -1,9 +1,9 @@
 #if Render
     import ISO
-    import ISO_32000
-    import ISO_32000_3_Terms_and_definitions
-    import ISO_32000_8_Graphics
-    import ISO_32000_9_Text
+    import ISO_32000_2
+    import ISO_32000_2_Terms_and_definitions
+    import ISO_32000_2_Graphics
+    import ISO_32000_2_Text
     import Layout
     import Space
     import Testing
@@ -72,12 +72,12 @@
                 context.advance(693)
                 #expect(context.layout.box.lly == 765)
 
-                let row = Layout<Double, ISO.`32000`.Space>.Stack(.horizontal, spacing: 10) {
-                    ISO.`32000`.Text("Cell 1")
-                    ISO.`32000`.Text("Cell 2")
-                    ISO.`32000`.Text("Cell 3")
+                let row = Layout<Double, ISO.`32000`.`2`.Space>.Stack(.horizontal, spacing: 10) {
+                    ISO.`32000`.`2`.Text("Cell 1")
+                    ISO.`32000`.`2`.Text("Cell 2")
+                    ISO.`32000`.`2`.Text("Cell 3")
                 }
-                try Layout<Double, ISO.`32000`.Space>.Stack._render(row, context: &context)
+                try Layout<Double, ISO.`32000`.`2`.Space>.Stack._render(row, context: &context)
 
                 #expect(context.finished.count == 1)
             }
@@ -97,12 +97,12 @@
                 context.advance(693)
 
                 let labels = ["Cell 1", "Cell 2", "Cell 3"]
-                let row = Layout<Double, ISO.`32000`.Space>.Stack(.horizontal, spacing: 10) {
+                let row = Layout<Double, ISO.`32000`.`2`.Space>.Stack(.horizontal, spacing: 10) {
                     for label in labels {
-                        ISO.`32000`.Text(label)
+                        ISO.`32000`.`2`.Text(label)
                     }
                 }
-                try Layout<Double, ISO.`32000`.Space>.Stack._render(row, context: &context)
+                try Layout<Double, ISO.`32000`.`2`.Space>.Stack._render(row, context: &context)
 
                 #expect(context.finished.count == 1)
             }
@@ -126,20 +126,20 @@
 
                 let labels = ["Cell 1", "Cell 2", "Cell 3"]
                 let array = try render { context in
-                    let row = Layout<Double, ISO.`32000`.Space>.Stack(.horizontal, spacing: 10) {
+                    let row = Layout<Double, ISO.`32000`.`2`.Space>.Stack(.horizontal, spacing: 10) {
                         for label in labels {
-                            ISO.`32000`.Text(label)
+                            ISO.`32000`.`2`.Text(label)
                         }
                     }
-                    try Layout<Double, ISO.`32000`.Space>.Stack._render(row, context: &context)
+                    try Layout<Double, ISO.`32000`.`2`.Space>.Stack._render(row, context: &context)
                 }
                 let tuple = try render { context in
-                    let row = Layout<Double, ISO.`32000`.Space>.Stack(.horizontal, spacing: 10) {
-                        ISO.`32000`.Text("Cell 1")
-                        ISO.`32000`.Text("Cell 2")
-                        ISO.`32000`.Text("Cell 3")
+                    let row = Layout<Double, ISO.`32000`.`2`.Space>.Stack(.horizontal, spacing: 10) {
+                        ISO.`32000`.`2`.Text("Cell 1")
+                        ISO.`32000`.`2`.Text("Cell 2")
+                        ISO.`32000`.`2`.Text("Cell 3")
                     }
-                    try Layout<Double, ISO.`32000`.Space>.Stack._render(row, context: &context)
+                    try Layout<Double, ISO.`32000`.`2`.Space>.Stack._render(row, context: &context)
                 }
 
                 #expect(array.finished.count == tuple.finished.count)

@@ -8,7 +8,7 @@
 
             context.page.ensure(height: view.rect.height)
 
-            let renderRect = ISO.`32000`.UserSpace.Rectangle(
+            let renderRect = ISO.`32000`.`2`.UserSpace.Rectangle(
                 x: context.layout.box.llx + (view.rect.llx - .zero),
                 y: context.layout.box.lly + (view.rect.lly - .zero),
                 width: view.rect.width,

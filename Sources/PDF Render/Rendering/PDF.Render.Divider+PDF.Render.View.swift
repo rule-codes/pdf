@@ -1,23 +1,23 @@
 #if Render
     public import ISO
-    public import ISO_32000
-    public import ISO_32000_3_Terms_and_definitions
-    public import ISO_32000_8_Graphics
+    public import ISO_32000_2
+    public import ISO_32000_2_Terms_and_definitions
+    public import ISO_32000_2_Graphics
 
     extension PDF.Render {
 
         public struct Divider: PDF.Render.View, Sendable {
 
-            public var color: ISO.`32000`.Color
+            public var color: ISO.`32000`.`2`.Color
 
-            public var thickness: ISO.`32000`.UserSpace.Size<1>
+            public var thickness: ISO.`32000`.`2`.UserSpace.Size<1>
 
-            public var padding: ISO.`32000`.UserSpace.Height
+            public var padding: ISO.`32000`.`2`.UserSpace.Height
 
             public init(
-                color: ISO.`32000`.Color = .gray50,
-                thickness: ISO.`32000`.UserSpace.Size<1> = 0.5,
-                padding: ISO.`32000`.UserSpace.Height = .quantized(6)
+                color: ISO.`32000`.`2`.Color = .gray50,
+                thickness: ISO.`32000`.`2`.UserSpace.Size<1> = 0.5,
+                padding: ISO.`32000`.`2`.UserSpace.Height = .quantized(6)
             ) {
                 self.color = color
                 self.thickness = thickness
@@ -43,8 +43,8 @@
             context.advance(view.thickness.height + view.padding)
 
             context.emit.line(
-                from: ISO.`32000`.UserSpace.Coordinate(x: startX, y: lineY),
-                to: ISO.`32000`.UserSpace.Coordinate(
+                from: ISO.`32000`.`2`.UserSpace.Coordinate(x: startX, y: lineY),
+                to: ISO.`32000`.`2`.UserSpace.Coordinate(
                     x: context.layout.box.llx + context.layout.box.width,
                     y: lineY
                 ),

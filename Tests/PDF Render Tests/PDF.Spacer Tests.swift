@@ -1,9 +1,9 @@
 #if Render
     import ISO
-    import ISO_32000
-    import ISO_32000_3_Terms_and_definitions
-    import ISO_32000_8_Graphics
-    import ISO_32000_9_Text
+    import ISO_32000_2
+    import ISO_32000_2_Terms_and_definitions
+    import ISO_32000_2_Graphics
+    import ISO_32000_2_Text
     import Layout
     import Space
     import Testing
@@ -101,13 +101,13 @@
                 leading: 1.0
             )
 
-            let stack = Layout<Double, ISO.`32000`.Space>.Stack {
-                ISO.`32000`.Text("Before")
+            let stack = Layout<Double, ISO.`32000`.`2`.Space>.Stack {
+                ISO.`32000`.`2`.Text("Before")
                 PDF.Render.Spacer(50)
-                ISO.`32000`.Text("After")
+                ISO.`32000`.`2`.Text("After")
             }
 
-            try Layout<Double, ISO.`32000`.Space>.Stack._render(stack, context: &context)
+            try Layout<Double, ISO.`32000`.`2`.Space>.Stack._render(stack, context: &context)
 
             #expect(context.layout.box.lly == 146)
         }

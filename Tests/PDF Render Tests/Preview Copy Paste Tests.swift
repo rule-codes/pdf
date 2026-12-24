@@ -3,10 +3,10 @@
     import Byte
     import Foundation
     import ISO
-    import ISO_32000
-    import ISO_32000_12_Interactive_features
-    import ISO_32000_7_Syntax
-    import ISO_32000_9_Text
+    import ISO_32000_2
+    import ISO_32000_2_Interactive_features
+    import ISO_32000_2_Syntax
+    import ISO_32000_2_Text
     import Testing
 
     @testable import PDF_Render
@@ -19,7 +19,7 @@
 
             @Test
             func `Verify space bytes in content stream`() throws {
-                let pdfDocument = try ISO.`32000`.Document(
+                let pdfDocument = try ISO.`32000`.`2`.Document(
                     configuration: .init(
                         version: .v2_0,
                         info: .init(
@@ -28,7 +28,7 @@
                         )
                     )
                 ) {
-                    ISO.`32000`.Text("hello world")
+                    ISO.`32000`.`2`.Text("hello world")
                 }
 
                 let pdfBytes = try [Byte](pdfDocument)
@@ -55,7 +55,7 @@
             func `Verify paragraph wrapping`() throws {
                 let testParagraph = "The quick brown fox jumps over the lazy dog. This sentence wraps."
 
-                let pdfDocument = try ISO.`32000`.Document(
+                let pdfDocument = try ISO.`32000`.`2`.Document(
                     configuration: .init(
                         version: .v2_0,
                         info: .init(
@@ -64,7 +64,7 @@
                         )
                     )
                 ) {
-                    ISO.`32000`.Text(testParagraph)
+                    ISO.`32000`.`2`.Text(testParagraph)
                 }
 
                 let pdfBytes = try [Byte](pdfDocument)
@@ -93,7 +93,7 @@
 
                 let shortPhrase = "certain confidential and proprietary"
 
-                let pdfDocument = try ISO.`32000`.Document(
+                let pdfDocument = try ISO.`32000`.`2`.Document(
                     configuration: .init(
                         version: .v2_0,
                         info: .init(
@@ -102,7 +102,7 @@
                         )
                     )
                 ) {
-                    ISO.`32000`.Text(shortPhrase)
+                    ISO.`32000`.`2`.Text(shortPhrase)
                 }
 
                 let pdfBytes = try [Byte](pdfDocument)
@@ -137,9 +137,9 @@
 
                 let testText = "The quick brown fox jumps over the lazy dog."
 
-                let pdfDocument = try ISO.`32000`.Document(
+                let pdfDocument = try ISO.`32000`.`2`.Document(
                     configuration: .init(
-                        margins: ISO.`32000`.UserSpace.Insets(top: 72, leading: 220, bottom: 72, trailing: 220),
+                        margins: ISO.`32000`.`2`.UserSpace.Insets(top: 72, leading: 220, bottom: 72, trailing: 220),
                         version: .v2_0,
                         info: .init(
                             title: "Forced Wrapping Test",
@@ -147,7 +147,7 @@
                         )
                     )
                 ) {
-                    ISO.`32000`.Text(testText)
+                    ISO.`32000`.`2`.Text(testText)
                 }
 
                 let pdfBytes = try [Byte](pdfDocument)

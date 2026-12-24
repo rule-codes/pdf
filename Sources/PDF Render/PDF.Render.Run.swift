@@ -5,12 +5,12 @@
     public import IETF_RFC_3986
     public import ISO
     import ISO_14496_22
-    public import ISO_32000
-    public import ISO_32000_12_Interactive_features
-    public import ISO_32000_3_Terms_and_definitions
-    public import ISO_32000_8_Graphics
-    public import ISO_32000_9_Text
-    import ISO_32000_Annex_D
+    public import ISO_32000_2
+    public import ISO_32000_2_Interactive_features
+    public import ISO_32000_2_Terms_and_definitions
+    public import ISO_32000_2_Graphics
+    public import ISO_32000_2_Text
+    import ISO_32000_2_Character_sets_and_encodings
 
     extension PDF.Render {
 
@@ -20,15 +20,15 @@
 
             public let scalars: [Unicode.Scalar]
 
-            public let font: ISO.`32000`.Font
+            public let font: ISO.`32000`.`2`.Font
 
-            public let size: ISO.`32000`.UserSpace.Size<1>
+            public let size: ISO.`32000`.`2`.UserSpace.Size<1>
 
-            public let color: ISO.`32000`.Color
+            public let color: ISO.`32000`.`2`.Color
 
-            public let markup: ISO.`32000`.Annotation.Text.Markup.Kind?
+            public let markup: ISO.`32000`.`2`.Annotation.Text.Markup.Kind?
 
-            public let rise: ISO.`32000`.UserSpace.Height
+            public let rise: ISO.`32000`.`2`.UserSpace.Height
 
             public let uri: IETF.RFC.`3986`.URI?
 
@@ -37,11 +37,11 @@
             public init(
                 bytes: [Byte],
                 scalars: [Unicode.Scalar] = [],
-                font: ISO.`32000`.Font,
-                size: ISO.`32000`.UserSpace.Size<1>,
-                color: ISO.`32000`.Color,
-                markup: ISO.`32000`.Annotation.Text.Markup.Kind? = .none,
-                rise: ISO.`32000`.UserSpace.Height = .quantized(0),
+                font: ISO.`32000`.`2`.Font,
+                size: ISO.`32000`.`2`.UserSpace.Size<1>,
+                color: ISO.`32000`.`2`.Color,
+                markup: ISO.`32000`.`2`.Annotation.Text.Markup.Kind? = .none,
+                rise: ISO.`32000`.`2`.UserSpace.Height = .quantized(0),
                 uri: IETF.RFC.`3986`.URI? = nil,
                 anchor: String? = nil
             ) {
@@ -62,11 +62,11 @@
 
         public init(
             encoding text: String,
-            font: ISO.`32000`.Font,
-            size: ISO.`32000`.UserSpace.Size<1>,
-            color: ISO.`32000`.Color,
-            markup: ISO.`32000`.Annotation.Text.Markup.Kind? = .none,
-            rise: ISO.`32000`.UserSpace.Height = .quantized(0),
+            font: ISO.`32000`.`2`.Font,
+            size: ISO.`32000`.`2`.UserSpace.Size<1>,
+            color: ISO.`32000`.`2`.Color,
+            markup: ISO.`32000`.`2`.Annotation.Text.Markup.Kind? = .none,
+            rise: ISO.`32000`.`2`.UserSpace.Height = .quantized(0),
             uri: IETF.RFC.`3986`.URI? = nil,
             anchor: String? = nil
         ) throws(PDF.Render.Text.Error) {
@@ -91,7 +91,7 @@
             for scalar in text.unicodeScalars {
                 if scalar.value < 0x20 {
                     bytes.append(Byte(UInt8(scalar.value)))
-                } else if let byte = ISO.`32000`.WinAnsiEncoding.encode(scalar) {
+                } else if let byte = ISO.`32000`.`2`.WinAnsiEncoding.encode(scalar) {
                     bytes.append(byte)
                 } else if let fallback = PDF.unicodeFallbackMap[scalar.value] {
                     bytes.append(contentsOf: fallback)
@@ -114,11 +114,11 @@
 
         public static func runs(
             encoding text: String,
-            font: ISO.`32000`.Font,
-            size: ISO.`32000`.UserSpace.Size<1>,
-            color: ISO.`32000`.Color,
-            markup: ISO.`32000`.Annotation.Text.Markup.Kind? = .none,
-            rise: ISO.`32000`.UserSpace.Height = .quantized(0),
+            font: ISO.`32000`.`2`.Font,
+            size: ISO.`32000`.`2`.UserSpace.Size<1>,
+            color: ISO.`32000`.`2`.Color,
+            markup: ISO.`32000`.`2`.Annotation.Text.Markup.Kind? = .none,
+            rise: ISO.`32000`.`2`.UserSpace.Height = .quantized(0),
             uri: IETF.RFC.`3986`.URI? = nil,
             anchor: String? = nil
         ) throws(PDF.Render.Text.Error) -> [Self] {
@@ -160,7 +160,7 @@
 
         private static func glyphs(
             of text: String,
-            in embedded: ISO.`32000`.Font.Embedded
+            in embedded: ISO.`32000`.`2`.Font.Embedded
         ) throws(PDF.Render.Text.Error) -> (bytes: [Byte], scalars: [Unicode.Scalar]) {
             var bytes: [Byte] = []
             var scalars: [Unicode.Scalar] = []
@@ -196,9 +196,9 @@
             for scalar in text.unicodeScalars {
                 if scalar.value < 0x20 {
                     append(CollectionOfOne(Byte(UInt8(scalar.value))), dingbats: false)
-                } else if let byte = ISO.`32000`.WinAnsiEncoding.encode(scalar) {
+                } else if let byte = ISO.`32000`.`2`.WinAnsiEncoding.encode(scalar) {
                     append(CollectionOfOne(byte), dingbats: false)
-                } else if let byte = ISO.`32000`.ZapfDingbatsEncoding.encode(scalar) {
+                } else if let byte = ISO.`32000`.`2`.ZapfDingbatsEncoding.encode(scalar) {
                     append(CollectionOfOne(byte), dingbats: true)
                 } else if let fallback = PDF.unicodeFallbackMap[scalar.value] {
                     append(fallback, dingbats: false)
@@ -215,7 +215,7 @@
 
     extension PDF.Render.Run {
 
-        internal func width(of codes: ArraySlice<Byte>) -> ISO.`32000`.UserSpace.Width {
+        internal func width(of codes: ArraySlice<Byte>) -> ISO.`32000`.`2`.UserSpace.Width {
             guard let embedded = font.embeddedSource else {
                 return font.winAnsi.width(of: codes, atSize: size)
             }
@@ -226,7 +226,7 @@
                 total += Int(embedded.fontFile.hmtx.advanceWidth(for: glyph))
                 index += 2
             }
-            return ISO.`32000`.FontDesign.Width(total).scaled(
+            return ISO.`32000`.`2`.FontDesign.Width(total).scaled(
                 by: size,
                 unitsPerEm: Cardinal(UInt(clamping: embedded.metrics.unitsPerEm))
             )

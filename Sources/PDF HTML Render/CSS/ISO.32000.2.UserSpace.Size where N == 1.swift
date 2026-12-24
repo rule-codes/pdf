@@ -1,12 +1,12 @@
 #if HTML
     import Geometry
     import ISO
-    import ISO_32000
-    import ISO_32000_3_Terms_and_definitions
+    import ISO_32000_2
+    import ISO_32000_2_Terms_and_definitions
     import PDF_Render
     import Space
 
-    extension ISO.`32000`.UserSpace.Size where N == 1 {
+    extension ISO.`32000`.`2`.UserSpace.Size where N == 1 {
 
         init(
             _ absoluteSize: W3C.CSS.AbsoluteSize,
@@ -40,7 +40,7 @@
         }
     }
 
-    extension ISO.`32000`.UserSpace.Size where N == 1 {
+    extension ISO.`32000`.`2`.UserSpace.Size where N == 1 {
 
         init(
             _ relativeSize: W3C.CSS.RelativeSize,
@@ -56,7 +56,7 @@
         }
     }
 
-    extension ISO.`32000`.UserSpace.Size where N == 1 {
+    extension ISO.`32000`.`2`.UserSpace.Size where N == 1 {
 
         init(
             _ lengthPercentage: W3C.CSS.LengthPercentage,
@@ -78,7 +78,7 @@
         }
     }
 
-    extension ISO.`32000`.UserSpace.Size where N == 1 {
+    extension ISO.`32000`.`2`.UserSpace.Size where N == 1 {
 
         init(
             _ length: W3C.CSS.Length,

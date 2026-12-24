@@ -1,5 +1,5 @@
 #if HTML
-    import ISO_32000_9_Text
+    import ISO_32000_2_Text
     import PDF_Render
 
     extension W3C.CSS.FontStyle: PDF.HTML.Render.Style.Modifier {

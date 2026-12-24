@@ -1,8 +1,8 @@
 #if HTML
     import HTML
     import ISO
-    import ISO_32000
-    import ISO_32000_12_Interactive_features
+    import ISO_32000_2
+    import ISO_32000_2_Interactive_features
     @testable import PDF_HTML_Render
     import PDF_Render
     import Testing
@@ -56,14 +56,14 @@
                 #expect(!links.contains(where: Self.isDestination))
             }
 
-            private static func links(in pages: [ISO.`32000`.Page]) -> [ISO.`32000`.Annotation.Link] {
+            private static func links(in pages: [ISO.`32000`.`2`.Page]) -> [ISO.`32000`.`2`.Annotation.Link] {
                 pages.flatMap(\.annotations).compactMap { annotation in
                     guard case .link(let link) = annotation.content else { return nil }
                     return link
                 }
             }
 
-            private static func isDestination(_ link: ISO.`32000`.Annotation.Link) -> Bool {
+            private static func isDestination(_ link: ISO.`32000`.`2`.Annotation.Link) -> Bool {
                 guard case .destination = link.target else { return false }
                 return true
             }

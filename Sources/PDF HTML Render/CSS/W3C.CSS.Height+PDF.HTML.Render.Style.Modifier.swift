@@ -1,8 +1,8 @@
 #if HTML
     import Geometry
     import ISO
-    import ISO_32000
-    import ISO_32000_3_Terms_and_definitions
+    import ISO_32000_2
+    import ISO_32000_2_Terms_and_definitions
     import PDF_Render
 
     extension W3C.CSS.Height: PDF.HTML.Render.Style.Modifier {
@@ -10,7 +10,7 @@
             switch self {
             case .lengthPercentage(let lp):
                 let currentSize = context.style.size
-                let size = ISO.`32000`.UserSpace.Size<1>(
+                let size = ISO.`32000`.`2`.UserSpace.Size<1>(
                     lp,
                     currentSize: currentSize,
                     baseFontSize: configuration.text.size

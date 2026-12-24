@@ -2,12 +2,12 @@
     import Byte
     import ISO
     import ISO_14496_22
-    import ISO_32000
-    import ISO_32000_12_Interactive_features
-    import ISO_32000_7_Syntax
-    import ISO_32000_8_Graphics
-    import ISO_32000_9_Text
-    import ISO_32000_Annex_D
+    import ISO_32000_2
+    import ISO_32000_2_Interactive_features
+    import ISO_32000_2_Syntax
+    import ISO_32000_2_Graphics
+    import ISO_32000_2_Text
+    import ISO_32000_2_Character_sets_and_encodings
     import Testing
 
     @testable import PDF_Render
@@ -44,8 +44,8 @@
                 }
                 context.flush.inline()
 
-                var writer = ISO.`32000`.Writer()
-                let pdf = try writer.write(ISO.`32000`.Document(pages: context.pages))
+                var writer = ISO.`32000`.`2`.Writer()
+                let pdf = try writer.write(ISO.`32000`.`2`.Document(pages: context.pages))
 
                 let text = String(String.UnicodeScalarView(pdf.map { Unicode.Scalar($0.underlying) }))
                 #expect(text.contains("/Subtype /Type0"))
@@ -78,49 +78,49 @@
                 let count = mapping.count + 1
                 let simple = [0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x64, 0x00, 0x64, 0x00, 0x00].map(Byte.init(bitPattern:))
                 let offsets = (0...count).map { UInt32($0 * simple.count) }
-                let font = ISO.`14496-22`.FontFile(
+                let font = ISO.`14496`.`22`.FontFile(
                     data: [],
-                    head: ISO.`14496-22`.HeadTable(),
-                    hhea: ISO.`14496-22`.HheaTable(
+                    head: ISO.`14496`.`22`.HeadTable(),
+                    hhea: ISO.`14496`.`22`.HheaTable(
                         ascender: 800,
                         descender: -200,
                         lineGap: 0,
                         advanceWidthMax: 700,
                         numberOfHMetrics: UInt16(count)
                     ),
-                    hmtx: ISO.`14496-22`.HmtxTable(
+                    hmtx: ISO.`14496`.`22`.HmtxTable(
                         hMetrics: (0..<count).map {
-                            ISO.`14496-22`.LongHorMetric(advanceWidth: 500 + UInt16($0 % 20) * 10, leftSideBearing: 0)
+                            ISO.`14496`.`22`.LongHorMetric(advanceWidth: 500 + UInt16($0 % 20) * 10, leftSideBearing: 0)
                         },
                         leftSideBearings: [],
                         numberOfHMetrics: UInt16(count)
                     ),
-                    maxp: ISO.`14496-22`.MaxpTable(numGlyphs: UInt16(count)),
-                    cmap: ISO.`14496-22`.CmapTable(version: 0, encodingRecords: [], unicodeMapping: mapping),
-                    name: ISO.`14496-22`.NameTable(format: 0, nameRecords: [], strings: [.postScriptName: "Fixture-Regular"]),
-                    post: ISO.`14496-22`.PostTable(
-                        version: ISO.`14496-22`.Fixed(integer: 3, fraction: 0),
+                    maxp: ISO.`14496`.`22`.MaxpTable(numGlyphs: UInt16(count)),
+                    cmap: ISO.`14496`.`22`.CmapTable(version: 0, encodingRecords: [], unicodeMapping: mapping),
+                    name: ISO.`14496`.`22`.NameTable(format: 0, nameRecords: [], strings: [.postScriptName: "Fixture-Regular"]),
+                    post: ISO.`14496`.`22`.PostTable(
+                        version: ISO.`14496`.`22`.Fixed(integer: 3, fraction: 0),
                         italicAngle: 0,
                         underlinePosition: -100,
                         underlineThickness: 50,
                         isFixedPitch: false
                     ),
-                    loca: ISO.`14496-22`.LocaTable(offsets: offsets),
-                    glyf: ISO.`14496-22`.GlyfTable(data: Array(repeating: simple, count: count).flatMap { $0 }, tableOffset: 0)
+                    loca: ISO.`14496`.`22`.LocaTable(offsets: offsets),
+                    glyf: ISO.`14496`.`22`.GlyfTable(data: Array(repeating: simple, count: count).flatMap { $0 }, tableOffset: 0)
                 )
                 var all = Set<Character>()
                 for scalar in characters {
                     all.insert(Character(scalar))
                 }
-                do throws(ISO.`14496-22`.FontSubsetter.SubsetError) {
-                    return try ISO.`14496-22`.FontSubsetter(fontFile: font).subset(characters: all)
+                do throws(ISO.`14496`.`22`.FontSubsetter.SubsetError) {
+                    return try ISO.`14496`.`22`.FontSubsetter(fontFile: font).subset(characters: all)
                 } catch {
                     return []
                 }
             }
 
-            static func font() throws -> ISO.`32000`.Font {
-                try ISO.`32000`.Font(data: bytes(), resourceName: try ISO.`32000`.COS.Name("CF1"))
+            static func font() throws -> ISO.`32000`.`2`.Font {
+                try ISO.`32000`.`2`.Font(data: bytes(), resourceName: try ISO.`32000`.`2`.COS.Name("CF1"))
             }
         }
 

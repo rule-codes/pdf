@@ -1,15 +1,15 @@
 #if Render
     public import ISO
-    public import ISO_32000
-    public import ISO_32000_3_Terms_and_definitions
+    public import ISO_32000_2
+    public import ISO_32000_2_Terms_and_definitions
 
     extension PDF.Render {
 
         public struct Spacing: Sendable, Equatable {
 
-            public var vertical: ISO.`32000`.UserSpace.Height?
+            public var vertical: ISO.`32000`.`2`.UserSpace.Height?
 
-            public var horizontal: ISO.`32000`.UserSpace.Width?
+            public var horizontal: ISO.`32000`.`2`.UserSpace.Width?
             public init() {}
         }
     }

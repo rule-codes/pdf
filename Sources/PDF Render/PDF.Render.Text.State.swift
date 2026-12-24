@@ -1,9 +1,9 @@
 #if Render
     import ISO
-    import ISO_32000
-    import ISO_32000_3_Terms_and_definitions
-    import ISO_32000_8_Graphics
-    import ISO_32000_9_Text
+    import ISO_32000_2
+    import ISO_32000_2_Terms_and_definitions
+    import ISO_32000_2_Graphics
+    import ISO_32000_2_Text
 
     extension PDF.Render.Text {
 
@@ -11,13 +11,13 @@
 
             internal var blockOpen: Bool = false
 
-            internal var font: ISO.`32000`.Font? = nil
+            internal var font: ISO.`32000`.`2`.Font? = nil
 
-            internal var size: ISO.`32000`.UserSpace.Size<1>? = nil
+            internal var size: ISO.`32000`.`2`.UserSpace.Size<1>? = nil
 
-            internal var color: ISO.`32000`.Color? = nil
+            internal var color: ISO.`32000`.`2`.Color? = nil
 
-            internal var position: ISO.`32000`.UserSpace.Coordinate? = nil
+            internal var position: ISO.`32000`.`2`.UserSpace.Coordinate? = nil
             public init() {}
         }
     }

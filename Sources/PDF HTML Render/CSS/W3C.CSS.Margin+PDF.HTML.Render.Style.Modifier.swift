@@ -1,8 +1,8 @@
 #if HTML
     import Geometry
     import ISO
-    import ISO_32000
-    import ISO_32000_3_Terms_and_definitions
+    import ISO_32000_2
+    import ISO_32000_2_Terms_and_definitions
     import PDF_Render
 
     extension W3C.CSS.Margin: PDF.HTML.Render.Style.Modifier {
@@ -18,7 +18,7 @@
                 context.margin.left = nil
 
             case .all(let lp):
-                let size = ISO.`32000`.UserSpace.Size<1>(
+                let size = ISO.`32000`.`2`.UserSpace.Size<1>(
                     lp,
                     currentSize: currentSize,
                     baseFontSize: configuration.text.size
@@ -29,12 +29,12 @@
                 context.margin.left = size.width
 
             case .verticalHorizontal(let vertical, let horizontal):
-                let vSize = ISO.`32000`.UserSpace.Size<1>(
+                let vSize = ISO.`32000`.`2`.UserSpace.Size<1>(
                     vertical,
                     currentSize: currentSize,
                     baseFontSize: configuration.text.size
                 )
-                let hSize = ISO.`32000`.UserSpace.Size<1>(
+                let hSize = ISO.`32000`.`2`.UserSpace.Size<1>(
                     horizontal,
                     currentSize: currentSize,
                     baseFontSize: configuration.text.size
@@ -46,7 +46,7 @@
 
             case .topHorizontalBottom(let top, let horizontal, let bottom):
                 top.apply(to: &context, configuration: configuration)
-                let hSize = ISO.`32000`.UserSpace.Size<1>(
+                let hSize = ISO.`32000`.`2`.UserSpace.Size<1>(
                     horizontal,
                     currentSize: currentSize,
                     baseFontSize: configuration.text.size

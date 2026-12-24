@@ -6,10 +6,10 @@
     import HTML
     import HTML_CSS
     import ISO
-    import ISO_32000_12_Interactive_features
-    import ISO_32000_3_Terms_and_definitions
-    import ISO_32000_8_Graphics
-    import ISO_32000_9_Text
+    import ISO_32000_2_Interactive_features
+    import ISO_32000_2_Terms_and_definitions
+    import ISO_32000_2_Graphics
+    import ISO_32000_2_Text
     @testable import PDF_HTML_Render
     import PDF_Render
     import Testing
@@ -84,7 +84,7 @@
                 }
             }
 
-            let doc = try ISO.`32000`.Document(info: .init(title: "Test")) {
+            let doc = try ISO.`32000`.`2`.Document(info: .init(title: "Test")) {
                 TestView()
             }
 
@@ -100,7 +100,7 @@
                 }
             }
 
-            let doc = try ISO.`32000`.Document { TestView() }
+            let doc = try ISO.`32000`.`2`.Document { TestView() }
             let bytes = try [Byte](doc)
 
             #expect(!bytes.isEmpty)
@@ -123,8 +123,8 @@
                 margins: .init(top: 72, leading: 72, bottom: 72, trailing: 72)
             )
 
-            #expect(abs(config.content.width - (ISO.`32000`.UserSpace.Rectangle.a4.width - 144)) < 0.001)
-            #expect(abs(config.content.height - (ISO.`32000`.UserSpace.Rectangle.a4.height - 144)) < 0.001)
+            #expect(abs(config.content.width - (ISO.`32000`.`2`.UserSpace.Rectangle.a4.width - 144)) < 0.001)
+            #expect(abs(config.content.height - (ISO.`32000`.`2`.UserSpace.Rectangle.a4.height - 144)) < 0.001)
         }
     }
 
@@ -223,7 +223,7 @@
 
             @Test
             func `document showing all elements and properties with outline`() throws {
-                let doc = try ISO.`32000`.Document(
+                let doc = try ISO.`32000`.`2`.Document(
                     info: .init(
                         title: "All Elements Demo",
                         author: "Test Suite"
@@ -248,7 +248,7 @@
 
             @Test
             func `document with nested collapsible outline structure`() throws {
-                let doc = try ISO.`32000`.Document(
+                let doc = try ISO.`32000`.`2`.Document(
                     info: .init(
                         title: "Technical Specification",
                         author: "Test Suite"
@@ -277,7 +277,7 @@
         }
     }
 
-    private func printOutline(_ items: [ISO.`32000`.Outline.Item], indent: Int) {
+    private func printOutline(_ items: [ISO.`32000`.`2`.Outline.Item], indent: Int) {
         let prefix = String(repeating: "  ", count: indent)
         for item in items {
             print("\(prefix)- \(item.title)")

@@ -2,14 +2,14 @@
     import HTML
     import HTML_CSS
     import ISO
-    import ISO_32000
-    import ISO_32000_12_Interactive_features
-    import ISO_32000_9_Text
+    import ISO_32000_2
+    import ISO_32000_2_Interactive_features
+    import ISO_32000_2_Text
     import PDF_HTML_Render
     import PDF_Render
     import Testing
 
-    private func stream(_ pages: [ISO.`32000`.Page]) -> String {
+    private func stream(_ pages: [ISO.`32000`.`2`.Page]) -> String {
         pages.map { String(decoding: $0.contents.flatMap { $0.data }, as: UTF8.self) }
             .joined(separator: "\n")
     }

@@ -1,6 +1,6 @@
 #if HTML
     import HTML_CSS
-    import ISO_32000
+    import ISO_32000_2
     import PDF_Render
     import W3C_CSS_Values
 

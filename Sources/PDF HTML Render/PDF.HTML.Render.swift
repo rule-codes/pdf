@@ -2,9 +2,9 @@
     import Geometry
     import HTML
     public import ISO
-    public import ISO_32000_12_Interactive_features
-    public import ISO_32000_3_Terms_and_definitions
-    import ISO_32000_9_Text
+    public import ISO_32000_2_Interactive_features
+    public import ISO_32000_2_Terms_and_definitions
+    import ISO_32000_2_Text
     import Ownership
     import PDF_Render
     import Renderer
@@ -42,9 +42,9 @@
             @HTML.Builder footer: @escaping (Page.Info) -> Footer = { _ in
                 Renderer::Renderer.Document.Empty()
             }
-        ) throws(PDF.Render.Text.Error) -> [ISO.`32000`.Page] {
+        ) throws(PDF.Render.Text.Error) -> [ISO.`32000`.`2`.Page] {
 
-            let adjustedMargins = ISO.`32000`.UserSpace.Insets(
+            let adjustedMargins = ISO.`32000`.`2`.UserSpace.Insets(
                 top: configuration.margins.top + configuration.header.height.underlying,
                 leading: configuration.margins.leading,
                 bottom: configuration.margins.bottom + configuration.footer.height.underlying,
@@ -65,7 +65,7 @@
             let totalPages = contentPages.count
             let pageSectionTitles = pass1State.value.section.pageTitles
 
-            var finalPages: [ISO.`32000`.Page] = []
+            var finalPages: [ISO.`32000`.`2`.Page] = []
             finalPages.reserveCapacity(totalPages)
 
             for pageNumber in 1...totalPages {
@@ -79,7 +79,7 @@
 
                 var headerContext = PDF.Render(
                     paper: configuration.paper,
-                    margins: ISO.`32000`.UserSpace.Insets(
+                    margins: ISO.`32000`.`2`.UserSpace.Insets(
                         top: configuration.margins.top,
                         leading: configuration.margins.leading,
                         bottom: configuration.paper.height.underlying - configuration.margins.top
@@ -99,7 +99,7 @@
 
                 var footerContext = PDF.Render(
                     paper: configuration.paper,
-                    margins: ISO.`32000`.UserSpace.Insets(
+                    margins: ISO.`32000`.`2`.UserSpace.Insets(
                         top: configuration.paper.height.underlying - configuration.margins.bottom
                             - configuration.footer.height.underlying,
                         leading: configuration.margins.leading,
@@ -119,7 +119,7 @@
 
                 let contentPage = contentPages[pageNumber - 1]
 
-                var mergedContents: [ISO.`32000`.Content.Stream] = []
+                var mergedContents: [ISO.`32000`.`2`.Content.Stream] = []
                 if let headerPage = headerState.value.pdf.pages.first {
                     mergedContents.append(contentsOf: headerPage.contents)
                 }
@@ -140,7 +140,7 @@
                     }
                 }
 
-                let mergedPage = ISO.`32000`.Page(
+                let mergedPage = ISO.`32000`.`2`.Page(
                     mediaBox: contentPage.mediaBox,
                     contents: mergedContents,
                     resources: mergedResources,
@@ -192,7 +192,7 @@
 
         static func resolvedPages(
             context: PDF.HTML.Render.Context
-        ) throws(PDF.Render.Text.Error) -> [ISO.`32000`.Page] {
+        ) throws(PDF.Render.Text.Error) -> [ISO.`32000`.`2`.Page] {
             try context.check()
             return PDF.Render.resolve(
                 pages: context.pdf.pages,

@@ -1,9 +1,9 @@
 #if HTML
     import Geometry
     import ISO
-    import ISO_32000
-    import ISO_32000_3_Terms_and_definitions
-    import ISO_32000_8_Graphics
+    import ISO_32000_2
+    import ISO_32000_2_Terms_and_definitions
+    import ISO_32000_2_Graphics
     import PDF_Render
 
     extension W3C.CSS.Border: PDF.HTML.Render.Style.Context.Modifier {
@@ -13,15 +13,15 @@
                 let baseFontSize = context.configuration.text.size
                 let currentSize = context.pdf.style.size
 
-                let pdfColor: ISO.`32000`.Color? = color.flatMap { ISO.`32000`.Color($0) }
-                let declaredWidth: ISO.`32000`.UserSpace.Size<1>? = width.flatMap {
+                let pdfColor: ISO.`32000`.`2`.Color? = color.flatMap { ISO.`32000`.`2`.Color($0) }
+                let declaredWidth: ISO.`32000`.`2`.UserSpace.Size<1>? = width.flatMap {
                     pdfBorderWidth(
                         from: $0,
                         currentSize: currentSize,
                         baseFontSize: baseFontSize
                     )
                 }
-                let effectiveWidth: ISO.`32000`.UserSpace.Size<1>?
+                let effectiveWidth: ISO.`32000`.`2`.UserSpace.Size<1>?
                 effectiveWidth =
                     if let style, style == .none || style == .hidden {
                         .init(0)

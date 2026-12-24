@@ -1,9 +1,9 @@
 #if Render
     public import ISO
-    public import ISO_32000
-    public import ISO_32000_Flate
+    public import ISO_32000_2
+    public import ISO_32000_2_Flate
 
-    extension ISO.`32000`.Document {
+    extension ISO.`32000`.`2`.Document {
 
         public init<View: PDF.Render.View>(
             configuration: PDF.Render.Configuration = .init(),
@@ -14,7 +14,7 @@
             let view = build()
             try View._render(view, context: &context)
 
-            let viewer: ISO.`32000`.Viewer? =
+            let viewer: ISO.`32000`.`2`.Viewer? =
                 configuration.viewer == .init()
                 ? nil
                 : configuration.viewer

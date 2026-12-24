@@ -5,8 +5,8 @@
     import HTML
     import HTML_CSS
     import ISO
-    import ISO_32000
-    import ISO_32000_12_Interactive_features
+    import ISO_32000_2
+    import ISO_32000_2_Interactive_features
     @testable import PDF_HTML_Render
     import PDF_Render
     import Testing
@@ -135,7 +135,7 @@
 
             @Test
             func `Document with outline generates correct PDF`() throws {
-                let doc = try ISO.`32000`.Document(
+                let doc = try ISO.`32000`.`2`.Document(
                     info: .init(title: "Outline Test"),
                     configuration: .init(outline: .init())
                 ) {
@@ -204,7 +204,7 @@
 
             @Test
             func `Articles of Incorporation style document`() throws {
-                let doc = try ISO.`32000`.Document(
+                let doc = try ISO.`32000`.`2`.Document(
                     info: .init(title: "Articles of Incorporation"),
                     configuration: .init(outline: .init())
                 ) {
@@ -268,7 +268,7 @@
         }
     }
 
-    private func printOutlineItems(_ items: [ISO.`32000`.Outline.Item], indent: Int) {
+    private func printOutlineItems(_ items: [ISO.`32000`.`2`.Outline.Item], indent: Int) {
         let prefix = String(repeating: "  ", count: indent)
         for item in items {
             print("\(prefix)- \(item.title)")
@@ -278,7 +278,7 @@
         }
     }
 
-    private func containsTitle(_ items: [ISO.`32000`.Outline.Item], _ title: String) -> Bool {
+    private func containsTitle(_ items: [ISO.`32000`.`2`.Outline.Item], _ title: String) -> Bool {
         for item in items {
             if item.title == title {
                 return true
@@ -296,7 +296,7 @@
 
             @Test
             func `Single H1 with H3 children - check if parent shows`() throws {
-                let doc = try ISO.`32000`.Document(
+                let doc = try ISO.`32000`.`2`.Document(
                     info: .init(title: "Single H1 Parent Test"),
                     configuration: .init(outline: .init())
                 ) {
@@ -330,7 +330,7 @@
 
             @Test
             func `Multiple H1s - check if all parents show`() throws {
-                let doc = try ISO.`32000`.Document(
+                let doc = try ISO.`32000`.`2`.Document(
                     info: .init(title: "Multiple H1 Parents Test"),
                     configuration: .init(outline: .init())
                 ) {

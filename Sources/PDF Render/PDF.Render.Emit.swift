@@ -2,11 +2,11 @@
     public import Byte
     public import Geometry
     public import ISO
-    public import ISO_32000
-    public import ISO_32000_3_Terms_and_definitions
-    public import ISO_32000_8_Graphics
-    public import ISO_32000_9_Text
-    import ISO_32000_Annex_D
+    public import ISO_32000_2
+    public import ISO_32000_2_Terms_and_definitions
+    public import ISO_32000_2_Graphics
+    public import ISO_32000_2_Text
+    import ISO_32000_2_Character_sets_and_encodings
     import Property
 
     extension PDF.Render {
@@ -27,15 +27,15 @@
 
         public mutating func text(
             _ bytes: [Byte],
-            at position: ISO.`32000`.UserSpace.Coordinate,
-            font: ISO.`32000`.Font,
-            size: ISO.`32000`.UserSpace.Size<1>,
-            color: ISO.`32000`.Color
+            at position: ISO.`32000`.`2`.UserSpace.Coordinate,
+            font: ISO.`32000`.`2`.Font,
+            size: ISO.`32000`.`2`.UserSpace.Size<1>,
+            color: ISO.`32000`.`2`.Color
         ) {
             guard !base.mode.measurement else { return }
 
-            let pdfY = base.top - (position.y - ISO.`32000`.UserSpace.Y.zero)
-            let pdfPosition = ISO.`32000`.UserSpace.Coordinate(x: position.x, y: pdfY)
+            let pdfY = base.top - (position.y - ISO.`32000`.`2`.UserSpace.Y.zero)
+            let pdfPosition = ISO.`32000`.`2`.UserSpace.Coordinate(x: position.x, y: pdfY)
 
             if !base.text.blockOpen {
                 base.stream.beginText()
@@ -72,13 +72,13 @@
 
         public mutating func text(
             _ text: String,
-            at position: ISO.`32000`.UserSpace.Coordinate,
-            font: ISO.`32000`.Font,
-            size: ISO.`32000`.UserSpace.Size<1>,
-            color: ISO.`32000`.Color
+            at position: ISO.`32000`.`2`.UserSpace.Coordinate,
+            font: ISO.`32000`.`2`.Font,
+            size: ISO.`32000`.`2`.UserSpace.Size<1>,
+            color: ISO.`32000`.`2`.Color
         ) throws(PDF.Render.Text.Error) {
             let bytes: [Byte]
-            do throws(ISO.`32000`.Unencodable) {
+            do throws(ISO.`32000`.`2`.Unencodable) {
                 bytes =
                     if let embedded = font.embeddedSource {
                         try embedded.glyphCodes(of: text)
@@ -98,17 +98,17 @@
         }
 
         public mutating func line(
-            from: ISO.`32000`.UserSpace.Coordinate,
-            to: ISO.`32000`.UserSpace.Coordinate,
-            color: ISO.`32000`.Color,
-            width: ISO.`32000`.UserSpace.Width
+            from: ISO.`32000`.`2`.UserSpace.Coordinate,
+            to: ISO.`32000`.`2`.UserSpace.Coordinate,
+            color: ISO.`32000`.`2`.Color,
+            width: ISO.`32000`.`2`.UserSpace.Width
         ) {
             guard !base.mode.measurement else { return }
 
             base.flush.text()
 
-            let pdfFromY = base.top - (from.y - ISO.`32000`.UserSpace.Y.zero)
-            let pdfToY = base.top - (to.y - ISO.`32000`.UserSpace.Y.zero)
+            let pdfFromY = base.top - (from.y - ISO.`32000`.`2`.UserSpace.Y.zero)
+            let pdfToY = base.top - (to.y - ISO.`32000`.`2`.UserSpace.Y.zero)
 
             base.setStrokeColor(color)
 
@@ -119,15 +119,15 @@
         }
 
         public mutating func rectangle(
-            _ rect: ISO.`32000`.UserSpace.Rectangle,
-            fill: ISO.`32000`.Color?,
+            _ rect: ISO.`32000`.`2`.UserSpace.Rectangle,
+            fill: ISO.`32000`.`2`.Color?,
             stroke: PDF.Render.Stroke?
         ) {
             guard !base.mode.measurement else { return }
 
             base.flush.text()
 
-            let pdfLly = base.top - (rect.lly + rect.height - ISO.`32000`.UserSpace.Y.zero)
+            let pdfLly = base.top - (rect.lly + rect.height - ISO.`32000`.`2`.UserSpace.Y.zero)
 
             if let fill {
                 base.setFillColor(fill)
@@ -155,16 +155,16 @@
         }
 
         public mutating func image(
-            _ image: ISO.`32000`.Image,
-            in rect: ISO.`32000`.UserSpace.Rectangle
+            _ image: ISO.`32000`.`2`.Image,
+            in rect: ISO.`32000`.`2`.UserSpace.Rectangle
         ) {
             guard !base.mode.measurement else { return }
 
             base.flush.text()
 
-            let pdfLly = base.top - (rect.lly + rect.height - ISO.`32000`.UserSpace.Y.zero)
+            let pdfLly = base.top - (rect.lly + rect.height - ISO.`32000`.`2`.UserSpace.Y.zero)
 
-            let pdfRect = ISO.`32000`.UserSpace.Rectangle(
+            let pdfRect = ISO.`32000`.`2`.UserSpace.Rectangle(
                 x: rect.llx,
                 y: pdfLly,
                 width: rect.width,
@@ -175,24 +175,24 @@
         }
 
         public mutating func circle(
-            center: ISO.`32000`.UserSpace.Coordinate,
-            radius: ISO.`32000`.UserSpace.Length,
-            fill: ISO.`32000`.Color?,
-            stroke: ISO.`32000`.Color?,
-            strokeWidth: ISO.`32000`.UserSpace.Width = .quantized(1)
+            center: ISO.`32000`.`2`.UserSpace.Coordinate,
+            radius: ISO.`32000`.`2`.UserSpace.Length,
+            fill: ISO.`32000`.`2`.Color?,
+            stroke: ISO.`32000`.`2`.Color?,
+            strokeWidth: ISO.`32000`.`2`.UserSpace.Width = .quantized(1)
         ) {
             guard !base.mode.measurement else { return }
 
             base.flush.text()
 
-            let pdfCenterY = base.top - (center.y - ISO.`32000`.UserSpace.Y.zero)
-            let pdfCenter = ISO.`32000`.UserSpace.Point(
+            let pdfCenterY = base.top - (center.y - ISO.`32000`.`2`.UserSpace.Y.zero)
+            let pdfCenter = ISO.`32000`.`2`.UserSpace.Point(
                 x: center.x,
                 y: pdfCenterY
             )
-            let circle: ISO.`32000`.UserSpace.Circle
+            let circle: ISO.`32000`.`2`.UserSpace.Circle
             do throws(Magnitude<Double>.Error) {
-                circle = try ISO.`32000`.UserSpace.Circle(center: pdfCenter, radius: radius)
+                circle = try ISO.`32000`.`2`.UserSpace.Circle(center: pdfCenter, radius: radius)
             } catch {
                 return
             }

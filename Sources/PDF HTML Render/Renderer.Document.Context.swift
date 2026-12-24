@@ -2,7 +2,7 @@
     import Geometry
     import HTML
     import ISO
-    import ISO_32000_3_Terms_and_definitions
+    import ISO_32000_2_Terms_and_definitions
     import Layout
     import Ownership
     import PDF_Render
@@ -17,7 +17,7 @@
                 state.value.speculativeActions?.append(action)
             }
 
-            func resolveSpeculative(minimumRequired: ISO.`32000`.UserSpace.Height) {
+            func resolveSpeculative(minimumRequired: ISO.`32000`.`2`.UserSpace.Height) {
                 guard let snapshot = state.value.speculativeSnapshot,
                     let actions = state.value.speculativeActions
                 else { return }
@@ -97,7 +97,7 @@
 
                             if !isHeading && state.value.speculativeSnapshot != nil {
                                 let lineHeight = state.value.pdf.style.line.height
-                                let marginTop = ISO.`32000`.UserSpace.Size<1>(
+                                let marginTop = ISO.`32000`.`2`.UserSpace.Size<1>(
                                     HTML.Tag.Element<Never>.blockMargins(
                                         for: tagName,
                                         configuration: state.value.configuration
@@ -194,7 +194,7 @@
                     },
                     check: { minimumRequired in
                         resolveSpeculative(
-                            minimumRequired: ISO.`32000`.UserSpace.Height.quantized(Double(minimumRequired))
+                            minimumRequired: ISO.`32000`.`2`.UserSpace.Height.quantized(Double(minimumRequired))
                         )
                     }
                 )

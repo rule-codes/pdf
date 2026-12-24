@@ -4,7 +4,7 @@
     import Foundation
     import HTML
     import ISO
-    import ISO_32000_12_Interactive_features
+    import ISO_32000_2_Interactive_features
     @testable import PDF_HTML_Render
     import PDF_Render
     import Testing
@@ -51,7 +51,7 @@
                 }
             }
 
-            let document = try ISO.`32000`.Document {
+            let document = try ISO.`32000`.`2`.Document {
                 HTML.Document {
                     SampleDocument()
                 }
@@ -98,7 +98,7 @@
                 }
             }
 
-            let document = try ISO.`32000`.Document {
+            let document = try ISO.`32000`.`2`.Document {
                 HTML.Document {
                     TableDocument()
                 }
@@ -124,7 +124,7 @@
                 }
             }
 
-            let document = try ISO.`32000`.Document {
+            let document = try ISO.`32000`.`2`.Document {
                 HTML.Document {
                     MultiPageDocument()
                 }
@@ -161,7 +161,7 @@
                 }
             }
 
-            let document = try ISO.`32000`.Document {
+            let document = try ISO.`32000`.`2`.Document {
                 HTML.Document {
                     StyledDocument()
                 }

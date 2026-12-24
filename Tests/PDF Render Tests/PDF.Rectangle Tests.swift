@@ -1,6 +1,6 @@
 #if Render
     import ISO
-    import ISO_32000_8_Graphics
+    import ISO_32000_2_Graphics
     import PDF_Render
     import Testing
 
@@ -92,7 +92,7 @@
 
         @Test
         func `filled convenience creates rectangle with fill color`() {
-            let styled = ISO.`32000`.UserSpace.Rectangle.a4.filled(.red)
+            let styled = ISO.`32000`.`2`.UserSpace.Rectangle.a4.filled(.red)
             #expect(styled.fill == .red)
             #expect(styled.stroke == nil)
             #expect(styled.rect == .a4)
@@ -100,7 +100,7 @@
 
         @Test
         func `stroked convenience creates rectangle with stroke`() {
-            let styled = ISO.`32000`.UserSpace.Rectangle.letter.stroked(.black)
+            let styled = ISO.`32000`.`2`.UserSpace.Rectangle.letter.stroked(.black)
             #expect(styled.stroke?.color == .black)
             #expect(styled.stroke?.width == .init(1))
             #expect(styled.fill == nil)
@@ -108,7 +108,7 @@
 
         @Test
         func `stroked convenience with custom width`() {
-            let styled = ISO.`32000`.UserSpace.Rectangle.a4.stroked(.blue, width: .quantized(5))
+            let styled = ISO.`32000`.`2`.UserSpace.Rectangle.a4.stroked(.blue, width: .quantized(5))
             #expect(styled.stroke?.color == .blue)
             #expect(styled.stroke?.width == .init(5))
         }
@@ -116,14 +116,14 @@
         @Test
         func `styled convenience with both fill and stroke`() {
             let stroke = PDF.Render.Stroke(.black, width: .quantized(2))
-            let styled = ISO.`32000`.UserSpace.Rectangle.a4.styled(fill: .red, stroke: stroke)
+            let styled = ISO.`32000`.`2`.UserSpace.Rectangle.a4.styled(fill: .red, stroke: stroke)
             #expect(styled.fill == .red)
             #expect(styled.stroke == stroke)
         }
 
         @Test
         func `styled convenience with nil values`() {
-            let styled = ISO.`32000`.UserSpace.Rectangle.a4.styled()
+            let styled = ISO.`32000`.`2`.UserSpace.Rectangle.a4.styled()
             #expect(styled.fill == nil)
             #expect(styled.stroke == nil)
         }

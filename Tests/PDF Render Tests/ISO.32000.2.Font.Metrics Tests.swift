@@ -1,17 +1,17 @@
 #if Render
     import ISO
-    import ISO_32000
-    import ISO_32000_3_Terms_and_definitions
-    import ISO_32000_9_Text
+    import ISO_32000_2
+    import ISO_32000_2_Terms_and_definitions
+    import ISO_32000_2_Text
     import PDF_Render
     import Testing
 
     @Suite
-    struct `ISO.32000.Font.Metrics Tests` {
+    struct `ISO.32000.2.Font.Metrics Tests` {
 
-        static let ten = ISO.`32000`.UserSpace.Size<1>(.init(10))
+        static let ten = ISO.`32000`.`2`.UserSpace.Size<1>(.init(10))
 
-        static let metrics = ISO.`32000`.Font.Metrics(
+        static let metrics = ISO.`32000`.`2`.Font.Metrics(
             widths: [65: 700],
             defaultWidth: 500,
             ascender: 800,
@@ -37,7 +37,7 @@
         func `A bullet measures the default width where the font names none`() throws {
             #expect(try Self.metrics.bullet.width.underlying == 500)
             #expect(try Self.metrics.bullet.width(atSize: Self.ten) == .quantized(5))
-            #expect(try ISO.`32000`.Font.helvetica.metrics.bullet.width.underlying == 350)
+            #expect(try ISO.`32000`.`2`.Font.helvetica.metrics.bullet.width.underlying == 350)
         }
     }
 #endif

@@ -12,9 +12,9 @@
     import HTML
     import IETF_RFC_3986
     import ISO
-    import ISO_32000_3_Terms_and_definitions
-    import ISO_32000_8_Graphics
-    import ISO_32000_9_Text
+    import ISO_32000_2_Terms_and_definitions
+    import ISO_32000_2_Graphics
+    import ISO_32000_2_Text
     import Layout
     import Memory
     import PDF_Render
@@ -34,9 +34,9 @@
 
             var table: Context.Table?
 
-            var pendingTableBorderColor: ISO.`32000`.Color?
+            var pendingTableBorderColor: ISO.`32000`.`2`.Color?
 
-            var pendingTableBorderWidth: ISO.`32000`.UserSpace.Size<1>?
+            var pendingTableBorderWidth: ISO.`32000`.`2`.UserSpace.Size<1>?
 
             var pendingSideBorderTop: Element.Scope.Side?
             var pendingSideBorderRight: Element.Scope.Side?
@@ -49,7 +49,7 @@
 
             var link: Link = .init()
 
-            var pendingBottomMargin: ISO.`32000`.UserSpace.Height = .quantized(0)
+            var pendingBottomMargin: ISO.`32000`.`2`.UserSpace.Height = .quantized(0)
 
             var avoidPageBreakAfter: Bool = false
             var forcePageBreakAfter: Bool = false
@@ -82,8 +82,8 @@
     extension PDF.HTML.Render.Context {
 
         mutating func applyCollapsedMargin(
-            top topMargin: ISO.`32000`.UserSpace.Height,
-            bottom bottomMargin: ISO.`32000`.UserSpace.Height
+            top topMargin: ISO.`32000`.`2`.UserSpace.Height,
+            bottom bottomMargin: ISO.`32000`.`2`.UserSpace.Height
         ) {
 
             if pdf.inline.hasRuns {
@@ -257,8 +257,8 @@
                         of: [Byte(UInt8.ascii.space)],
                         atSize: pdf.style.size
                     )
-                    var maxToken: ISO.`32000`.UserSpace.Width = .quantized(0)
-                    var lineWidth: ISO.`32000`.UserSpace.Width = .quantized(0)
+                    var maxToken: ISO.`32000`.`2`.UserSpace.Width = .quantized(0)
+                    var lineWidth: ISO.`32000`.`2`.UserSpace.Width = .quantized(0)
                     for run in runs {
                         var tokenStart = 0
                         for (i, byte) in run.bytes.enumerated() {
@@ -344,8 +344,8 @@
             pdf.advance(spacing)
             let layoutBox = pdf.layout.box
             pdf.emit.line(
-                from: ISO.`32000`.UserSpace.Coordinate(x: layoutBox.llx, y: layoutBox.lly),
-                to: ISO.`32000`.UserSpace.Coordinate(x: layoutBox.urx, y: layoutBox.lly),
+                from: ISO.`32000`.`2`.UserSpace.Coordinate(x: layoutBox.llx, y: layoutBox.lly),
+                to: ISO.`32000`.`2`.UserSpace.Coordinate(x: layoutBox.urx, y: layoutBox.lly),
                 color: .gray(0.5),
                 width: .quantized(1)
             )
@@ -790,12 +790,12 @@
                     )
                 {
                     let currentSize = context.pdf.style.size
-                    let marginTop = ISO.`32000`.UserSpace.Size<1>(
+                    let marginTop = ISO.`32000`.`2`.UserSpace.Size<1>(
                         margins.top,
                         currentSize: currentSize,
                         baseFontSize: context.configuration.text.size
                     ).height
-                    let marginBottom = ISO.`32000`.UserSpace.Size<1>(
+                    let marginBottom = ISO.`32000`.`2`.UserSpace.Size<1>(
                         margins.bottom,
                         currentSize: currentSize,
                         baseFontSize: context.configuration.text.size
@@ -844,9 +844,9 @@
                         let pad = recording.currentCellPadding
                         if pad > 0 {
                             recording.currentCellMaxWidth +=
-                                ISO.`32000`.UserSpace.Width.quantized(pad)
+                                ISO.`32000`.`2`.UserSpace.Width.quantized(pad)
                             recording.currentCellMinWidth +=
-                                ISO.`32000`.UserSpace.Width.quantized(pad)
+                                ISO.`32000`.`2`.UserSpace.Width.quantized(pad)
                         }
                         let prevMin = recording.columnMinContentWidths[col] ?? .quantized(0)
                         let prevMax = recording.columnMaxContentWidths[col] ?? .quantized(0)
@@ -1005,8 +1005,8 @@
                 context.pdf.advance(spacing)
                 let layoutBox = context.pdf.layout.box
                 context.pdf.emit.line(
-                    from: ISO.`32000`.UserSpace.Coordinate(x: layoutBox.llx, y: layoutBox.lly),
-                    to: ISO.`32000`.UserSpace.Coordinate(x: layoutBox.urx, y: layoutBox.lly),
+                    from: ISO.`32000`.`2`.UserSpace.Coordinate(x: layoutBox.llx, y: layoutBox.lly),
+                    to: ISO.`32000`.`2`.UserSpace.Coordinate(x: layoutBox.urx, y: layoutBox.lly),
                     color: .gray(0.5),
                     width: .quantized(1)
                 )
@@ -1032,7 +1032,7 @@
                 let cellPadding = context.configuration.table.padding
                 let defaultRowHeight = context.pdf.style.line.height + cellPadding.height * 2
                 let tableX = context.pdf.layout.box.llx
-                let tableBounds = ISO.`32000`.UserSpace.Rectangle(
+                let tableBounds = ISO.`32000`.`2`.UserSpace.Rectangle(
                     x: tableX,
                     y: tableStartY,
                     width: availableWidth,
@@ -1096,9 +1096,9 @@
                     }
 
                     tableCtx.currentColumn = 0
-                    tableCtx.maxCellHeightInCurrentRow = ISO.`32000`.UserSpace.Height(0)
+                    tableCtx.maxCellHeightInCurrentRow = ISO.`32000`.`2`.UserSpace.Height(0)
                     tableCtx.pendingCellBorders = []
-                    tableCtx.bounds = ISO.`32000`.UserSpace.Rectangle(
+                    tableCtx.bounds = ISO.`32000`.`2`.UserSpace.Rectangle(
                         x: tableCtx.bounds.llx,
                         y: context.pdf.layout.box.lly,
                         width: tableCtx.bounds.width,
@@ -1138,7 +1138,7 @@
                         let contentY = tableCtx.bounds.lly + cellPadding.height
                         let contentHeight = tableCtx.bounds.height - cellPadding.height * 2
 
-                        context.pdf.layout.box = ISO.`32000`.UserSpace.Rectangle(
+                        context.pdf.layout.box = ISO.`32000`.`2`.UserSpace.Rectangle(
                             x: contentX,
                             y: contentY,
                             width: contentWidth,
@@ -1180,7 +1180,7 @@
 
             case "li":
                 let marker = context.pdf.marker()
-                let markerWidth: ISO.`32000`.UserSpace.Width
+                let markerWidth: ISO.`32000`.`2`.UserSpace.Width
                 switch marker {
                 case .text(let bytes, let font):
                     markerWidth = font.winAnsi.width(of: bytes, atSize: context.pdf.style.size)
@@ -1372,7 +1372,7 @@
                 }
             let rawSum = rawWidths.reduce(0, +)
             let fitsAsMeasured = useShrinkToFit && rawSum > 0 && rawSum <= totalWidth.underlying
-            var columnWidths: [ISO.`32000`.UserSpace.Width] =
+            var columnWidths: [ISO.`32000`.`2`.UserSpace.Width] =
                 fitsAsMeasured
                 ? rawWidths.map { .quantized($0) }
                 : rawWidths.map { raw in totalWidth * Scale::Scale(raw / max(rawSum, .ulpOfOne)) }
@@ -1504,7 +1504,7 @@
             for pending in tableCtx.pendingCellBorders {
                 let cellX = tableCtx.xForColumn(pending.column)
                 let cellWidth = tableCtx.widthForColumns(pending.column, count: pending.colspan)
-                let cellBounds = ISO.`32000`.UserSpace.Rectangle(
+                let cellBounds = ISO.`32000`.`2`.UserSpace.Rectangle(
                     x: cellX,
                     y: rowStartY,
                     width: cellWidth,
@@ -1526,7 +1526,7 @@
                 )
             }
 
-            let rowBounds = ISO.`32000`.UserSpace.Rectangle(
+            let rowBounds = ISO.`32000`.`2`.UserSpace.Rectangle(
                 x: tableCtx.bounds.llx,
                 y: rowStartY,
                 width: tableCtx.bounds.width,
@@ -1551,8 +1551,8 @@
 
                     let cellX = tableCtx.xForColumn(col)
                     context.pdf.emit.line(
-                        from: ISO.`32000`.UserSpace.Coordinate(x: cellX, y: rowStartY),
-                        to: ISO.`32000`.UserSpace.Coordinate(x: cellX, y: rowEndY),
+                        from: ISO.`32000`.`2`.UserSpace.Coordinate(x: cellX, y: rowStartY),
+                        to: ISO.`32000`.`2`.UserSpace.Coordinate(x: cellX, y: rowEndY),
                         color: borderColor,
                         width: borderWidth
                     )
@@ -1585,11 +1585,11 @@
             let rowspan = context.attributes["rowspan"].flatMap { Int($0) } ?? 1
             let textAlignment = context.pdf.style.alignment
 
-            let cellContentHeight: ISO.`32000`.UserSpace.Height
+            let cellContentHeight: ISO.`32000`.`2`.UserSpace.Height
             if let tableCtx = context.table {
                 cellContentHeight =
                     (context.pdf.layout.box.lly - tableCtx.bounds.lly)
-                    .retag(Space::Space.Extent.Y<ISO.`32000`.Space>.self) + tableCtx.cellPadding.height
+                    .retag(Space::Space.Extent.Y<ISO.`32000`.`2`.Space>.self) + tableCtx.cellPadding.height
             } else {
                 cellContentHeight = .quantized(0)
             }
@@ -1622,13 +1622,13 @@
             right: Element.Scope.Side?,
             bottom: Element.Scope.Side?,
             left: Element.Scope.Side?,
-            bounds: ISO.`32000`.UserSpace.Rectangle,
+            bounds: ISO.`32000`.`2`.UserSpace.Rectangle,
             context: inout PDF.HTML.Render.Context
         ) {
             if let top {
                 HTML.Tag.Element<Never>.drawHorizontalBorder(
-                    from: ISO.`32000`.UserSpace.Coordinate(x: bounds.llx, y: bounds.lly),
-                    to: ISO.`32000`.UserSpace.Coordinate(x: bounds.urx, y: bounds.lly),
+                    from: ISO.`32000`.`2`.UserSpace.Coordinate(x: bounds.llx, y: bounds.lly),
+                    to: ISO.`32000`.`2`.UserSpace.Coordinate(x: bounds.urx, y: bounds.lly),
                     color: top.color,
                     width: top.width.width,
                     style: top.style,
@@ -1637,8 +1637,8 @@
             }
             if let bottom {
                 HTML.Tag.Element<Never>.drawHorizontalBorder(
-                    from: ISO.`32000`.UserSpace.Coordinate(x: bounds.llx, y: bounds.ury),
-                    to: ISO.`32000`.UserSpace.Coordinate(x: bounds.urx, y: bounds.ury),
+                    from: ISO.`32000`.`2`.UserSpace.Coordinate(x: bounds.llx, y: bounds.ury),
+                    to: ISO.`32000`.`2`.UserSpace.Coordinate(x: bounds.urx, y: bounds.ury),
                     color: bottom.color,
                     width: bottom.width.width,
                     style: bottom.style,
@@ -1647,8 +1647,8 @@
             }
             if let left {
                 HTML.Tag.Element<Never>.drawVerticalBorder(
-                    from: ISO.`32000`.UserSpace.Coordinate(x: bounds.llx, y: bounds.lly),
-                    to: ISO.`32000`.UserSpace.Coordinate(x: bounds.llx, y: bounds.ury),
+                    from: ISO.`32000`.`2`.UserSpace.Coordinate(x: bounds.llx, y: bounds.lly),
+                    to: ISO.`32000`.`2`.UserSpace.Coordinate(x: bounds.llx, y: bounds.ury),
                     color: left.color,
                     width: left.width.width,
                     style: left.style,
@@ -1657,8 +1657,8 @@
             }
             if let right {
                 HTML.Tag.Element<Never>.drawVerticalBorder(
-                    from: ISO.`32000`.UserSpace.Coordinate(x: bounds.urx, y: bounds.lly),
-                    to: ISO.`32000`.UserSpace.Coordinate(x: bounds.urx, y: bounds.ury),
+                    from: ISO.`32000`.`2`.UserSpace.Coordinate(x: bounds.urx, y: bounds.lly),
+                    to: ISO.`32000`.`2`.UserSpace.Coordinate(x: bounds.urx, y: bounds.ury),
                     color: right.color,
                     width: right.width.width,
                     style: right.style,

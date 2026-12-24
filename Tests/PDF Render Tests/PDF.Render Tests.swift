@@ -2,13 +2,13 @@
     import Byte
     import IETF_RFC_3986
     import ISO
-    import ISO_32000
-    import ISO_32000_12_Interactive_features
-    import ISO_32000_14_Document_interchange
-    import ISO_32000_3_Terms_and_definitions
-    import ISO_32000_7_Syntax
-    import ISO_32000_8_Graphics
-    import ISO_32000_9_Text
+    import ISO_32000_2
+    import ISO_32000_2_Interactive_features
+    import ISO_32000_2_Document_interchange
+    import ISO_32000_2_Terms_and_definitions
+    import ISO_32000_2_Syntax
+    import ISO_32000_2_Graphics
+    import ISO_32000_2_Text
     import Layout
     import Space
     import Testing
@@ -40,7 +40,7 @@
             var context = page()
             let start = context.layout.box.lly
             context.break.thematic()
-            #expect(context.layout.box.lly == start + ISO.`32000`.UserSpace.Height(12))
+            #expect(context.layout.box.lly == start + ISO.`32000`.`2`.UserSpace.Height(12))
             #expect(operators(context).contains("l"))
             #expect(operators(context).contains("S"))
         }
@@ -113,7 +113,7 @@
         func `a heading takes the size of its level until it is popped`(level: Int, size: Double) {
             var context = page()
             PDF.Render._pushBlock(&context, role: .heading(level: level), style: .init())
-            #expect(context.style.size == ISO.`32000`.UserSpace.Size<1>(size))
+            #expect(context.style.size == ISO.`32000`.`2`.UserSpace.Size<1>(size))
             PDF.Render._popBlock(&context)
             #expect(context.style.size == 12)
         }
@@ -134,10 +134,10 @@
         @Test func `inline roles and links change the style for their span only`() {
             var context = page()
             PDF.Render._pushInline(&context, role: .strong, style: .init())
-            #expect(context.style.font == ISO.`32000`.Font.helvetica.bold)
+            #expect(context.style.font == ISO.`32000`.`2`.Font.helvetica.bold)
             PDF.Render._popInline(&context)
             PDF.Render._pushInline(&context, role: .emphasis, style: .init())
-            #expect(context.style.font == ISO.`32000`.Font.helvetica.italic)
+            #expect(context.style.font == ISO.`32000`.`2`.Font.helvetica.italic)
             PDF.Render._popInline(&context)
             PDF.Render._pushInline(&context, role: .code, style: .init())
             #expect(context.style.font == .courier)
@@ -150,10 +150,10 @@
         }
 
         @Test func `a document color becomes a PDF color`() {
-            #expect(ISO.`32000`.Color(.black) == .gray(0))
-            #expect(ISO.`32000`.Color(.red) == .rgb(r: 0.8, g: 0, b: 0))
-            #expect(ISO.`32000`.Color(.blue) == .rgb(r: 0, g: 0, b: 0.8))
-            #expect(ISO.`32000`.Color(.gray) == .gray(0.5))
+            #expect(ISO.`32000`.`2`.Color(.black) == .gray(0))
+            #expect(ISO.`32000`.`2`.Color(.red) == .rgb(r: 0.8, g: 0, b: 0))
+            #expect(ISO.`32000`.`2`.Color(.blue) == .rgb(r: 0, g: 0, b: 0.8))
+            #expect(ISO.`32000`.`2`.Color(.gray) == .gray(0.5))
         }
 
         @Test func `an image without pixels is shown by its alternative text`() throws {
@@ -165,7 +165,7 @@
 
         @Test func `annotations link to a URI, a destination and a pending anchor`() {
             var context = page()
-            let bounds = ISO.`32000`.UserSpace.Rectangle(x: 1, y: 1, width: 10, height: 10)
+            let bounds = ISO.`32000`.`2`.UserSpace.Rectangle(x: 1, y: 1, width: 10, height: 10)
             context.annotate(rect: bounds, uri: .init(unchecked: "https://example.com"))
             context.annotate(rect: bounds, destination: .fit(page: 0))
             context.annotate(rect: bounds, anchor: "end")
@@ -175,7 +175,7 @@
 
         @Test func `resolving adds a link only where the anchor has a destination`() {
             var context = page()
-            let bounds = ISO.`32000`.UserSpace.Rectangle(x: 1, y: 1, width: 10, height: 10)
+            let bounds = ISO.`32000`.`2`.UserSpace.Rectangle(x: 1, y: 1, width: 10, height: 10)
             context.annotate(rect: bounds, anchor: "known")
             context.annotate(rect: bounds, anchor: "unknown")
             context.break.line()
@@ -199,27 +199,27 @@
         @Test func `a header, a footer and a row set their cells side by side, a body stacks them`() throws {
             var context = page()
             let rows = [1, 2]
-            try ISO.`32000`.THead()(rows) { _ in PDF.Render.Spacer(5) }.render(context: &context)
-            try ISO.`32000`.TBody()(rows) { _ in PDF.Render.Spacer(5) }.render(context: &context)
-            try ISO.`32000`.TFoot()(rows) { _ in PDF.Render.Spacer(5) }.render(context: &context)
-            try ISO.`32000`.TR()(rows) { _ in PDF.Render.Spacer(5) }.render(context: &context)
-            #expect(context.layout.box.lly == 10 + ISO.`32000`.UserSpace.Height(25))
+            try ISO.`32000`.`2`.THead()(rows) { _ in PDF.Render.Spacer(5) }.render(context: &context)
+            try ISO.`32000`.`2`.TBody()(rows) { _ in PDF.Render.Spacer(5) }.render(context: &context)
+            try ISO.`32000`.`2`.TFoot()(rows) { _ in PDF.Render.Spacer(5) }.render(context: &context)
+            try ISO.`32000`.`2`.TR()(rows) { _ in PDF.Render.Spacer(5) }.render(context: &context)
+            #expect(context.layout.box.lly == 10 + ISO.`32000`.`2`.UserSpace.Height(25))
             for tag in ["/THead", "/TBody", "/TFoot", "/TR"] { #expect(content(context).contains(tag)) }
         }
 
         @Test func `header, body and footer of one view stack, a row keeps its line`() throws {
             var context = page()
-            try ISO.`32000`.THead { PDF.Render.Spacer(1) }.render(context: &context)
-            try ISO.`32000`.TBody { PDF.Render.Spacer(1) }.render(context: &context)
-            try ISO.`32000`.TFoot { PDF.Render.Spacer(1) }.render(context: &context)
-            try ISO.`32000`.TR { PDF.Render.Spacer(1) }.render(context: &context)
+            try ISO.`32000`.`2`.THead { PDF.Render.Spacer(1) }.render(context: &context)
+            try ISO.`32000`.`2`.TBody { PDF.Render.Spacer(1) }.render(context: &context)
+            try ISO.`32000`.`2`.TFoot { PDF.Render.Spacer(1) }.render(context: &context)
+            try ISO.`32000`.`2`.TR { PDF.Render.Spacer(1) }.render(context: &context)
             #expect(context.layout.box.lly == 13)
         }
 
         @Test func `text wraps at the width of its box`() throws {
             var context = PDF.Render(x: 10, y: 10, availableWidth: 40, availableHeight: 400, paper: .letter)
             let start = context.layout.box.lly
-            try ISO.`32000`.Text("alpha beta gamma").render(context: &context)
+            try ISO.`32000`.`2`.Text("alpha beta gamma").render(context: &context)
             #expect(context.layout.box.lly > start + context.style.line.height)
         }
 
@@ -249,17 +249,17 @@
         @Test func `a rectangle holds its content inside it, at each alignment`() throws {
             let box = PDF.Render.Rectangle(width: 50, height: 30, fill: .gray(0.5))
             var top = page()
-            try Pair(box, ISO.`32000`.Text("x")).render(verticalAlignment: .top, context: &top)
+            try Pair(box, ISO.`32000`.`2`.Text("x")).render(verticalAlignment: .top, context: &top)
             #expect(top.layout.box.lly == 40)
             #expect(top.layout.box.llx == 10)
             #expect(operators(top).contains("re"))
             var center = page()
-            try Pair(box, ISO.`32000`.Text("x")).render(verticalAlignment: .center, context: &center)
+            try Pair(box, ISO.`32000`.`2`.Text("x")).render(verticalAlignment: .center, context: &center)
             #expect(center.layout.box.lly == 40)
             #expect(center.layout.box.llx == 10)
             #expect(operators(center).contains("re"))
             var bottom = page()
-            try Pair(box, ISO.`32000`.Text("x")).render(verticalAlignment: .bottom, context: &bottom)
+            try Pair(box, ISO.`32000`.`2`.Text("x")).render(verticalAlignment: .bottom, context: &bottom)
             #expect(bottom.layout.box.lly == 40)
             #expect(bottom.layout.box.llx == 10)
             #expect(operators(bottom).contains("re"))
@@ -267,7 +267,7 @@
 
         @Test func `a horizontal stack sets its elements side by side`() throws {
             var context = page()
-            try Layout<Double, ISO.`32000`.Space>.Stack(.horizontal, spacing: 4) {
+            try Layout<Double, ISO.`32000`.`2`.Space>.Stack(.horizontal, spacing: 4) {
                 PDF.Render.Rectangle(width: 10, height: 5)
                 PDF.Render.Rectangle(width: 10, height: 9)
             }.render(context: &context)
@@ -287,25 +287,25 @@
 
         @Test func `the body of an element and of a stack draws the content alone`() throws {
             var context = page()
-            let element = PDF.Render.Element(tag: ISO.`32000`.TR()) { PDF.Render.Spacer(3) }
+            let element = PDF.Render.Element(tag: ISO.`32000`.`2`.TR()) { PDF.Render.Spacer(3) }
             try element.body.render(context: &context)
             #expect(context.layout.box.lly == 13)
             #expect(!content(context).contains("/TR"))
-            let stack = Layout<Double, ISO.`32000`.Space>.Stack(.vertical) { PDF.Render.Spacer(4) }
+            let stack = Layout<Double, ISO.`32000`.`2`.Space>.Stack(.vertical) { PDF.Render.Spacer(4) }
             try stack.body.render(context: &context)
             #expect(context.layout.box.lly == 17)
         }
 
         @Test func `a stack without content draws nothing`() throws {
             var context = page()
-            try Layout<Double, ISO.`32000`.Space>.Stack(.vertical) {}.render(context: &context)
+            try Layout<Double, ISO.`32000`.`2`.Space>.Stack(.vertical) {}.render(context: &context)
             #expect(context.layout.box.lly == 10)
         }
 
         @Test func `a cell names the headers it belongs to`() throws {
             var context = page()
-            try PDF.Render.Element(tag: ISO.`32000`.TH(headers: ["top"])) { PDF.Render.Spacer(1) }.render(context: &context)
-            try PDF.Render.Element(tag: ISO.`32000`.TD(headers: ["left"])) { PDF.Render.Spacer(1) }.render(context: &context)
+            try PDF.Render.Element(tag: ISO.`32000`.`2`.TH(headers: ["top"])) { PDF.Render.Spacer(1) }.render(context: &context)
+            try PDF.Render.Element(tag: ISO.`32000`.`2`.TD(headers: ["left"])) { PDF.Render.Spacer(1) }.render(context: &context)
             #expect(content(context).contains("(top)"))
             #expect(content(context).contains("(left)"))
         }
@@ -321,13 +321,13 @@
         @Test func `text in a registered font uses that font`() throws {
             var context = page()
             context.fonts["mono"] = .courier
-            try ISO.`32000`.Text("x", state: .init(font: .init(name: "mono"))).render(context: &context)
+            try ISO.`32000`.`2`.Text("x", state: .init(font: .init(name: "mono"))).render(context: &context)
             #expect(context.stream.fontsUsed.contains(.courier))
         }
 
         @Test func `an image is drawn where it is placed`() {
             var context = page()
-            let image = ISO.`32000`.Image(
+            let image = ISO.`32000`.`2`.Image(
                 pixelWidth: Cardinal.one,
                 pixelHeight: Cardinal.one,
                 colorSpace: .deviceGray,

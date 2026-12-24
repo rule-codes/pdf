@@ -1,18 +1,18 @@
 #if HTML
     import HTML
     public import ISO
-    public import ISO_32000
-    public import ISO_32000_12_Interactive_features
+    public import ISO_32000_2
+    public import ISO_32000_2_Interactive_features
     import PDF_Render
 
-    extension ISO.`32000`.Document {
+    extension ISO.`32000`.`2`.Document {
 
         public init<H: HTML::HTML.View>(
-            info: ISO.`32000`.Document.Info? = nil,
+            info: ISO.`32000`.`2`.Document.Info? = nil,
             configuration: PDF.HTML.Render.Configuration = .init(),
             @HTML::HTML.Builder _ html: () -> H
         ) throws(PDF.Render.Text.Error) {
-            let viewer: ISO.`32000`.Viewer? = configuration.viewer == .init() ? nil : configuration.viewer
+            let viewer: ISO.`32000`.`2`.Viewer? = configuration.viewer == .init() ? nil : configuration.viewer
 
             guard let outline = configuration.outline else {
                 self.init(
@@ -24,7 +24,7 @@
             }
 
             let result = try PDF.HTML.Render.render(configuration: configuration, html: html)
-            let items = ISO.`32000`.Outline.build(
+            let items = ISO.`32000`.`2`.Outline.build(
                 from: result.headings.map { heading in
                     (
                         level: heading.level,

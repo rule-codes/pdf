@@ -1,5 +1,5 @@
 #if HTML
-    import ISO_32000
+    import ISO_32000_2
     import PDF_Render
     import Space
 

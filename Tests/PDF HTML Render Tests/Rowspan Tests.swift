@@ -4,7 +4,7 @@
     import Foundation
     import HTML
     import ISO
-    import ISO_32000_12_Interactive_features
+    import ISO_32000_2_Interactive_features
     @testable import PDF_HTML_Render
     import PDF_Render
     import Testing
@@ -31,7 +31,7 @@
                 }
             }
 
-            let document = try ISO.`32000`.Document {
+            let document = try ISO.`32000`.`2`.Document {
                 HTML.Document {
                     MinimalRowspanTable()
                 }
@@ -80,7 +80,7 @@
                 }
             }
 
-            let document = try ISO.`32000`.Document {
+            let document = try ISO.`32000`.`2`.Document {
                 HTML.Document {
                     MultipleRowspanTable()
                 }
@@ -108,7 +108,7 @@
                 }
             }
 
-            let document = try ISO.`32000`.Document {
+            let document = try ISO.`32000`.`2`.Document {
                 HTML.Document {
                     SimpleTable()
                 }
@@ -167,7 +167,7 @@
                 }
             }
 
-            let document = try ISO.`32000`.Document {
+            let document = try ISO.`32000`.`2`.Document {
                 HTML.Document {
                     ComplexTable()
                 }

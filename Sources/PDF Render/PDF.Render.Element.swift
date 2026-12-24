@@ -1,13 +1,13 @@
 #if Render
     import ISO
-    import ISO_32000
-    import ISO_32000_12_Interactive_features
-    import ISO_32000_14_Document_interchange
-    import ISO_32000_3_Terms_and_definitions
-    import ISO_32000_7_Syntax
-    import ISO_32000_8_Graphics
-    import ISO_32000_9_Text
-    import ISO_32000_Annex_D
+    import ISO_32000_2
+    import ISO_32000_2_Interactive_features
+    import ISO_32000_2_Document_interchange
+    import ISO_32000_2_Terms_and_definitions
+    import ISO_32000_2_Syntax
+    import ISO_32000_2_Graphics
+    import ISO_32000_2_Text
+    import ISO_32000_2_Character_sets_and_encodings
 
     extension PDF.Render {
 
@@ -48,24 +48,24 @@
 
         private static func markedContentInfo(
             for tag: Tag
-        ) -> (ISO.`32000`.COS.Name, ISO.`32000`.COS.Dictionary?) {
+        ) -> (ISO.`32000`.`2`.COS.Name, ISO.`32000`.`2`.COS.Dictionary?) {
 
-            if Tag.self == ISO.`32000`.Table.self {
-                let table = unsafe unsafeBitCast(tag, to: ISO.`32000`.Table.self)
-                var props: ISO.`32000`.COS.Dictionary? = nil
+            if Tag.self == ISO.`32000`.`2`.Table.self {
+                let table = unsafe unsafeBitCast(tag, to: ISO.`32000`.`2`.Table.self)
+                var props: ISO.`32000`.`2`.COS.Dictionary? = nil
                 if let summary = table.summary {
-                    props = [.summary: .string(ISO.`32000`.COS.StringValue(summary))]
+                    props = [.summary: .string(ISO.`32000`.`2`.COS.StringValue(summary))]
                 }
                 return (.table, props)
             }
 
-            if Tag.self == ISO.`32000`.TR.self {
+            if Tag.self == ISO.`32000`.`2`.TR.self {
                 return (.tr, nil)
             }
 
-            if Tag.self == ISO.`32000`.TH.self {
-                let th = unsafe unsafeBitCast(tag, to: ISO.`32000`.TH.self)
-                var props: ISO.`32000`.COS.Dictionary = [:]
+            if Tag.self == ISO.`32000`.`2`.TH.self {
+                let th = unsafe unsafeBitCast(tag, to: ISO.`32000`.`2`.TH.self)
+                var props: ISO.`32000`.`2`.COS.Dictionary = [:]
                 if th.row.span != 1 {
                     props[.rowSpan] = .integer(Int64(th.row.span))
                 }
@@ -73,20 +73,20 @@
                     props[.colSpan] = .integer(Int64(th.col.span))
                 }
                 if !th.headers.isEmpty {
-                    props[.headers] = .array(th.headers.map { .string(ISO.`32000`.COS.StringValue($0)) })
+                    props[.headers] = .array(th.headers.map { .string(ISO.`32000`.`2`.COS.StringValue($0)) })
                 }
                 if let scope = th.scope {
                     props[.scope] = .name(scope.name)
                 }
                 if let short = th.short {
-                    props[.short] = .string(ISO.`32000`.COS.StringValue(short))
+                    props[.short] = .string(ISO.`32000`.`2`.COS.StringValue(short))
                 }
                 return (.th, props.isEmpty ? nil : props)
             }
 
-            if Tag.self == ISO.`32000`.TD.self {
-                let td = unsafe unsafeBitCast(tag, to: ISO.`32000`.TD.self)
-                var props: ISO.`32000`.COS.Dictionary = [:]
+            if Tag.self == ISO.`32000`.`2`.TD.self {
+                let td = unsafe unsafeBitCast(tag, to: ISO.`32000`.`2`.TD.self)
+                var props: ISO.`32000`.`2`.COS.Dictionary = [:]
                 if td.row.span != 1 {
                     props[.rowSpan] = .integer(Int64(td.row.span))
                 }
@@ -94,25 +94,25 @@
                     props[.colSpan] = .integer(Int64(td.col.span))
                 }
                 if !td.headers.isEmpty {
-                    props[.headers] = .array(td.headers.map { .string(ISO.`32000`.COS.StringValue($0)) })
+                    props[.headers] = .array(td.headers.map { .string(ISO.`32000`.`2`.COS.StringValue($0)) })
                 }
                 return (.td, props.isEmpty ? nil : props)
             }
 
-            if Tag.self == ISO.`32000`.THead.self {
+            if Tag.self == ISO.`32000`.`2`.THead.self {
                 return (.thead, nil)
             }
 
-            if Tag.self == ISO.`32000`.TBody.self {
+            if Tag.self == ISO.`32000`.`2`.TBody.self {
                 return (.tbody, nil)
             }
 
-            if Tag.self == ISO.`32000`.TFoot.self {
+            if Tag.self == ISO.`32000`.`2`.TFoot.self {
                 return (.tfoot, nil)
             }
 
-            do throws(ISO.`32000`.COS.Name.Error) {
-                return (try ISO.`32000`.COS.Name(String(describing: Tag.self)), nil)
+            do throws(ISO.`32000`.`2`.COS.Name.Error) {
+                return (try ISO.`32000`.`2`.COS.Name(String(describing: Tag.self)), nil)
             } catch {
                 return (.span, nil)
             }

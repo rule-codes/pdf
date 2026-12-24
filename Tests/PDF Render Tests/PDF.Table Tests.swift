@@ -3,13 +3,13 @@
     import Byte
     import Foundation
     import ISO
-    import ISO_32000
-    import ISO_32000_12_Interactive_features
-    import ISO_32000_14_Document_interchange
-    import ISO_32000_3_Terms_and_definitions
-    import ISO_32000_7_Syntax
-    import ISO_32000_8_Graphics
-    import ISO_32000_9_Text
+    import ISO_32000_2
+    import ISO_32000_2_Interactive_features
+    import ISO_32000_2_Document_interchange
+    import ISO_32000_2_Terms_and_definitions
+    import ISO_32000_2_Syntax
+    import ISO_32000_2_Graphics
+    import ISO_32000_2_Text
     import Layout
     import Space
     import Testing
@@ -21,11 +21,11 @@
 
         @Test
         func `Writes table PDF to tmp`() throws {
-            let cellWidth: ISO.`32000`.UserSpace.Width = 80
-            let rowHeight: ISO.`32000`.UserSpace.Height = 20
-            let headerBg: ISO.`32000`.Color = .rgb(r: 0.2, g: 0.4, b: 0.6)
-            let altRowBg: ISO.`32000`.Color = .gray(0.95)
-            let footerBg: ISO.`32000`.Color = .gray(0.85)
+            let cellWidth: ISO.`32000`.`2`.UserSpace.Width = 80
+            let rowHeight: ISO.`32000`.`2`.UserSpace.Height = 20
+            let headerBg: ISO.`32000`.`2`.Color = .rgb(r: 0.2, g: 0.4, b: 0.6)
+            let altRowBg: ISO.`32000`.`2`.Color = .gray(0.95)
+            let footerBg: ISO.`32000`.`2`.Color = .gray(0.85)
             let borderStroke: PDF.Render.Stroke = .init(.gray(0.4))
 
             let headers = ["Region", "Q1", "Q2", "Q3", "Q4", "Total"]
@@ -37,7 +37,7 @@
             ]
             let footerValues = ["Total", "4,780", "5,070", "4,880", "5,530", "20,260"]
 
-            let pdfDocument = try ISO.`32000`.Document(
+            let pdfDocument = try ISO.`32000`.`2`.Document(
                 configuration: .init(
                     version: .v2_0,
                     info: .init(
@@ -46,49 +46,49 @@
                     )
                 )
             ) {
-                Layout<Double, ISO.`32000`.Space>.Stack(.vertical, spacing: 16) {
-                    ISO.`32000`.Text("ISO 32000-2:2020 Table Structure Types", state: .init(fontSize: 18))
+                Layout<Double, ISO.`32000`.`2`.Space>.Stack(.vertical, spacing: 16) {
+                    ISO.`32000`.`2`.Text("ISO 32000-2:2020 Table Structure Types", state: .init(fontSize: 18))
                     PDF.Render.Spacer(8)
 
-                    ISO.`32000`.Table(summary: "Regional sales summary") {
-                        ISO.`32000`.THead()(headers) { header in
-                            ISO.`32000`.TH(scope: .column)(
+                    ISO.`32000`.`2`.Table(summary: "Regional sales summary") {
+                        ISO.`32000`.`2`.THead()(headers) { header in
+                            ISO.`32000`.`2`.TH(scope: .column)(
                                 width: cellWidth,
                                 height: rowHeight,
                                 fill: headerBg,
                                 stroke: borderStroke
                             ) {
-                                ISO.`32000`.Text(header, state: .init(fontSize: 10))
+                                ISO.`32000`.`2`.Text(header, state: .init(fontSize: 10))
                             }
                         }
 
-                        ISO.`32000`.TBody()(dataRows) { row in
-                            ISO.`32000`.TR()(row.values) { value in
-                                ISO.`32000`.TD()(
+                        ISO.`32000`.`2`.TBody()(dataRows) { row in
+                            ISO.`32000`.`2`.TR()(row.values) { value in
+                                ISO.`32000`.`2`.TD()(
                                     width: cellWidth,
                                     height: rowHeight,
                                     fill: row.alt ? altRowBg : nil,
                                     stroke: borderStroke
                                 ) {
-                                    ISO.`32000`.Text(value, state: .init(fontSize: 9))
+                                    ISO.`32000`.`2`.Text(value, state: .init(fontSize: 9))
                                 }
                             }
                         }
 
-                        ISO.`32000`.TFoot()(footerValues) { value in
-                            ISO.`32000`.TD()(
+                        ISO.`32000`.`2`.TFoot()(footerValues) { value in
+                            ISO.`32000`.`2`.TD()(
                                 width: cellWidth,
                                 height: rowHeight,
                                 fill: footerBg,
                                 stroke: borderStroke
                             ) {
-                                ISO.`32000`.Text(value, state: .init(fontSize: 10))
+                                ISO.`32000`.`2`.Text(value, state: .init(fontSize: 10))
                             }
                         }
                     }
 
                     PDF.Render.Spacer(20)
-                    ISO.`32000`.Text("Table: Regional Sales Summary (in thousands)", state: .init(fontSize: 10))
+                    ISO.`32000`.`2`.Text("Table: Regional Sales Summary (in thousands)", state: .init(fontSize: 10))
                 }
             }
 

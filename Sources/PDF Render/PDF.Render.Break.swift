@@ -1,7 +1,7 @@
 #if Render
     import ISO
-    import ISO_32000
-    import ISO_32000_8_Graphics
+    import ISO_32000_2
+    import ISO_32000_2_Graphics
     public import Property
 
     extension PDF.Render {
@@ -27,14 +27,14 @@
 
         public mutating func thematic() {
             base.flush.inline()
-            base.advance(ISO.`32000`.UserSpace.Height(6))
-            let from = ISO.`32000`.UserSpace.Coordinate(x: base.layout.box.llx, y: base.layout.box.lly)
-            let to = ISO.`32000`.UserSpace.Coordinate(
+            base.advance(ISO.`32000`.`2`.UserSpace.Height(6))
+            let from = ISO.`32000`.`2`.UserSpace.Coordinate(x: base.layout.box.llx, y: base.layout.box.lly)
+            let to = ISO.`32000`.`2`.UserSpace.Coordinate(
                 x: base.layout.box.llx + base.layout.box.width,
                 y: base.layout.box.lly
             )
-            base.emit.line(from: from, to: to, color: .gray(0.7), width: ISO.`32000`.UserSpace.Width(0.5))
-            base.advance(ISO.`32000`.UserSpace.Height(6))
+            base.emit.line(from: from, to: to, color: .gray(0.7), width: ISO.`32000`.`2`.UserSpace.Width(0.5))
+            base.advance(ISO.`32000`.`2`.UserSpace.Height(6))
         }
 
         public mutating func page() {

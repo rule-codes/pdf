@@ -1,6 +1,6 @@
 #if Render
     import IETF_RFC_3986
-    import ISO_32000
+    import ISO_32000_2
 
     extension PDF.Render {
 

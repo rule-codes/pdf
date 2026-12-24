@@ -5,12 +5,12 @@
     public import Geometry
     public import IETF_RFC_3986
     public import ISO
-    public import ISO_32000
-    public import ISO_32000_12_Interactive_features
-    public import ISO_32000_3_Terms_and_definitions
-    public import ISO_32000_8_Graphics
-    public import ISO_32000_9_Text
-    import ISO_32000_Annex_D
+    public import ISO_32000_2
+    public import ISO_32000_2_Interactive_features
+    public import ISO_32000_2_Terms_and_definitions
+    public import ISO_32000_2_Graphics
+    public import ISO_32000_2_Text
+    import ISO_32000_2_Character_sets_and_encodings
     import Layout
     import Ordinal
     public import Renderer
@@ -45,27 +45,27 @@
 
             internal var row: Row = .init()
 
-            public var graphics: ISO.`32000`.Graphics.State.Stack<ISO.`32000`.GraphicsState>
+            public var graphics: ISO.`32000`.`2`.Graphics.State.Stack<ISO.`32000`.`2`.GraphicsState>
 
-            public var fonts: [String: ISO.`32000`.Font] = [:]
+            public var fonts: [String: ISO.`32000`.`2`.Font] = [:]
 
-            internal var lastY: ISO.`32000`.UserSpace.Y?
+            internal var lastY: ISO.`32000`.`2`.UserSpace.Y?
 
             internal var scopes: [Scope] = []
 
-            public var paper: ISO.`32000`.UserSpace.Rectangle
+            public var paper: ISO.`32000`.`2`.UserSpace.Rectangle
 
-            public var finished: [ISO.`32000`.Page] = []
+            public var finished: [ISO.`32000`.`2`.Page] = []
 
-            public var stream: ISO.`32000`.Content.Stream.Builder = .init()
+            public var stream: ISO.`32000`.`2`.Content.Stream.Builder = .init()
 
-            public var annotations: [ISO.`32000`.Annotation] = []
+            public var annotations: [ISO.`32000`.`2`.Annotation] = []
         }
     }
 
     extension PDF.Render {
 
-        public var top: ISO.`32000`.UserSpace.Y {
+        public var top: ISO.`32000`.`2`.UserSpace.Y {
             paper.ury
         }
     }
@@ -73,15 +73,15 @@
     extension PDF.Render {
 
         public init(
-            layoutBox: ISO.`32000`.UserSpace.Rectangle,
-            paper: ISO.`32000`.UserSpace.Rectangle,
+            layoutBox: ISO.`32000`.`2`.UserSpace.Rectangle,
+            paper: ISO.`32000`.`2`.UserSpace.Rectangle,
             style: Style = .init(
                 font: .helvetica,
                 size: 12,
                 color: .black,
                 leading: 1.2
             ),
-            graphicsStack: ISO.`32000`.Graphics.State.Stack<ISO.`32000`.GraphicsState> = .init(
+            graphicsStack: ISO.`32000`.`2`.Graphics.State.Stack<ISO.`32000`.`2`.GraphicsState> = .init(
                 initial: .init()
             )
         ) {
@@ -94,17 +94,17 @@
         }
 
         public init(
-            x: ISO.`32000`.UserSpace.X = .quantized(0),
-            y: ISO.`32000`.UserSpace.Y = .quantized(0),
-            availableWidth: ISO.`32000`.UserSpace.Width,
-            availableHeight: ISO.`32000`.UserSpace.Height,
-            paper: ISO.`32000`.UserSpace.Rectangle,
-            font: ISO.`32000`.Font = .helvetica,
-            size: ISO.`32000`.UserSpace.Size<1> = 12,
-            color: ISO.`32000`.Color = .black,
+            x: ISO.`32000`.`2`.UserSpace.X = .quantized(0),
+            y: ISO.`32000`.`2`.UserSpace.Y = .quantized(0),
+            availableWidth: ISO.`32000`.`2`.UserSpace.Width,
+            availableHeight: ISO.`32000`.`2`.UserSpace.Height,
+            paper: ISO.`32000`.`2`.UserSpace.Rectangle,
+            font: ISO.`32000`.`2`.Font = .helvetica,
+            size: ISO.`32000`.`2`.UserSpace.Size<1> = 12,
+            color: ISO.`32000`.`2`.Color = .black,
             leading: Scale<1, Double> = 1.2
         ) {
-            let box = ISO.`32000`.UserSpace.Rectangle(
+            let box = ISO.`32000`.`2`.UserSpace.Rectangle(
                 x: x,
                 y: y,
                 width: availableWidth,
@@ -123,14 +123,14 @@
         }
 
         public init(
-            paper: ISO.`32000`.UserSpace.Rectangle,
-            margins: ISO.`32000`.UserSpace.Insets
+            paper: ISO.`32000`.`2`.UserSpace.Rectangle,
+            margins: ISO.`32000`.`2`.UserSpace.Insets
         ) {
-            let contentWidth = paper.width - ISO.`32000`.UserSpace.Width(_unchecked: margins.horizontal)
-            let contentHeight = paper.height - ISO.`32000`.UserSpace.Height(_unchecked: margins.vertical)
+            let contentWidth = paper.width - ISO.`32000`.`2`.UserSpace.Width(_unchecked: margins.horizontal)
+            let contentHeight = paper.height - ISO.`32000`.`2`.UserSpace.Height(_unchecked: margins.vertical)
             self.init(
-                x: .zero + ISO.`32000`.UserSpace.Width(_unchecked: margins.leading),
-                y: .zero + ISO.`32000`.UserSpace.Height(_unchecked: margins.top),
+                x: .zero + ISO.`32000`.`2`.UserSpace.Width(_unchecked: margins.leading),
+                y: .zero + ISO.`32000`.`2`.UserSpace.Height(_unchecked: margins.top),
                 availableWidth: contentWidth,
                 availableHeight: contentHeight,
                 paper: paper
@@ -142,12 +142,12 @@
         public init(
             _ configuration: PDF.Render.Configuration
         ) {
-            let contentWidth = configuration.paper.width - ISO.`32000`.UserSpace.Width(_unchecked: configuration.margins.horizontal)
-            let contentHeight = configuration.paper.height - ISO.`32000`.UserSpace.Height(_unchecked: configuration.margins.vertical)
+            let contentWidth = configuration.paper.width - ISO.`32000`.`2`.UserSpace.Width(_unchecked: configuration.margins.horizontal)
+            let contentHeight = configuration.paper.height - ISO.`32000`.`2`.UserSpace.Height(_unchecked: configuration.margins.vertical)
 
             self = PDF.Render(
-                x: .zero + ISO.`32000`.UserSpace.Width(_unchecked: configuration.margins.leading),
-                y: .zero + ISO.`32000`.UserSpace.Height(_unchecked: configuration.margins.top),
+                x: .zero + ISO.`32000`.`2`.UserSpace.Width(_unchecked: configuration.margins.leading),
+                y: .zero + ISO.`32000`.`2`.UserSpace.Height(_unchecked: configuration.margins.top),
                 availableWidth: contentWidth,
                 availableHeight: contentHeight,
                 paper: configuration.paper,
@@ -175,7 +175,7 @@
 
         internal mutating func beginRow<Failure: Swift.Error>(
             measuring body: (inout PDF.Render) throws(Failure) -> Void
-        ) throws(Failure) -> ISO.`32000`.UserSpace.Y {
+        ) throws(Failure) -> ISO.`32000`.`2`.UserSpace.Y {
             if !mode.measurement {
                 let rowHeight = try measure(body)
                 if page.ensure(height: rowHeight) {
@@ -190,7 +190,7 @@
         }
 
         internal mutating func renderRowCell<Failure: Swift.Error>(
-            startY rowStartY: inout ISO.`32000`.UserSpace.Y,
+            startY rowStartY: inout ISO.`32000`.`2`.UserSpace.Y,
             _ cell: (inout PDF.Render) throws(Failure) -> Void
         ) throws(Failure) {
             if let spacing = self.spacing.horizontal,
@@ -246,7 +246,7 @@
             list.stack.append((type: type, currentIndex: startIndex))
         }
 
-        private static let bullet: [Byte] = [ISO.`32000`.WinAnsiEncoding.Code.bullet]
+        private static let bullet: [Byte] = [ISO.`32000`.`2`.WinAnsiEncoding.Code.bullet]
 
         public mutating func marker() -> Marker {
             guard !list.stack.isEmpty else {
@@ -267,7 +267,7 @@
                     let radius = (style.size * 0.14).length
                     let strokeWidth = (style.size * 0.05).width
                     do throws(Magnitude<Double>.Error) {
-                        return .strokedCircle(try ISO.`32000`.UserSpace.Circle(radius: radius), strokeWidth: strokeWidth)
+                        return .strokedCircle(try ISO.`32000`.`2`.UserSpace.Circle(radius: radius), strokeWidth: strokeWidth)
                     } catch {
                         return .text(bytes: Self.bullet, font: style.font)
                     }
@@ -276,7 +276,7 @@
 
                     let squareSize = style.size * 0.22
 
-                    let rect = ISO.`32000`.UserSpace.Rectangle(
+                    let rect = ISO.`32000`.`2`.UserSpace.Rectangle(
                         x: .quantized(0),
                         y: .quantized(0),
                         width: squareSize.width,
@@ -297,25 +297,25 @@
     extension PDF.Render {
 
         public mutating func annotate(
-            rect: ISO.`32000`.UserSpace.Rectangle,
+            rect: ISO.`32000`.`2`.UserSpace.Rectangle,
             uri: IETF.RFC.`3986`.URI
         ) {
-            let link = ISO.`32000`.Annotation.Link(uri: uri)
-            let annotation = ISO.`32000`.Annotation(rect: rect, content: .link(link))
+            let link = ISO.`32000`.`2`.Annotation.Link(uri: uri)
+            let annotation = ISO.`32000`.`2`.Annotation(rect: rect, content: .link(link))
             annotations.append(annotation)
         }
 
         public mutating func annotate(
-            rect: ISO.`32000`.UserSpace.Rectangle,
-            destination: ISO.`32000`.Destination
+            rect: ISO.`32000`.`2`.UserSpace.Rectangle,
+            destination: ISO.`32000`.`2`.Destination
         ) {
-            let link = ISO.`32000`.Annotation.Link(destination: destination)
-            let annotation = ISO.`32000`.Annotation(rect: rect, content: .link(link))
+            let link = ISO.`32000`.`2`.Annotation.Link(destination: destination)
+            let annotation = ISO.`32000`.`2`.Annotation(rect: rect, content: .link(link))
             annotations.append(annotation)
         }
 
         public mutating func annotate(
-            rect: ISO.`32000`.UserSpace.Rectangle,
+            rect: ISO.`32000`.`2`.UserSpace.Rectangle,
             anchor: String
         ) {
             link.pending.append(
@@ -327,11 +327,11 @@
             )
         }
 
-        public var remaining: ISO.`32000`.UserSpace.Height {
+        public var remaining: ISO.`32000`.`2`.UserSpace.Height {
             .max(.zero, height(layout.maxY - layout.box.lly))
         }
 
-        public var pages: [ISO.`32000`.Page] {
+        public var pages: [ISO.`32000`.`2`.Page] {
             var allPages = finished
             if !stream.data.isEmpty || text.blockOpen {
 
@@ -342,13 +342,13 @@
                     }
                     data.append(contentsOf: [Byte](utf8: "ET"))
                 }
-                let currentStream = ISO.`32000`.Content.Stream(
+                let currentStream = ISO.`32000`.`2`.Content.Stream(
                     data: data,
                     fontsUsed: stream.fontsUsed,
                     imagesUsed: stream.imagesUsed,
                     glyphsUsed: stream.glyphsUsed
                 )
-                let currentPage = ISO.`32000`.Page(
+                let currentPage = ISO.`32000`.`2`.Page(
                     mediaBox: paper,
                     contentStream: currentStream,
                     annotations: annotations
@@ -359,10 +359,10 @@
         }
 
         public static func resolve(
-            pages: [ISO.`32000`.Page],
+            pages: [ISO.`32000`.`2`.Page],
             pending: [Reference],
-            destinations: [String: (pageNumber: Int, yPosition: ISO.`32000`.UserSpace.Y)]
-        ) -> [ISO.`32000`.Page] {
+            destinations: [String: (pageNumber: Int, yPosition: ISO.`32000`.`2`.UserSpace.Y)]
+        ) -> [ISO.`32000`.`2`.Page] {
             guard !pending.isEmpty else { return pages }
 
             var linksByPage: [Ordinal: [Reference]] = [:]
@@ -379,19 +379,19 @@
                 for pendingLink in pageLinks {
                     if let dest = destinations[pendingLink.anchor] {
 
-                        let destination = ISO.`32000`.Destination.xyz(
+                        let destination = ISO.`32000`.`2`.Destination.xyz(
                             page: dest.pageNumber - 1,
                             left: nil,
                             top: dest.yPosition,
                             zoom: nil
                         )
-                        let link = ISO.`32000`.Annotation.Link(destination: destination)
-                        let annotation = ISO.`32000`.Annotation(rect: pendingLink.bounds, content: .link(link))
+                        let link = ISO.`32000`.`2`.Annotation.Link(destination: destination)
+                        let annotation = ISO.`32000`.`2`.Annotation(rect: pendingLink.bounds, content: .link(link))
                         newAnnotations.append(annotation)
                     }
                 }
 
-                return ISO.`32000`.Page(
+                return ISO.`32000`.`2`.Page(
                     mediaBox: page.mediaBox,
                     contents: page.contents,
                     annotations: newAnnotations
@@ -404,7 +404,7 @@
 
         public mutating func measure<Failure: Swift.Error>(
             _ work: (inout PDF.Render) throws(Failure) -> Void
-        ) throws(Failure) -> ISO.`32000`.UserSpace.Height {
+        ) throws(Failure) -> ISO.`32000`.`2`.UserSpace.Height {
             let saved = self
             mode.measurement = true
             mode.breaks = 0
@@ -412,7 +412,7 @@
             try work(&self)
             let endY = layout.box.lly
             let breaks = mode.breaks
-            let measuredHeight: ISO.`32000`.UserSpace.Height
+            let measuredHeight: ISO.`32000`.`2`.UserSpace.Height
             if breaks == 0 {
                 measuredHeight = height(endY - startY)
             } else {
@@ -430,7 +430,7 @@
 
     extension PDF.Render {
 
-        internal mutating func setFillColor(_ color: ISO.`32000`.Color) {
+        internal mutating func setFillColor(_ color: ISO.`32000`.`2`.Color) {
             switch color {
             case .gray(let g):
                 stream.setFillColorGray(g)
@@ -443,7 +443,7 @@
             }
         }
 
-        internal mutating func setStrokeColor(_ color: ISO.`32000`.Color) {
+        internal mutating func setStrokeColor(_ color: ISO.`32000`.`2`.Color) {
             switch color {
             case .gray(let g):
                 stream.setStrokeColorGray(g)
@@ -494,10 +494,10 @@
                     case 5: 12
                     default: 11
                     }
-                context.style.size = ISO.`32000`.UserSpace.Size<1>(headingSize)
+                context.style.size = ISO.`32000`.`2`.UserSpace.Size<1>(headingSize)
                 context.style.font = context.style.font.bold
                 if context.lastY != nil {
-                    context.advance(ISO.`32000`.UserSpace.Height.quantized(headingSize * 0.5))
+                    context.advance(ISO.`32000`.`2`.UserSpace.Height.quantized(headingSize * 0.5))
                 }
 
             case .paragraph:
@@ -506,7 +506,7 @@
                 }
 
             case .blockquote:
-                context.layout.box.llx += ISO.`32000`.UserSpace.Width(20)
+                context.layout.box.llx += ISO.`32000`.`2`.UserSpace.Width(20)
                 context.style.color = .gray(0.4)
 
             case .pre:
@@ -556,7 +556,7 @@
             context.flush.inline()
             context.scopes.append(context.savedScope())
             context.push(list: list)
-            context.layout.box.llx += ISO.`32000`.UserSpace.Width(20)
+            context.layout.box.llx += ISO.`32000`.`2`.UserSpace.Width(20)
         }
 
         public static func _popList(_ context: inout Self) {
@@ -570,7 +570,7 @@
         public static func _pushItem(_ context: inout Self) {
             context.flush.inline()
             let marker = context.marker()
-            let markerX = context.layout.box.llx - ISO.`32000`.UserSpace.Width(15)
+            let markerX = context.layout.box.llx - ISO.`32000`.`2`.UserSpace.Width(15)
             context.list.marker = (marker: marker, x: markerX)
         }
 
@@ -631,7 +631,7 @@
 
         private mutating func apply(_ style: Renderer.Document.Style) {
             if let size = style.font.size {
-                self.style.size = ISO.`32000`.UserSpace.Size<1>(Double(size))
+                self.style.size = ISO.`32000`.`2`.UserSpace.Size<1>(Double(size))
             }
             if let weight = style.font.weight {
                 switch weight {
@@ -643,7 +643,7 @@
                 }
             }
             if let color = style.color {
-                self.style.color = ISO.`32000`.Color(color)
+                self.style.color = ISO.`32000`.`2`.Color(color)
             }
         }
     }

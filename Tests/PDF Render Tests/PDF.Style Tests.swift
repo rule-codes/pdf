@@ -1,8 +1,8 @@
 #if Render
     import ISO
-    import ISO_32000
-    import ISO_32000_8_Graphics
-    import ISO_32000_9_Text
+    import ISO_32000_2
+    import ISO_32000_2_Graphics
+    import ISO_32000_2_Text
     import PDF_Render
     import Testing
 
@@ -19,7 +19,7 @@
 
         @Test
         func `font survives repeated copies through its variants`() {
-            var font = ISO.`32000`.Font.helvetica
+            var font = ISO.`32000`.`2`.Font.helvetica
             for _ in 0..<100 {
                 font = font.bold
                 font = font.italic

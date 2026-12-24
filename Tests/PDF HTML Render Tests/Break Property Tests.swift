@@ -3,8 +3,8 @@
     import Foundation
     import HTML
     import HTML_CSS
-    import ISO_32000_12_Interactive_features
-    import ISO_32000_9_Text
+    import ISO_32000_2_Interactive_features
+    import ISO_32000_2_Text
     @testable import PDF_HTML_Render
     import PDF_Render
     import Testing

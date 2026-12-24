@@ -1,7 +1,7 @@
 #if Render
     import ISO
-    import ISO_32000
-    import ISO_32000_8_Graphics
+    import ISO_32000_2
+    import ISO_32000_2_Graphics
     import PDF_Render
     import Testing
 
@@ -84,7 +84,7 @@
 
         @Test
         func `stroke with all named colors`() {
-            let colors: [ISO.`32000`.Color] = [.black, .white, .red, .green, .blue]
+            let colors: [ISO.`32000`.`2`.Color] = [.black, .white, .red, .green, .blue]
             for color in colors {
                 let stroke = PDF.Render.Stroke(color)
                 #expect(stroke.color == color)
