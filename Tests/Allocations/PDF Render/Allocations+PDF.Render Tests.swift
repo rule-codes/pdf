@@ -18,6 +18,13 @@ import ISO
 
     extension Allocations {
         @Test
+        func `refusing a short png`() {
+            Self.record("ISO.`32000`.Image.init(png:compressionLevel:)", expected: 2) {
+                do { Benchmark.consume(try ISO.`32000`.Image(png: [Byte(bitPattern: 1)])) } catch {}
+            }
+        }
+
+        @Test
         func `PDF Render init makes its state and its graphics stack`() {
             let configuration = PDF.Render.Configuration()
             Self.record("PDF.Render.init(_:)", expected: 2) {

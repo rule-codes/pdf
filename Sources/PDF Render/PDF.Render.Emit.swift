@@ -83,7 +83,7 @@
                     if let embedded = font.embeddedSource {
                         try embedded.glyphCodes(of: text)
                     } else {
-                        try [Byte](winAnsi: text, fallback: .enabled)
+                        try [Byte](winAnsi: text, fallback: PDF.Fallback.enabled)
                     }
             } catch {
                 throw .unencodable(error.scalars)

@@ -93,7 +93,7 @@
                     bytes.append(Byte(UInt8(scalar.value)))
                 } else if let byte = ISO.`32000`.WinAnsiEncoding.encode(scalar) {
                     bytes.append(byte)
-                } else if let fallback = ISO.`32000`.unicodeFallbackMap[scalar.value] {
+                } else if let fallback = PDF.unicodeFallbackMap[scalar.value] {
                     bytes.append(contentsOf: fallback)
                 } else if !unencodable.contains(scalar) {
                     unencodable.append(scalar)
@@ -200,7 +200,7 @@
                     append(CollectionOfOne(byte), dingbats: false)
                 } else if let byte = ISO.`32000`.ZapfDingbatsEncoding.encode(scalar) {
                     append(CollectionOfOne(byte), dingbats: true)
-                } else if let fallback = ISO.`32000`.unicodeFallbackMap[scalar.value] {
+                } else if let fallback = PDF.unicodeFallbackMap[scalar.value] {
                     append(fallback, dingbats: false)
                 } else {
                     if !unencodable.contains(scalar) {
