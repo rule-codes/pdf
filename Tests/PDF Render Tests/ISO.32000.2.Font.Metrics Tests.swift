@@ -24,10 +24,8 @@
         @Test
         func `A metric gives its line heights at a size and as multiples of the size`() {
             let metrics = Self.metrics
-            #expect(metrics.lineHeight.underlying == 1000)
-            #expect(metrics.normalLineHeight.underlying == 1100)
-            #expect(metrics.lineHeight(atSize: Self.ten) == .quantized(10))
-            #expect(metrics.normalLineHeight(atSize: Self.ten) == .quantized(11))
+            #expect(metrics.line.height(atSize: Self.ten) == .quantized(10))
+            #expect(metrics.line.normal(atSize: Self.ten) == .quantized(11))
             #expect(metrics.line.height.value == 1)
             #expect(metrics.line.normal.value == 1.1)
             #expect(PDF.Render.Line.Multiplier(1.5).value == 1.5)

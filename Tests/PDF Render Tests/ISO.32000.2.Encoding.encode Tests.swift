@@ -7,14 +7,14 @@
     import Testing
 
     @Suite
-    struct `ISO.32000.2.Encoding.encodeWithFallback Tests` {
+    struct `ISO.32000.2.Encoding.encode Tests` {
 
         @Test
-        func `encodeWithFallback substitutes like the fallback initializer`() throws {
+        func `encode replacing substitutes like the fallback initializer`() throws {
             let text = "x \u{2192} \u{2713}"
             let scalars: [Unicode.Scalar] = ["x", " ", "\u{2192}", " ", "\u{2713}"]
             #expect(
-                try ISO.`32000`.`2`.WinAnsiEncoding.encodeWithFallback(scalars)
+                try ISO.`32000`.`2`.WinAnsiEncoding.encode(replacing: scalars)
                     == [Byte](winAnsi: text, fallback: .enabled)
             )
         }
