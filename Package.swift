@@ -21,6 +21,7 @@ let package = Package(
         .trait(name: "HTML", description: "PDF HTML Render: HTML views laid out on paged media", enabledTraits: ["Render"]),
     ],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/calendar", branch: "main", traits: [.trait(name: "Gregorian", condition: .when(traits: ["HTML"]))]),
         .package(url: "https://github.com/rule-codes/iso", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-32000-2", branch: "main", traits: ["Flate"]),
         .package(url: "https://github.com/rule-codes/iso-14496-22", branch: "main"),
@@ -141,6 +142,8 @@ let package = Package(
                 .product(name: "WHATWG HTML", package: "whatwg-html", condition: .when(traits: ["HTML"])),
                 .product(name: "IETF RFC 3986", package: "ietf-rfc-3986", condition: .when(traits: ["HTML"])),
                 .product(name: "Layout", package: "layout", condition: .when(traits: ["HTML"])),
+                .product(name: "Calendar", package: "calendar", condition: .when(traits: ["HTML"])),
+                .product(name: "Calendar Gregorian", package: "calendar", condition: .when(traits: ["HTML"])),
                 .product(name: "Direction", package: "direction", condition: .when(traits: ["HTML"])),
                 .product(name: "Dictionary", package: "dictionary", condition: .when(traits: ["HTML"])),
                 .product(name: "Dictionary Ordered", package: "dictionary", condition: .when(traits: ["HTML"])),

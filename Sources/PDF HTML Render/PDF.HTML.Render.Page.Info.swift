@@ -1,4 +1,7 @@
 #if HTML
+    public import Calendar
+    public import Calendar_Gregorian
+
     extension PDF.HTML.Render.Page {
 
         @frozen public struct Info {
@@ -11,18 +14,14 @@
 
             public let title: String?
 
-            // swift-linter:disable:next raw concept
-            // REASON: the document date as display text for a page header or footer, passed through from PDF.HTML.Render.Configuration.date; the author's own wording, so ISO_8601.CalendarDate and Gregorian.Date would refuse or reformat it.
-            public let date: String?
+            public let date: Calendar.Gregorian.Date?
 
             init(
                 number: Int,
                 count: Int,
                 section: String? = nil,
                 title: String? = nil,
-                // swift-linter:disable:next raw concept
-                // REASON: the document date as display text for a page header or footer, passed through from PDF.HTML.Render.Configuration.date; the author's own wording, so ISO_8601.CalendarDate and Gregorian.Date would refuse or reformat it.
-                date: String? = nil
+                date: Calendar.Gregorian.Date? = nil
             ) {
                 self.number = number
                 self.count = count

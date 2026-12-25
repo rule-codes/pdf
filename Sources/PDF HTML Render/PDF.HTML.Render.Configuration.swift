@@ -1,4 +1,6 @@
 #if HTML
+    public import Calendar
+    public import Calendar_Gregorian
     public import Geometry
     public import ISO
     public import ISO_32000_2
@@ -24,9 +26,7 @@
 
             public var title: String?
 
-            // swift-linter:disable:next raw concept
-            // REASON: the document date as display text for a page header or footer, in the author's own wording; looked at ISO_8601.CalendarDate and Gregorian.Date, which would refuse or reformat it.
-            public var date: String?
+            public var date: Calendar.Gregorian.Date?
 
             public var text: Text
 
@@ -48,9 +48,7 @@
                 header: Header = .init(),
                 footer: Footer = .init(),
                 title: String? = nil,
-                // swift-linter:disable:next raw concept
-                // REASON: the document date as display text for a page header or footer, in the author's own wording; looked at ISO_8601.CalendarDate and Gregorian.Date, which would refuse or reformat it.
-                date: String? = nil,
+                date: Calendar.Gregorian.Date? = nil,
                 text: Text = .init(),
                 typography: Typography = .init(),
                 indent: Indent = .init(),
