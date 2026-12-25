@@ -1,4 +1,5 @@
 #if Render
+    import Product_Macro
     import ASCII
     public import Byte
     import Cardinal
@@ -14,11 +15,12 @@
 
     extension PDF.Render {
 
+        @Memberwise
         public struct Run: Sendable {
 
             public let bytes: [Byte]
 
-            public let scalars: [Unicode.Scalar]
+            @Default([]) public let scalars: [Unicode.Scalar]
 
             public let font: ISO.`32000`.`2`.Font
 
@@ -26,35 +28,13 @@
 
             public let color: ISO.`32000`.`2`.Color
 
-            public let markup: ISO.`32000`.`2`.Annotation.Text.Markup.Kind?
+            @Default(nil) public let markup: ISO.`32000`.`2`.Annotation.Text.Markup.Kind?
 
-            public let rise: ISO.`32000`.`2`.UserSpace.Height
+            @Default(ISO.`32000`.`2`.UserSpace.Height.quantized(0)) public let rise: ISO.`32000`.`2`.UserSpace.Height
 
-            public let uri: IETF.RFC.`3986`.URI?
+            @Default(nil) public let uri: IETF.RFC.`3986`.URI?
 
-            public let anchor: String?
-
-            public init(
-                bytes: [Byte],
-                scalars: [Unicode.Scalar] = [],
-                font: ISO.`32000`.`2`.Font,
-                size: ISO.`32000`.`2`.UserSpace.Size<1>,
-                color: ISO.`32000`.`2`.Color,
-                markup: ISO.`32000`.`2`.Annotation.Text.Markup.Kind? = .none,
-                rise: ISO.`32000`.`2`.UserSpace.Height = .quantized(0),
-                uri: IETF.RFC.`3986`.URI? = nil,
-                anchor: String? = nil
-            ) {
-                self.bytes = bytes
-                self.scalars = scalars
-                self.font = font
-                self.size = size
-                self.color = color
-                self.markup = markup
-                self.rise = rise
-                self.uri = uri
-                self.anchor = anchor
-            }
+            @Default(nil) public let anchor: String?
         }
     }
 

@@ -21,6 +21,7 @@ let package = Package(
         .trait(name: "HTML", description: "PDF HTML Render: HTML views laid out on paged media", enabledTraits: ["Render"]),
     ],
     dependencies: [
+        .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
         .package(url: "https://github.com/rule-codes/calendar", branch: "main", traits: [.trait(name: "Gregorian", condition: .when(traits: ["HTML"]))]),
         .package(url: "https://github.com/rule-codes/iso", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-32000-2", branch: "main", traits: ["Flate"]),
@@ -63,6 +64,7 @@ let package = Package(
         .target(
             name: "PDF Render",
             dependencies: [
+                .product(name: "Product Macro", package: "product"),
                 .target(name: "PDF"),
                 .product(name: "ISO", package: "iso"),
                 .product(name: "ISO 14496-22", package: "iso-14496-22"),
@@ -122,6 +124,7 @@ let package = Package(
         .target(
             name: "PDF HTML Render",
             dependencies: [
+                .product(name: "Product Macro", package: "product", condition: .when(traits: ["HTML"])),
                 .product(name: "HTML", package: "html", condition: .when(traits: ["HTML"])),
                 .target(name: "PDF Render"),
                 .product(name: "Copy on Write", package: "copy-on-write", condition: .when(traits: ["HTML"])),

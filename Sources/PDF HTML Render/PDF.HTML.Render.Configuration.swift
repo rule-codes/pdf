@@ -1,4 +1,5 @@
 #if HTML
+    import Product_Macro
     public import Calendar
     public import Calendar_Gregorian
     public import Geometry
@@ -14,63 +15,34 @@
 
     extension PDF.HTML.Render {
 
+        @Memberwise
         @frozen public struct Configuration {
 
-            public var paper: ISO.`32000`.`2`.UserSpace.Rectangle
+            public var paper: ISO.`32000`.`2`.UserSpace.Rectangle = .a4
 
-            public var margins: ISO.`32000`.`2`.UserSpace.Insets
+            public var margins: ISO.`32000`.`2`.UserSpace.Insets = .init(all: 36)
 
-            public var header: Header
+            public var header: Header = .init()
 
-            public var footer: Footer
+            public var footer: Footer = .init()
 
             public var title: String?
 
             public var date: Calendar.Gregorian.Date?
 
-            public var text: Text
+            public var text: Text = .init()
 
-            public var typography: Typography
+            public var typography: Typography = .init()
 
-            public var indent: Indent
+            public var indent: Indent = .init()
 
-            public var gap: Scale::Scale<1, Double>
+            public var gap: Scale::Scale<1, Double> = 0.5
 
-            public var table: Table
+            public var table: Table = .init()
 
             public var outline: Outline?
 
-            public var viewer: ISO.`32000`.`2`.Viewer
-
-            public init(
-                paper: ISO.`32000`.`2`.UserSpace.Rectangle = .a4,
-                margins: ISO.`32000`.`2`.UserSpace.Insets = .init(all: 36),
-                header: Header = .init(),
-                footer: Footer = .init(),
-                title: String? = nil,
-                date: Calendar.Gregorian.Date? = nil,
-                text: Text = .init(),
-                typography: Typography = .init(),
-                indent: Indent = .init(),
-                gap: Scale::Scale<1, Double> = 0.5,
-                table: Table = .init(),
-                outline: Outline? = nil,
-                viewer: ISO.`32000`.`2`.Viewer = .init()
-            ) {
-                self.paper = paper
-                self.margins = margins
-                self.header = header
-                self.footer = footer
-                self.title = title
-                self.date = date
-                self.text = text
-                self.typography = typography
-                self.indent = indent
-                self.gap = gap
-                self.table = table
-                self.outline = outline
-                self.viewer = viewer
-            }
+            public var viewer: ISO.`32000`.`2`.Viewer = .init()
         }
     }
 

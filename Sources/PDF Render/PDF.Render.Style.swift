@@ -1,4 +1,5 @@
 #if Render
+    import Product_Macro
     public import Direction
     public import Geometry
     public import ISO
@@ -11,32 +12,15 @@
 
     extension PDF.Render {
 
+        @Memberwise
         public struct Style: Sendable, Equatable {
             public var font: ISO.`32000`.`2`.Font
             public var size: ISO.`32000`.`2`.UserSpace.Size<1>
             public var color: ISO.`32000`.`2`.Color
             public var leading: Scale<1, Double>
             public var markup: ISO.`32000`.`2`.Annotation.Text.Markup.Kind?
-            public var rise: ISO.`32000`.`2`.UserSpace.Height
-            public var alignment: Direction::Direction.Horizontal.Alignment
-
-            public init(
-                font: ISO.`32000`.`2`.Font,
-                size: ISO.`32000`.`2`.UserSpace.Size<1>,
-                color: ISO.`32000`.`2`.Color,
-                leading: Scale<1, Double>,
-                markup: ISO.`32000`.`2`.Annotation.Text.Markup.Kind? = nil,
-                rise: ISO.`32000`.`2`.UserSpace.Height = .quantized(0),
-                alignment: Direction::Direction.Horizontal.Alignment = .leading
-            ) {
-                self.font = font
-                self.size = size
-                self.color = color
-                self.leading = leading
-                self.markup = markup
-                self.rise = rise
-                self.alignment = alignment
-            }
+            public var rise: ISO.`32000`.`2`.UserSpace.Height = .quantized(0)
+            public var alignment: Direction::Direction.Horizontal.Alignment = .leading
         }
     }
 
