@@ -13,6 +13,22 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `.product(name: "PDF Render", package: "pdf")`, which needs `traits: ["Render"]` on the `.package` line
 - `.product(name: "PDF HTML Render", package: "pdf")`, which needs `traits: ["Render"]` on the `.package` line
 
+Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
+
+`.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
+
+Module `Lazy` here has the same name as the one of guillermomuntaner/Burritos; to use both, write:
+
+`.product(name: "Burritos", package: "Burritos", moduleAliases: ["Lazy": "BurritosLazy"])`
+
+Module `Storage` here has the same name as the one of supabase/supabase-swift; to use both, write:
+
+`.product(name: "Storage", package: "supabase-swift", moduleAliases: ["Storage": "SupabaseStorage"])`
+
+Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
+
+`.product(name: "Tagged", package: "swift-tagged", moduleAliases: ["Tagged": "PointFreeTagged"])`
+
 ## Products
 
 - `PDF` (library)
@@ -63,6 +79,7 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `Array.Content` (typealias)
 - `Never.Content` (typealias)
 - `Optional.Content` (typealias)
+- `PDF.Fallback` (enum)
 - `PDF.Render` (struct)
 - `PDF.Render.Advance` (enum)
 - `PDF.Render.Break` (enum)
@@ -74,7 +91,10 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 - `PDF.Render.Emit` (enum)
 - `PDF.Render.Flush` (enum)
 - `PDF.Render.Frame` (struct)
+- `PDF.Render.Glyph` (struct)
 - `PDF.Render.Inline` (struct)
+- `PDF.Render.Line` (struct)
+- `PDF.Render.Line.Multiplier` (struct)
 - `PDF.Render.Link` (struct)
 - `PDF.Render.List` (enum)
 - `PDF.Render.List.State` (struct)
