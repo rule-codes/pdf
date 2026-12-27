@@ -6,10 +6,10 @@
 
         struct Parser {
 
-            private var rest: ArraySlice<Character>
+            private var rest: Substring.UTF8View
 
             private init(source: String) {
-                self.rest = ArraySlice(source)
+                self.rest = source[...].utf8
             }
         }
     }
@@ -23,10 +23,10 @@
 
         private mutating func parseStylesheet() -> PDF.HTML.Render.CSS.Stylesheet {
             var rules: [PDF.HTML.Render.CSS.Rule] = []
-            rules.reserveCapacity(rest.count { $0 == "}" })
+            rules.reserveCapacity(rest.count { $0 == UInt8(ascii: "}") })
             skipNoise()
             while let next = rest.first {
-                if next == "@" {
+                if next == UInt8(ascii: "@") {
                     parseAtRule(into: &rules)
                 } else if let rule = parseRuleSet(mediaContext: .unconditional) {
                     rules.append(rule)
@@ -40,20 +40,20 @@
 
         private mutating func parseAtRule(into rules: inout [PDF.HTML.Render.CSS.Rule]) {
             advance()
-            guard take(while: { $0.isLetter || $0 == "-" }).lowercased() == "media" else {
+            guard take(while: Self.isName).lowercased() == "media" else {
                 skipAtRuleBody()
                 return
             }
 
-            let media = Self.classifyMediaQuery(take { $0 != "{" })
+            let media = Self.classifyMediaQuery(take { $0 != UInt8(ascii: "{") })
             advance()
             skipNoise()
-            while let next = rest.first, next != "}" {
-                if next == "@" {
+            while let next = rest.first, next != UInt8(ascii: "}") {
+                if next == UInt8(ascii: "@") {
                     parseAtRule(into: &rules)
                 } else if let rule = parseRuleSet(mediaContext: media) {
                     rules.append(rule)
-                } else if rest.first == ";" {
+                } else if rest.first == UInt8(ascii: ";") {
                     advance()
                 }
                 skipNoise()
@@ -62,13 +62,13 @@
         }
 
         private mutating func skipAtRuleBody() {
-            _ = take { $0 != ";" && $0 != "{" }
-            guard rest.popFirst() == "{" else { return }
-            var open: [Character] = ["{"]
+            _ = take { $0 != UInt8(ascii: ";") && $0 != UInt8(ascii: "{") }
+            guard rest.popFirst() == UInt8(ascii: "{") else { return }
+            var open = [UInt8(ascii: "{")]
             while !open.isEmpty, let next = rest.popFirst() {
-                if next == "{" {
+                if next == UInt8(ascii: "{") {
                     open.append(next)
-                } else if next == "}" {
+                } else if next == UInt8(ascii: "}") {
                     _ = open.popLast()
                 }
             }
@@ -77,8 +77,8 @@
         private mutating func parseRuleSet(
             mediaContext: PDF.HTML.Render.CSS.Media
         ) -> PDF.HTML.Render.CSS.Rule? {
-            let selectors = take { $0 != "{" && $0 != "}" && $0 != ";" }
-            guard rest.first == "{" else { return nil }
+            let selectors = take { $0 != UInt8(ascii: "{") && $0 != UInt8(ascii: "}") && $0 != UInt8(ascii: ";") }
+            guard rest.first == UInt8(ascii: "{") else { return nil }
             advance()
             let declarations = parseDeclarations()
             advance()
@@ -105,26 +105,26 @@
 
         private mutating func parseDeclarations() -> [PDF.HTML.Render.CSS.Declaration] {
             var declarations: [PDF.HTML.Render.CSS.Declaration] = []
-            declarations.reserveCapacity(rest.prefix { $0 != "}" }.count { $0 == ":" })
+            declarations.reserveCapacity(rest.prefix { $0 != UInt8(ascii: "}") }.count { $0 == UInt8(ascii: ":") })
             skipNoise()
-            while let next = rest.first, next != "}" {
+            while let next = rest.first, next != UInt8(ascii: "}") {
                 if let declaration = parseDeclaration() {
                     declarations.append(declaration)
                 } else {
-                    _ = take { $0 != ";" && $0 != "}" }
+                    _ = take { $0 != UInt8(ascii: ";") && $0 != UInt8(ascii: "}") }
                 }
-                if rest.first == ";" { advance() }
+                if rest.first == UInt8(ascii: ";") { advance() }
                 skipNoise()
             }
             return declarations
         }
 
         private mutating func parseDeclaration() -> PDF.HTML.Render.CSS.Declaration? {
-            let property = take { $0.isLetter || $0.isNumber || $0 == "-" }.lowercased()
+            let property = take(while: Self.isName).lowercased()
             guard !property.isEmpty else { return nil }
 
-            _ = take { $0 == " " || $0 == "\t" }
-            guard rest.first == ":" else { return nil }
+            _ = take { $0 == UInt8(ascii: " ") || $0 == UInt8(ascii: "\t") }
+            guard rest.first == UInt8(ascii: ":") else { return nil }
             advance()
 
             return PDF.HTML.Render.CSS.Declaration(
@@ -134,19 +134,19 @@
         }
 
         private mutating func readDeclarationValue() -> String {
-            var open: [Character] = []
-            var quote: Character?
+            var open: [UInt8] = []
+            var quote: UInt8?
             return take { character in
                 if let mark = quote {
                     if character == mark { quote = nil }
-                } else if character == "\"" || character == "'" {
+                } else if character == UInt8(ascii: "\"") || character == UInt8(ascii: "'") {
                     quote = character
-                } else if character == "(" {
+                } else if character == UInt8(ascii: "(") {
                     open.append(character)
-                } else if character == ")" {
+                } else if character == UInt8(ascii: ")") {
                     _ = open.popLast()
                 } else if open.isEmpty {
-                    return character != ";" && character != "}"
+                    return character != UInt8(ascii: ";") && character != UInt8(ascii: "}")
                 }
                 return true
             }
@@ -175,21 +175,36 @@
             return hasScreen ? .screenOnly : .bareFeature
         }
 
+        private static func isWhitespace(_ byte: UInt8) -> Bool {
+            byte == UInt8(ascii: " ") || (0x09...0x0D).contains(byte)
+        }
+
+        private static func isName(_ byte: UInt8) -> Bool {
+            switch byte {
+            case UInt8(ascii: "a")...UInt8(ascii: "z"), UInt8(ascii: "A")...UInt8(ascii: "Z"),
+                UInt8(ascii: "0")...UInt8(ascii: "9"), UInt8(ascii: "-"), 0x80...:
+                true
+
+            default:
+                false
+            }
+        }
+
         private mutating func advance() {
             rest = rest.dropFirst()
         }
 
-        private mutating func take(while predicate: (Character) -> Bool) -> String {
+        private mutating func take(while predicate: (UInt8) -> Bool) -> String {
             let taken = rest.prefix(while: predicate)
             rest = rest.dropFirst(taken.count)
-            return String(taken)
+            return String(Substring(taken))
         }
 
         private mutating func skipNoise() {
             while let next = rest.first {
-                if next.isWhitespace {
+                if Self.isWhitespace(next) {
                     advance()
-                } else if next == "/", rest.dropFirst().first == "*" {
+                } else if next == UInt8(ascii: "/"), rest.dropFirst().first == UInt8(ascii: "*") {
                     rest = rest.dropFirst(2)
                     skipComment()
                 } else {
@@ -200,7 +215,7 @@
 
         private mutating func skipComment() {
             while let next = rest.popFirst() {
-                if next == "*", rest.first == "/" {
+                if next == UInt8(ascii: "*"), rest.first == UInt8(ascii: "/") {
                     advance()
                     return
                 }

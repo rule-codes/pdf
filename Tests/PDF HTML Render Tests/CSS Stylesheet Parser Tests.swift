@@ -395,6 +395,7 @@
 
             @Test
             func `a declaration that cannot be read is left out up to its semicolon`() {
+                #expect(rules("\t\r\na{\n--é9Z:c\u{0B}}") == [#"a ["--é9z=c"] unconditional"#])
                 #expect(rules("a{b c; d:e}") == [#"a ["d=e"] unconditional"#])
                 #expect(rules("a{:c; d:e; }") == [#"a ["d=e"] unconditional"#])
                 #expect(rules("a{;d:e;;f}") == [#"a ["d=e"] unconditional"#])
