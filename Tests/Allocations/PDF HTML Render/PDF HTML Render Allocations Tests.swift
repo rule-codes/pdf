@@ -1,6 +1,6 @@
-import ISO
-#if HTML && (os(macOS) || os(Linux)) && !DEBUG
+#if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
+    import ISO
     import PDF_HTML_Render
     import Testing
 

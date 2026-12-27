@@ -1,6 +1,6 @@
-import ISO
-#if Render && (os(macOS) || os(Linux)) && !DEBUG
+#if (os(macOS) || os(Linux)) && !DEBUG
     import Benchmark
+    import ISO
     import Byte
     import ISO_32000_2
     import ISO_32000_2_Interactive_features
