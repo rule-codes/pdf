@@ -48,21 +48,19 @@
             }
             if trimmed.hasSuffix("%") {
                 let raw = String(trimmed.dropLast())
-                if let v = Double(raw) {
+                if let v = PDF.HTML.Render.CSS.number(raw) {
                     let pct = W3C.CSS.Percentage(v)
                     let modifier = W3C.CSS.LineHeight.lengthPercentage(.percentage(pct))
                     modifier.apply(to: &context.pdf, configuration: configuration)
                 }
                 return
             }
-            if let v = Double(trimmed) {
+            if let v = PDF.HTML.Render.CSS.number(trimmed) {
                 W3C.CSS.LineHeight.multiple(v).apply(
                     to: &context.pdf,
                     configuration: configuration
                 )
-                return
             }
-
         }
 
         private static func applyFontSize(
@@ -95,31 +93,13 @@
 
             if trimmed.hasSuffix("%") {
                 let raw = String(trimmed.dropLast())
-                if let v = Double(raw) {
+                if let v = PDF.HTML.Render.CSS.number(raw) {
                     return .lengthPercentage(.percentage(W3C.CSS.Percentage(v)))
                 }
                 return nil
             }
 
-            return parseLengthAsFontSize(trimmed)
-        }
-
-        private static func parseLengthAsFontSize(_ s: String) -> W3C.CSS.FontSize? {
-
-            var idx = s.startIndex
-            if idx < s.endIndex, s[idx] == "+" || s[idx] == "-" {
-                idx = s.index(after: idx)
-            }
-            while idx < s.endIndex, s[idx].isNumber { idx = s.index(after: idx) }
-            if idx < s.endIndex, s[idx] == "." {
-                idx = s.index(after: idx)
-                while idx < s.endIndex, s[idx].isNumber { idx = s.index(after: idx) }
-            }
-            let numStr = String(s[s.startIndex..<idx])
-            let unitStr = String(s[idx..<s.endIndex]).lowercased()
-            guard let num = Double(numStr) else { return nil }
-            guard let unit = W3C.CSS.Length.Unit(rawValue: unitStr) else { return nil }
-            return .lengthPercentage(.length(.length(num, unit)))
+            return PDF.HTML.Render.CSS.length(trimmed).map { .lengthPercentage(.length($0)) }
         }
 
         private static func applyFontWeight(

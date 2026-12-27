@@ -270,14 +270,15 @@
                 let css = "html { line-height: 1.5"
                 let sheet = PDF.HTML.Render.CSS.Stylesheet.Parser.parse(css)
 
-                _ = sheet
+                #expect(sheet.rules == [.init(selectors: [.type("html")], declarations: [.init(property: "line-height", value: "1.5")])])
             }
 
             @Test
             func `garbage input doesn't crash`() {
                 let css = "}}}}{{{{;;;;@@@@"
                 let sheet = PDF.HTML.Render.CSS.Stylesheet.Parser.parse(css)
-                _ = sheet
+
+                #expect(sheet.rules == [.init(selectors: [.unsupported("")], declarations: [])])
             }
 
             @Test
@@ -350,6 +351,89 @@
 
                 #expect(sheet.rules[2].mediaContext == .screenOnly)
                 #expect(sheet.rules[3].mediaContext == .screenOnly)
+            }
+
+            private func rules(_ css: String) -> [String] {
+                PDF.HTML.Render.CSS.Stylesheet.Parser.parse(css).rules.map { rule in
+                    let names = rule.selectors.map { selector in
+                        switch selector {
+                        case .type(let name): name
+                        case .universal: "any"
+                        case .unsupported(let raw): "?\(raw)"
+                        }
+                    }
+                    return "\(names.joined(separator: ",")) \(rule.declarations.map { "\($0.property)=\($0.value)" }) \(rule.mediaContext)"
+                }
+            }
+
+            @Test
+            func `an at-rule without a block ends at its semicolon and one with a block at its brace`() {
+                #expect(rules("@charset; a{b:c}") == [#"a ["b=c"] unconditional"#])
+                #expect(rules("@font-face { a{b:c} } d{e:f}") == [#"d ["e=f"] unconditional"#])
+                #expect(rules("@font-face { a{b:c}") == [])
+                #expect(rules("@charset") == [])
+            }
+
+            @Test
+            func `a media rule holds what stands in its braces`() {
+                #expect(rules("@media print") == [])
+                #expect(rules("@media print{a{b:c}} d{e:f}") == [#"a ["b=c"] printIncludes"#, #"d ["e=f"] unconditional"#])
+                #expect(rules("@media screen{ x } d{e:f}") == [#"d ["e=f"] unconditional"#])
+                #expect(rules("@media screen{ x; a{b:c} } d{e:f}") == [#"a ["b=c"] screenOnly"#, #"d ["e=f"] unconditional"#])
+                #expect(rules("@media screen{ @page{ x{y:z} } a{b:c} }") == [#"a ["b=c"] screenOnly"#])
+                #expect(rules("@media screen{ a{b:c}") == [#"a ["b=c"] screenOnly"#])
+                #expect(rules("@media screen{ @page{} a{b:c} @page{} d{e:f} }") == [#"a ["b=c"] screenOnly"#, #"d ["e=f"] screenOnly"#])
+                #expect(rules("@media screen{ @media print{ a{b:c} } d{e:f} }") == [#"a ["b=c"] printIncludes"#, #"d ["e=f"] screenOnly"#])
+            }
+
+            @Test
+            func `text that is no rule is left out up to its delimiter`() {
+                #expect(rules("x; a{b:c}") == [#"a ["b=c"] unconditional"#])
+                #expect(rules("x} a{b:c}") == [#"a ["b=c"] unconditional"#])
+                #expect(rules("a") == [])
+            }
+
+            @Test
+            func `a declaration that cannot be read is left out up to its semicolon`() {
+                #expect(rules("a{b c; d:e}") == [#"a ["d=e"] unconditional"#])
+                #expect(rules("a{:c; d:e; }") == [#"a ["d=e"] unconditional"#])
+                #expect(rules("a{;d:e;;f}") == [#"a ["d=e"] unconditional"#])
+                #expect(rules("a{b c} d{e:f}") == ["a [] unconditional", #"d ["e=f"] unconditional"#])
+            }
+
+            @Test
+            func `a value ends at a delimiter outside quotes and parentheses`() {
+                #expect(rules("a{b \t:c}") == [#"a ["b=c"] unconditional"#])
+                #expect(rules("a{h1:';}\"(';d:e}") == [#"a ["h1=\';}\"(\'", "d=e"] unconditional"#])
+                #expect(rules("a{b:\";'}\";d:e}") == [#"a ["b=\";\'}\"", "d=e"] unconditional"#])
+                #expect(rules("a{b:u((;);});d:e}") == [#"a ["b=u((;);})", "d=e"] unconditional"#])
+                #expect(rules("a{b:);d:e}") == [#"a ["b=)", "d=e"] unconditional"#])
+            }
+
+            @Test
+            func `a comment ends at its first closing mark`() {
+                #expect(rules("/**/a{b:c}") == [#"a ["b=c"] unconditional"#])
+                #expect(rules("/* * / */a{b:c}") == [#"a ["b=c"] unconditional"#])
+                #expect(rules("/a{b:c}") == [#"?/a ["b=c"] unconditional"#])
+                #expect(rules("/") == [])
+            }
+
+            @Test
+            func `each selector of a list is read alone`() {
+                #expect(rules("A , *,b c,,1d{}") == ["a,any,?b c,?,?1d [] unconditional"])
+            }
+
+            @Test
+            func `a media query matches print by its type and its negation`() {
+                typealias Media = PDF.HTML.Render.CSS.Media
+                let cases: [(String, Media)] = [
+                    ("", .bareFeature), ("PRINT", .printIncludes), ("not print", .other), ("not all", .other),
+                    ("not screen", .printIncludes), ("screen\nand (color)", .screenOnly), ("(color), screen", .screenOnly),
+                    ("screen, tv", .other), ("(color), tv", .other), ("not", .bareFeature), ("only", .bareFeature),
+                ]
+                for (query, media) in cases {
+                    #expect(PDF.HTML.Render.CSS.Stylesheet.Parser.classifyMediaQuery(query) == media, "\(query)")
+                }
             }
         }
     }

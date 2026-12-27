@@ -29,8 +29,8 @@
                     (
                         level: heading.level,
                         title: heading.text,
-                        pageIndex: heading.page - 1,
-                        yPosition: heading.y
+                        pageIndex: max(heading.page, 1) - 1,
+                        yPosition: configuration.paper.ury - (heading.y - .zero)
                     )
                 },
                 openToLevel: outline.expanded,

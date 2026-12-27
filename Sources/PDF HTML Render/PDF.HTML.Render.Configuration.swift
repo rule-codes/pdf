@@ -61,16 +61,11 @@
             switch text.leading {
             case .normal:
 
-                let normalHeight = font.metrics.line.normal.value
-                if font.metrics.leading == .zero {
-                    let metricsLineHeight = font.metrics.line.height.value
-                    let impliedLineGap = 1.2 - metricsLineHeight
-                    return metricsLineHeight + max(0, impliedLineGap)
-                }
-                return normalHeight
+                let line = font.metrics.line
+                return font.metrics.leading == .zero ? max(line.height.value, 1.2) : line.normal.value
 
             case .multiple(let factor):
-                return factor
+                return PDF.HTML.Render.CSS.supported(factor)
 
             case .lengthPercentage(let lp):
 
@@ -82,10 +77,10 @@
                         currentSize: fontSize,
                         baseFontSize: text.size
                     )
-                    return (points.length / fontSize.length).value
+                    return PDF.HTML.Render.CSS.supported((points.length / fontSize.length).value)
 
                 case .percentage(.literal(let percent)):
-                    return percent / 100.0
+                    return PDF.HTML.Render.CSS.supported(percent / 100.0)
 
                 case .percentage(.calculation), .calculation:
 

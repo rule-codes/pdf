@@ -26,6 +26,20 @@
         }
     }
 
+    private struct Moved: Renderer.Document.View {
+        let before: [Renderer.Document.Action]
+        let actions: [Renderer.Document.Action]
+
+        var body: Never { fatalError("rendering is performed by _render") }
+
+        static func _render(_ view: borrowing Self, context: inout Renderer.Document.Context) {
+            context.interpret(view.before)
+            context.speculative.begin()
+            context.interpret(view.actions)
+            context.speculative.check(minimum: 100_000)
+        }
+    }
+
     private struct Speculative: Renderer.Document.View {
         let minimum: Cardinal
 
@@ -128,6 +142,83 @@
 
             #expect(content.contains("(ONE)"))
             #expect(content.contains("(TWO)"))
+        }
+
+        private let bold = Renderer.Document.Style(font: .init(size: 20, weight: .bold), color: nil)
+
+        private var kinds: [(String, [Renderer.Document.Action])] {
+            [
+                ("text", [.text("A")]),
+                ("line", [.text("A"), .break(.line), .text("B")]),
+                ("thematic", [.break(.thematic)]),
+                ("page", [.text("A"), .break(.page), .text("B")]),
+                ("image", [.image(source: "a.png", alt: "A")]),
+                ("block", [.push(.block(role: .blockquote, style: bold)), .text("A"), .pop(.block), .text("B")]),
+                ("inline", [.push(.inline(role: .emphasis, style: bold)), .text("A"), .pop(.inline), .text("B")]),
+                (
+                    "list",
+                    [
+                        .push(.list(kind: .ordered, start: 3)), .push(.item), .text("A"), .pop(.item), .push(.item), .text("B"), .pop(.item),
+                        .pop(.list), .text("C"),
+                    ]
+                ),
+                ("link", [.push(.link(destination: "https://a.example")), .text("A"), .pop(.link), .text("B")]),
+                (
+                    "attributes",
+                    [.push(.attributes), .attribute(set: "href", value: "https://a.example")] + anchor("A") + [.pop(.attributes)] + anchor("B")
+                ),
+                ("element", element("h2", [.text("A")]) + anchor("B")),
+                ("style", [.push(.style), .push(.inline(role: nil, style: bold)), .text("A"), .pop(.style), .text("B")]),
+            ]
+        }
+
+        private func anchor(_ text: String) -> [Renderer.Document.Action] {
+            [.push(.element(tagName: "a", isBlock: false, isVoid: false, isPreElement: false)), .text(text), .pop(.element(isBlock: false))]
+        }
+
+        @Test
+        func `each action draws the same after it moved to the next page`() throws {
+            for (name, actions) in kinds {
+                let direct = try PDF.HTML.Render.pages { Actions(actions: actions) }
+                let moved = try PDF.HTML.Render.pages { Moved(before: [.text("BEFORE")], actions: actions) }
+                #expect(moved.map(\.contents).dropFirst() == direct.map(\.contents)[...], "\(name)")
+                #expect(moved.map(\.annotations).dropFirst() == direct.map(\.annotations)[...], "\(name)")
+                #expect(stream([moved[0]]).contains("(BEFORE)"), "\(name)")
+            }
+        }
+
+        @Test
+        func `each action draws its own marks`() throws {
+            let line = ["0.6 w", "36 794.09 m", "44.66 794.09 l"]
+            let marks = [
+                "text": ["0 g", "/F5 12 Tf", "36 795.89 Td", "(A) Tj"],
+                "thematic": ["0.5 G", "1 w", "36 799.89 m", "559.28 799.89 l"],
+                "page": ["0 g", "/F5 12 Tf", "36 795.89 Td", "(A) Tj", "0 g", "/F5 12 Tf", "36 795.89 Td", "(B) Tj"],
+                "image": ["0.5 g", "/F7 12 Tf", "36 795.89 Td", "([A]) Tj"],
+                "block": ["0.4 g", "/F6 20 Tf", "56 789.23 Td", "(A) Tj", "0 g", "/F5 12 Tf", "-20 -17.34 Td", "(B) Tj"],
+                "inline": ["0 g", "/F8 20 Tf", "36 795.89 Td", "(A) Tj", "/F5 12 Tf", "14.44 0 Td", "(B) Tj"],
+                "list": [
+                    "0 g", "/F5 12 Tf", "41 795.89 Td", "(3.) Tj", "15 0 Td", "(A) Tj", "-15 -14.4 Td", "(4.) Tj", "15 0 Td", "(B) Tj",
+                    "-20 -14.4 Td", "(C) Tj",
+                ],
+                "link": ["0 0 0.8 rg", "/F5 12 Tf", "36 795.89 Td", "(A) Tj", "0 0 0.8 RG"] + line
+                    + ["0 g", "/F5 12 Tf", "44.66 795.89 Td", "(B) Tj"],
+                "style": ["0 g", "/F6 20 Tf", "36 795.89 Td", "(A) Tj", "/F5 12 Tf", "14.44 0 Td", "(B) Tj"],
+            ]
+            for (name, actions) in kinds {
+                let pages = try PDF.HTML.Render.pages { Actions(actions: actions) }
+                let drawn = stream(pages).split(separator: "\n").map(String.init)
+                    .filter { !$0.contains("/Span") && !["BT", "ET", "EMC", "S"].contains($0) }
+                if let marks = marks[name] { #expect(drawn == marks, "\(name)") }
+                #expect(pages.map(\.annotations.count).reduce(0, +) == (name == "attributes" ? 1 : 0), "\(name)")
+            }
+        }
+
+        @Test
+        func `a line break puts the text after it lower at the same place`() throws {
+            let content = stream(try PDF.HTML.Render.pages { Actions(actions: [.text("A"), .break(.line), .text("B")]) })
+            let move = try #require(content.split(separator: "\n").last { $0.hasSuffix(" Td") })
+            #expect(move.hasPrefix("0 -"))
         }
     }
 #endif

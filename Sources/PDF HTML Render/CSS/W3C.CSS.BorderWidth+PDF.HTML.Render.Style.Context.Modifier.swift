@@ -12,7 +12,7 @@
                 let baseFontSize = context.configuration.text.size
                 let currentSize = context.pdf.style.size
                 guard
-                    let width = pdfWidth(
+                    let width = pdfBorderWidth(
                         fromKeyword: values.top,
                         currentSize: currentSize,
                         baseFontSize: baseFontSize
@@ -28,25 +28,6 @@
             case .global:
                 break
             }
-        }
-    }
-
-    private func pdfWidth(
-        fromKeyword keyword: W3C.CSS.BorderWidth.Width,
-        currentSize: ISO.`32000`.`2`.UserSpace.Size<1>,
-        baseFontSize: ISO.`32000`.`2`.UserSpace.Size<1>
-    ) -> ISO.`32000`.`2`.UserSpace.Size<1>? {
-        switch keyword {
-        case .thin: return .init(0.75)
-        case .medium: return .init(2.25)
-        case .thick: return .init(3.75)
-
-        case .length(let length):
-            return ISO.`32000`.`2`.UserSpace.Size<1>(
-                length,
-                currentSize: currentSize,
-                baseFontSize: baseFontSize
-            )
         }
     }
 #endif

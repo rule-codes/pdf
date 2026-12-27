@@ -8,6 +8,17 @@
 
     extension ISO.`32000`.`2`.UserSpace.Size where N == 1 {
 
+        init(supported value: Double) {
+            self.init(PDF.HTML.Render.CSS.supported(value))
+        }
+
+        func scaled(by factor: Double) -> Self {
+            Self(supported: (self * Scale::Scale(PDF.HTML.Render.CSS.supported(factor))).length.underlying)
+        }
+    }
+
+    extension ISO.`32000`.`2`.UserSpace.Size where N == 1 {
+
         init(
             _ absoluteSize: W3C.CSS.AbsoluteSize,
             baseFontSize: Self
@@ -51,7 +62,7 @@
                 self = currentSize / 1.2
 
             case .larger:
-                self = currentSize * 1.2
+                self = currentSize.scaled(by: 1.2)
             }
         }
     }
@@ -69,7 +80,7 @@
 
             case .percentage(.literal(let percent)):
 
-                self = currentSize * Scale::Scale(percent / 100.0)
+                self = currentSize.scaled(by: percent / 100.0)
 
             case .percentage(.calculation), .calculation:
 
@@ -89,42 +100,42 @@
             case .length(let value, let unit):
                 switch unit {
                 case .pt:
-                    self = Self(value)
+                    self = Self(supported: value)
 
                 case .px:
 
-                    self = Self(value * 0.75)
+                    self = Self(supported: value * 0.75)
 
                 case .em:
-                    self = currentSize * Scale::Scale(value)
+                    self = currentSize.scaled(by: value)
 
                 case .rem:
-                    self = baseFontSize * Scale::Scale(value)
+                    self = baseFontSize.scaled(by: value)
 
                 case .in:
-                    self = Self(value * 72.0)
+                    self = Self(supported: value * 72.0)
 
                 case .cm:
-                    self = Self(value * 28.3465)
+                    self = Self(supported: value * 28.3465)
 
                 case .mm:
-                    self = Self(value * 2.83465)
+                    self = Self(supported: value * 2.83465)
 
                 case .pc:
 
-                    self = Self(value * 12.0)
+                    self = Self(supported: value * 12.0)
 
                 case .ex:
 
-                    self = currentSize * Scale::Scale(value * 0.5)
+                    self = currentSize.scaled(by: value * 0.5)
 
                 case .ch:
 
-                    self = currentSize * Scale::Scale(value * 0.5)
+                    self = currentSize.scaled(by: value * 0.5)
 
                 case .lh:
 
-                    self = currentSize * Scale::Scale(value * 1.2)
+                    self = currentSize.scaled(by: value * 1.2)
 
                 case .vw, .vh, .vmin, .vmax, .dvw, .dvh, .svw, .svh, .lvw, .lvh:
 
@@ -132,19 +143,19 @@
 
                 case .q:
 
-                    self = Self(value * 0.70866)
+                    self = Self(supported: value * 0.70866)
 
                 case .cap:
 
-                    self = currentSize * Scale::Scale(value * 0.7)
+                    self = currentSize.scaled(by: value * 0.7)
 
                 case .ic:
 
-                    self = currentSize * Scale::Scale(value)
+                    self = currentSize.scaled(by: value)
 
                 case .rlh:
 
-                    self = baseFontSize * Scale::Scale(value * 1.2)
+                    self = baseFontSize.scaled(by: value * 1.2)
                 }
 
             case .keyword:

@@ -11,7 +11,7 @@
     import Renderer_Document
 
     extension PDF.HTML {
-        @frozen public enum Render {}
+        public enum Render {}
     }
 
     extension PDF.HTML.Render {
@@ -68,7 +68,8 @@
             var finalPages: [ISO.`32000`.`2`.Page] = []
             finalPages.reserveCapacity(totalPages)
 
-            for pageNumber in 1...totalPages {
+            for (index, contentPage) in contentPages.enumerated() {
+                let pageNumber = index + 1
                 let pageInfo = Page.Info(
                     number: pageNumber,
                     count: totalPages,
@@ -116,8 +117,6 @@
                 footerRenderCtx.render(footer(pageInfo))
                 footerState.value.pdf.flush.inline()
                 try footerState.value.check()
-
-                let contentPage = contentPages[pageNumber - 1]
 
                 var mergedContents: [ISO.`32000`.`2`.Content.Stream] = []
                 if let headerPage = headerState.value.pdf.pages.first {

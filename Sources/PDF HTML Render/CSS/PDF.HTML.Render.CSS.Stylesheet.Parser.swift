@@ -6,13 +6,10 @@
 
         struct Parser {
 
-            private let input: [Character]
-            private var index: Int
+            private var rest: ArraySlice<Character>
 
             private init(source: String) {
-
-                self.input = Array(source)
-                self.index = 0
+                self.rest = ArraySlice(source)
             }
         }
     }
@@ -26,332 +23,187 @@
 
         private mutating func parseStylesheet() -> PDF.HTML.Render.CSS.Stylesheet {
             var rules: [PDF.HTML.Render.CSS.Rule] = []
-            rules.reserveCapacity(input.count { $0 == "}" })
+            rules.reserveCapacity(rest.count { $0 == "}" })
             skipNoise()
-            while index < input.count {
-                if peek() == "@" {
-                    parseAtRule(into: &rules, currentMediaContext: .unconditional)
+            while let next = rest.first {
+                if next == "@" {
+                    parseAtRule(into: &rules)
                 } else if let rule = parseRuleSet(mediaContext: .unconditional) {
                     rules.append(rule)
                 } else {
-
-                    recoverToNextDelimiter()
+                    advance()
                 }
                 skipNoise()
             }
             return PDF.HTML.Render.CSS.Stylesheet(rules: rules)
         }
 
-        private mutating func parseAtRule(
-            into rules: inout [PDF.HTML.Render.CSS.Rule],
-            currentMediaContext: PDF.HTML.Render.CSS.Media
-        ) {
-
+        private mutating func parseAtRule(into rules: inout [PDF.HTML.Render.CSS.Rule]) {
             advance()
-
-            let nameStart = index
-            while index < input.count, let c = peek(), c.isLetter || c == "-" {
-                advance()
+            guard take(while: { $0.isLetter || $0 == "-" }).lowercased() == "media" else {
+                skipAtRuleBody()
+                return
             }
-            let atName = String(input[nameStart..<index]).lowercased()
 
-            if atName == "media" {
-
-                let queryStart = index
-                while index < input.count, peek() != "{" {
+            let media = Self.classifyMediaQuery(take { $0 != "{" })
+            advance()
+            skipNoise()
+            while let next = rest.first, next != "}" {
+                if next == "@" {
+                    parseAtRule(into: &rules)
+                } else if let rule = parseRuleSet(mediaContext: media) {
+                    rules.append(rule)
+                } else if rest.first == ";" {
                     advance()
                 }
-                let query = String(
-                    String(input[queryStart..<index]).trimming(where: \.isWhitespace)
-                )
-                let classified = Self.classifyMediaQuery(query)
-
-                if peek() == "{" { advance() }
-
                 skipNoise()
-                while index < input.count, peek() != "}" {
-                    if peek() == "@" {
-
-                        parseAtRule(into: &rules, currentMediaContext: classified)
-                    } else if let rule = parseRuleSet(mediaContext: classified) {
-                        rules.append(rule)
-                    } else {
-                        recoverToNextDelimiter()
-                    }
-                    skipNoise()
-                }
-
-                if peek() == "}" { advance() }
-            } else {
-
-                skipAtRuleBody()
             }
+            advance()
         }
 
         private mutating func skipAtRuleBody() {
-
-            while index < input.count {
-                let c = peek()
-                if c == ";" {
-                    advance()
-                    return
+            _ = take { $0 != ";" && $0 != "{" }
+            guard rest.popFirst() == "{" else { return }
+            var open: [Character] = ["{"]
+            while !open.isEmpty, let next = rest.popFirst() {
+                if next == "{" {
+                    open.append(next)
+                } else if next == "}" {
+                    _ = open.popLast()
                 }
-                if c == "{" {
-                    skipBalancedBraces()
-                    return
-                }
-                advance()
-            }
-        }
-
-        private mutating func skipBalancedBraces() {
-            guard peek() == "{" else { return }
-            advance()
-            var depth = 1
-            while index < input.count, depth > 0 {
-                let c = peek()
-                if c == "{" {
-                    depth += 1
-                } else if c == "}" {
-                    depth -= 1
-                }
-                advance()
             }
         }
 
         private mutating func parseRuleSet(
             mediaContext: PDF.HTML.Render.CSS.Media
         ) -> PDF.HTML.Render.CSS.Rule? {
-            let selectorStart = index
-
-            while index < input.count {
-                let c = peek()
-                if c == "{" { break }
-                if c == "}" || c == ";" {
-
-                    return nil
-                }
-                advance()
-            }
-            guard index < input.count, peek() == "{" else { return nil }
-
-            let selectorList = parseSelectorList(
-                String(input[selectorStart..<index])
-            )
+            let selectors = take { $0 != "{" && $0 != "}" && $0 != ";" }
+            guard rest.first == "{" else { return nil }
+            advance()
+            let declarations = parseDeclarations()
             advance()
 
-            let declarations = parseDeclarations()
-
-            if peek() == "}" { advance() }
-
             return PDF.HTML.Render.CSS.Rule(
-                selectors: selectorList,
+                selectors: parseSelectorList(selectors),
                 declarations: declarations,
                 mediaContext: mediaContext
             )
         }
 
         private func parseSelectorList(_ raw: String) -> [PDF.HTML.Render.CSS.Selector] {
-
-            let parts = raw.split(separator: ",", omittingEmptySubsequences: false).map(String.init)
-            return parts.map { classifySelector(String($0.trimming(where: \.isWhitespace))) }
+            raw.split(separator: ",", omittingEmptySubsequences: false)
+                .map { classifySelector(String($0.trimming(where: \.isWhitespace))) }
         }
 
         private func classifySelector(_ raw: String) -> PDF.HTML.Render.CSS.Selector {
-            if raw.isEmpty {
-                return .unsupported(raw)
-            }
-            if raw == "*" {
-                return .universal
-            }
-
-            for c in raw {
-                if ".#[]:>+~&*".contains(c) || c.isWhitespace {
-                    return .unsupported(raw)
-                }
-            }
-
-            guard let first = raw.first, first.isLetter else {
-                return .unsupported(raw)
-            }
+            if raw == "*" { return .universal }
+            guard raw.first?.isLetter == true,
+                !raw.contains(where: { ".#[]:>+~&*".contains($0) || $0.isWhitespace })
+            else { return .unsupported(raw) }
             return .type(raw.lowercased())
         }
 
         private mutating func parseDeclarations() -> [PDF.HTML.Render.CSS.Declaration] {
-            var decls: [PDF.HTML.Render.CSS.Declaration] = []
-            decls.reserveCapacity(input[index...].prefix { $0 != "}" }.count { $0 == ";" } + 1)
+            var declarations: [PDF.HTML.Render.CSS.Declaration] = []
+            declarations.reserveCapacity(rest.prefix { $0 != "}" }.count { $0 == ":" })
             skipNoise()
-            while index < input.count, peek() != "}" {
-                if let decl = parseDeclaration() {
-                    decls.append(decl)
+            while let next = rest.first, next != "}" {
+                if let declaration = parseDeclaration() {
+                    declarations.append(declaration)
                 } else {
-
-                    while index < input.count, peek() != ";", peek() != "}" {
-                        advance()
-                    }
-                    if peek() == ";" { advance() }
+                    _ = take { $0 != ";" && $0 != "}" }
                 }
+                if rest.first == ";" { advance() }
                 skipNoise()
             }
-            return decls
+            return declarations
         }
 
         private mutating func parseDeclaration() -> PDF.HTML.Render.CSS.Declaration? {
-
-            let nameStart = index
-            while index < input.count, let c = peek(),
-                c.isLetter || c.isNumber || c == "-"
-            {
-                advance()
-            }
-            let property = String(input[nameStart..<index]).lowercased()
+            let property = take { $0.isLetter || $0.isNumber || $0 == "-" }.lowercased()
             guard !property.isEmpty else { return nil }
 
-            skipInlineSpaces()
-            guard peek() == ":" else { return nil }
+            _ = take { $0 == " " || $0 == "\t" }
+            guard rest.first == ":" else { return nil }
             advance()
-
-            let value = readDeclarationValue()
-            if peek() == ";" { advance() }
 
             return PDF.HTML.Render.CSS.Declaration(
                 property: property,
-                value: String(value.trimming(where: \.isWhitespace))
+                value: String(readDeclarationValue().trimming(where: \.isWhitespace))
             )
         }
 
         private mutating func readDeclarationValue() -> String {
-            let valueStart = index
-            var parenDepth = 0
-            var inString: Character? = nil
-            while let c = peek() {
-                if let quote = inString {
-                    if c == quote {
-                        inString = nil
-                    }
-                } else if c == "\"" || c == "'" {
-                    inString = c
-                } else if c == "(" {
-                    parenDepth += 1
-                } else if c == ")" {
-                    if parenDepth > 0 { parenDepth -= 1 }
-                } else if parenDepth == 0 {
-                    if c == ";" || c == "}" { break }
+            var open: [Character] = []
+            var quote: Character?
+            return take { character in
+                if let mark = quote {
+                    if character == mark { quote = nil }
+                } else if character == "\"" || character == "'" {
+                    quote = character
+                } else if character == "(" {
+                    open.append(character)
+                } else if character == ")" {
+                    _ = open.popLast()
+                } else if open.isEmpty {
+                    return character != ";" && character != "}"
                 }
-                advance()
+                return true
             }
-            return String(input[valueStart..<index])
         }
 
         internal static func classifyMediaQuery(_ query: String) -> PDF.HTML.Render.CSS.Media {
-            let lowered = String(query.lowercased().trimming(where: \.isWhitespace))
-            if lowered.isEmpty { return .bareFeature }
-
-            let parts = lowered.split(separator: ",").map {
-                String($0.trimming(where: \.isWhitespace))
-            }
-
-            var hasPrint = false
+            let parts = query.lowercased().split(separator: ",")
             var hasScreen = false
-            var hasAll = false
-            var hasBareFeature = false
             var hasOther = false
 
             for part in parts {
-                switch extractMediaType(part) {
-                case "print":
-                    hasPrint = true
+                let words = part.split(whereSeparator: \.isWhitespace)
+                let negated = words.first == "not"
+                let type = negated || words.first == "only" ? words.dropFirst().first : words.first
+                guard let type, !type.hasPrefix("(") else { continue }
 
-                case "screen":
+                if (type == "print" || type == "all") != negated { return .printIncludes }
+                if type == "screen" {
                     hasScreen = true
-
-                case "all":
-                    hasAll = true
-
-                case nil:
-                    hasBareFeature = true
-
-                case .some(let other):
-                    _ = other
+                } else {
                     hasOther = true
                 }
             }
 
-            if hasPrint || hasAll { return .printIncludes }
-            if hasScreen && !hasOther { return .screenOnly }
-            if hasBareFeature && !hasScreen && !hasOther { return .bareFeature }
-            return .other
-        }
-
-        private static func extractMediaType(_ part: String) -> String? {
-            var tokens = part.split(separator: " ").map(String.init)
-
-            if let first = tokens.first, first == "only" || first == "not" {
-                tokens.removeFirst()
-            }
-            guard let first = tokens.first else { return nil }
-
-            if first.hasPrefix("(") { return nil }
-            return first
-        }
-
-        private func peek() -> Character? {
-            guard index < input.count else { return nil }
-            return input[index]
+            if hasOther { return .other }
+            return hasScreen ? .screenOnly : .bareFeature
         }
 
         private mutating func advance() {
-            guard index < input.count else { return }
-            index += 1
+            rest = rest.dropFirst()
+        }
+
+        private mutating func take(while predicate: (Character) -> Bool) -> String {
+            let taken = rest.prefix(while: predicate)
+            rest = rest.dropFirst(taken.count)
+            return String(taken)
         }
 
         private mutating func skipNoise() {
-            while index < input.count {
-                let c = input[index]
-                if c.isWhitespace {
-                    index += 1
-                } else if c == "/", index + 1 < input.count, input[index + 1] == "*" {
-
-                    index += 2
-                    while index + 1 < input.count {
-                        if input[index] == "*" && input[index + 1] == "/" {
-                            index += 2
-                            break
-                        }
-                        index += 1
-                    }
-                    if index + 1 >= input.count {
-
-                        index = input.count
-                    }
+            while let next = rest.first {
+                if next.isWhitespace {
+                    advance()
+                } else if next == "/", rest.dropFirst().first == "*" {
+                    rest = rest.dropFirst(2)
+                    skipComment()
                 } else {
-                    break
+                    return
                 }
             }
         }
 
-        private mutating func skipInlineSpaces() {
-            while index < input.count {
-                let c = input[index]
-                guard c == " " || c == "\t" else {
-                    break
-                }
-                index += 1
-            }
-        }
-
-        private mutating func recoverToNextDelimiter() {
-            while index < input.count {
-                let c = input[index]
-                if c == "}" {
-                    index += 1
+        private mutating func skipComment() {
+            while let next = rest.popFirst() {
+                if next == "*", rest.first == "/" {
+                    advance()
                     return
                 }
-                if c == ";" {
-                    index += 1
-                    return
-                }
-                index += 1
             }
         }
     }

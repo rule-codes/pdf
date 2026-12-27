@@ -40,7 +40,7 @@
             fragmentEndY: ISO.`32000`.`2`.UserSpace.Y,
             context: inout PDF.HTML.Render.Context
         ) {
-            guard tableCtx.columnWidths.count > 0 else { return }
+            guard !tableCtx.columnWidths.isEmpty else { return }
 
             let color = tableCtx.borderColor
             let width = tableCtx.borderWidth.width
@@ -195,23 +195,23 @@
             case "sub":
                 let currentSize = context.pdf.style.size
                 context.pdf.style.size =
-                    currentSize * context.configuration.typography.sub.scale
+                    currentSize.scaled(by: context.configuration.typography.sub.scale.value)
 
                 context.pdf.style.rise -=
-                    (currentSize * context.configuration.typography.sub.offset).height
+                    (currentSize.scaled(by: context.configuration.typography.sub.offset.value)).height
 
             case "sup":
                 let currentSize = context.pdf.style.size
                 context.pdf.style.size =
-                    currentSize * context.configuration.typography.sup.scale
+                    currentSize.scaled(by: context.configuration.typography.sup.scale.value)
 
                 context.pdf.style.rise +=
-                    (currentSize * context.configuration.typography.sup.offset).height
+                    (currentSize.scaled(by: context.configuration.typography.sup.offset.value)).height
 
             case "small":
                 let currentSize = context.pdf.style.size
                 context.pdf.style.size =
-                    currentSize * context.configuration.typography.small
+                    currentSize.scaled(by: context.configuration.typography.small.value)
 
             case "a":
                 context.pdf.style.color = .blue

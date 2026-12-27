@@ -47,75 +47,24 @@
     }
 
     private func tokenizeBorderShorthand(_ value: String) -> [String] {
-        var result: [String] = []
-        result.reserveCapacity(value.count { $0.isWhitespace } + 1)
-        var current = ""
-        var depth = 0
-        for ch in value {
-            if ch == "(" {
-                depth += 1
-                current.append(ch)
-                continue
+        var open: [Character] = []
+        return value.split { character in
+            if character == "(" {
+                open.append(character)
+            } else if character == ")" {
+                _ = open.popLast()
             }
-            if ch == ")" {
-                depth -= 1
-                current.append(ch)
-                continue
-            }
-            if depth == 0, ch.isWhitespace {
-                if !current.isEmpty {
-                    result.append(current)
-                    current = ""
-                }
-            } else {
-                current.append(ch)
-            }
-        }
-        if !current.isEmpty { result.append(current) }
-        return result
+            return open.isEmpty && character.isWhitespace
+        }.map(String.init)
     }
 
     private func parseBorderWidthToken(_ s: String) -> W3C.CSS.BorderWidth? {
         switch s {
-        case "thin", "medium", "thick":
-            return parseBorderWidthKeyword(s).map { W3C.CSS.BorderWidth($0) }
-
-        default:
-            if let length = parseLengthToken(s) {
-                return W3C.CSS.BorderWidth(.length(length))
-            }
-            return nil
+        case "thin": .thin
+        case "medium": .medium
+        case "thick": .thick
+        default: PDF.HTML.Render.CSS.length(s).map { .init(.length($0)) }
         }
-    }
-
-    private func parseBorderWidthKeyword(_ s: String) -> W3C.CSS.BorderWidth.Width? {
-        switch s {
-        case "thin": return .thin
-        case "medium": return .medium
-        case "thick": return .thick
-        default: return nil
-        }
-    }
-
-    private func parseLengthToken(_ s: String) -> W3C.CSS.Length? {
-        let units: [(suffix: String, unit: W3C.CSS.Length.Unit)] = [
-            ("px", .px),
-            ("rem", .rem),
-            ("em", .em),
-            ("pt", .pt),
-            ("in", .in),
-            ("cm", .cm),
-            ("mm", .mm),
-        ]
-        for (suffix, unit) in units {
-            if s.hasSuffix(suffix) {
-                let numStr = String(s.dropLast(suffix.count))
-                if let num = Double(numStr) {
-                    return .length(num, unit)
-                }
-            }
-        }
-        return nil
     }
 
     private func parseColorToken(_ s: String) -> W3C.CSS.Color? {

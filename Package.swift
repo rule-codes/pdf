@@ -167,6 +167,7 @@ let package = Package(
             name: "PDF HTML Render Tests",
             dependencies: [
                 .product(name: "ISO 32000-2", package: "iso-32000-2", condition: .when(traits: ["HTML"])),
+                .product(name: "ISO 32000-2 Syntax", package: "iso-32000-2", condition: .when(traits: ["HTML"])),
                 .product(name: "Geometry", package: "geometry", condition: .when(traits: ["HTML"])),
                 .product(name: "ISO 32000-2 Terms and definitions", package: "iso-32000-2", condition: .when(traits: ["HTML"])),
                 .product(name: "ISO 32000-2 Graphics", package: "iso-32000-2", condition: .when(traits: ["HTML"])),

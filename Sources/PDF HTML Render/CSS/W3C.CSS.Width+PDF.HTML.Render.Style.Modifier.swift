@@ -13,7 +13,7 @@
 
                 context.constraint.width =
                     context.layout.box.width
-                    * Scale::Scale(percent / 100.0)
+                    * Scale::Scale(PDF.HTML.Render.CSS.supported(percent / 100.0))
 
             case .lengthPercentage(let lp):
 

@@ -12,12 +12,12 @@
 
             case .multiple(let value):
 
-                context.style.leading = Scale::Scale(value)
+                context.style.leading = Scale::Scale(PDF.HTML.Render.CSS.supported(value))
 
             case .lengthPercentage(let lp):
                 switch lp {
                 case .percentage(.literal(let percent)):
-                    context.style.leading = Scale::Scale(percent / 100.0)
+                    context.style.leading = Scale::Scale(PDF.HTML.Render.CSS.supported(percent / 100.0))
 
                 case .percentage(.calculation):
 
