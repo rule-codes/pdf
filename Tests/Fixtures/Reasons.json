@@ -1,7 +1,7 @@
 [
   {
     "place": "Sources/PDF Render/PDF.Render.Run.RenderState.swift emitLine index",
-    "digest": "9a78688c19aa81f8-64297e5ad4a39d5b",
+    "digest": "9a78688c19aa81f8-cbda0e8c44dbd770",
     "claim": "safe",
     "reason": "word.runIndex is written only by WordDescriptor.init, which only RenderState.endWord calls, and renderRuns hands it currentRunIndex there: that starts at 0 and grows by one after each run of the same array runs that renderRuns hands on to emitLine, through emitLines. So it is always the position of a run in that array.",
     "writer": 9639

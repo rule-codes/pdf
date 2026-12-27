@@ -40,7 +40,7 @@
             fragmentEndY: ISO.`32000`.`2`.UserSpace.Y,
             context: inout PDF.HTML.Render.Context
         ) {
-            guard !tableCtx.columnWidths.isEmpty else { return }
+            guard !tableCtx.columns.isEmpty else { return }
 
             let color = tableCtx.borderColor
             let width = tableCtx.borderWidth.width

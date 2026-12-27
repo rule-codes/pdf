@@ -1,5 +1,4 @@
 #if HTML
-    import Dictionary
     import Geometry
     import HTML
     import ISO
@@ -8,6 +7,7 @@
     import Layout
     import PDF_Render
     import Renderer
+    import WHATWG_HTML
 
     extension PDF.HTML.Render.Context {
 
@@ -15,22 +15,11 @@
 
             var bounds: ISO.`32000`.`2`.UserSpace.Rectangle
 
-            var columnWidths: [ISO.`32000`.`2`.UserSpace.Width] {
-                didSet {
+            var columns: [Column] = []
 
-                    _recomputeCumulativeColumnWidths()
-                }
-            }
+            var filledColumns: Int = 0
 
-            var rowHeights: [ISO.`32000`.`2`.UserSpace.Height]
-
-            private var _cumulativeColumnWidths: [ISO.`32000`.`2`.UserSpace.Width] = [.zero]
-
-            var spans: Grid = .init()
-
-            var currentRow: Int = 0
-
-            var currentColumn: Int = 0
+            var cell: Cell?
 
             var cellPadding: ISO.`32000`.`2`.UserSpace.Size<1>
 
@@ -38,96 +27,87 @@
 
             var borderWidth: ISO.`32000`.`2`.UserSpace.Size<1>
 
-            var headerBackground: ISO.`32000`.`2`.Color?
+            var hasRows: Bool = false
 
-            var alternatingRowColor: ISO.`32000`.`2`.Color?
-
-            var totalRowsRendered: Int = 0
-
-            var columnsInitialized: Bool = false
-
-            var hasExplicitWidth: Bool = false
+            let hasExplicitWidth: Bool
 
             var recording: Recording?
 
-            var maxCellHeightInCurrentRow: ISO.`32000`.`2`.UserSpace.Height = ISO.`32000`.`2`.UserSpace.Height(0)
+            var maxCellHeightInCurrentRow: ISO.`32000`.`2`.UserSpace.Height = .quantized(0)
 
             var pendingCellBorders: [Frame] = []
 
-            var deferredSpanningCells: [Deferred] = []
+            var currentFragmentStartY: ISO.`32000`.`2`.UserSpace.Y
 
-            var tableStartY: ISO.`32000`.`2`.UserSpace.Y = ISO.`32000`.`2`.UserSpace.Y(0)
-
-            var tableEndY: ISO.`32000`.`2`.UserSpace.Y = ISO.`32000`.`2`.UserSpace.Y(0)
-
-            var horizontalLineSkips: [Int: [(start: Int, end: Int)]] = [:]
-
-            var verticalLineSkips: [Int: [(start: Int, end: Int)]] = [:]
-
-            var currentRowMaxAscent: ISO.`32000`.`2`.UserSpace.Height = .quantized(0)
-
-            var currentRowMaxDescent: ISO.`32000`.`2`.UserSpace.Height = .quantized(0)
-
-            var currentFragmentStartY: ISO.`32000`.`2`.UserSpace.Y = ISO.`32000`.`2`.UserSpace.Y(0)
-
-            var currentFragmentEndY: ISO.`32000`.`2`.UserSpace.Y = ISO.`32000`.`2`.UserSpace.Y(0)
+            var currentFragmentEndY: ISO.`32000`.`2`.UserSpace.Y
 
             init(
                 bounds: ISO.`32000`.`2`.UserSpace.Rectangle,
-                columnWidths: [ISO.`32000`.`2`.UserSpace.Width],
-                rowHeights: [ISO.`32000`.`2`.UserSpace.Height],
-                cellPadding: ISO.`32000`.`2`.UserSpace.Size<1> = 4,
-                borderColor: ISO.`32000`.`2`.Color = .gray(0.3),
-                borderWidth: ISO.`32000`.`2`.UserSpace.Size<1> = 0.5,
-                headerBackground: ISO.`32000`.`2`.Color? = .gray(0.9),
-                alternatingRowColor: ISO.`32000`.`2`.Color? = nil
+                cellPadding: ISO.`32000`.`2`.UserSpace.Size<1>,
+                borderColor: ISO.`32000`.`2`.Color,
+                borderWidth: ISO.`32000`.`2`.UserSpace.Size<1>,
+                hasExplicitWidth: Bool
             ) {
                 self.bounds = bounds
-                self.columnWidths = columnWidths
-                self.rowHeights = rowHeights
                 self.cellPadding = cellPadding
                 self.borderColor = borderColor
                 self.borderWidth = borderWidth
-                self.headerBackground = headerBackground
-                self.alternatingRowColor = alternatingRowColor
-
-                _recomputeCumulativeColumnWidths()
+                self.hasExplicitWidth = hasExplicitWidth
+                self.recording = Recording(savedY: bounds.lly)
+                self.currentFragmentStartY = bounds.lly
+                self.currentFragmentEndY = bounds.lly
             }
         }
     }
 
     extension PDF.HTML.Render.Context.Table {
 
-        private mutating func _recomputeCumulativeColumnWidths() {
-            var cumulative: [ISO.`32000`.`2`.UserSpace.Width] = [.zero]
-            cumulative.reserveCapacity(columnWidths.count + 1)
-            var sum: ISO.`32000`.`2`.UserSpace.Width = .zero
-            for width in columnWidths {
-                sum += width
-                cumulative.append(sum)
+        mutating func setColumns(widths: [ISO.`32000`.`2`.UserSpace.Width]) {
+            var end: ISO.`32000`.`2`.UserSpace.Width = .zero
+            columns = widths.map { width in
+                let start = end
+                end += width
+                return Column(start: start, end: end)
             }
-            _cumulativeColumnWidths = cumulative
         }
 
-        var columnCount: Int { columnWidths.count }
-
-        func xForColumn(_ column: Int) -> ISO.`32000`.`2`.UserSpace.X {
-            let offset = widthForColumns(0, count: column)
-            return bounds.llx + offset
+        mutating func startRow() {
+            filledColumns = 0
+            maxCellHeightInCurrentRow = .quantized(0)
+            pendingCellBorders = []
         }
 
-        func widthForColumns(_ startColumn: Int, count: Int) -> ISO.`32000`.`2`.UserSpace.Width {
-            let endColumn = min(startColumn + count, columnWidths.count)
-            guard endColumn > startColumn else { return .zero }
-
-            return _cumulativeColumnWidths[endColumn] - _cumulativeColumnWidths[startColumn]
+        mutating func startCell(
+            colspan: WHATWG.HTML.ColSpan.Attribute,
+            rowspan: WHATWG.HTML.RowSpan.Attribute
+        ) {
+            let asked = columns.dropFirst(filledColumns).drop { $0.span != nil }.prefix(max(colspan.width, 1))
+            filledColumns = asked.endIndex
+            let covered = asked.prefix { $0.span == nil }
+            guard let first = covered.first, let last = covered.last else {
+                cell = nil
+                return
+            }
+            cell = Cell(columns: covered.indices, start: first.start, end: last.end, height: rowspan)
         }
 
-        mutating func advanceToNextAvailableColumn() {
-            while currentColumn < columnCount
-                && spans.isOccupied(row: totalRowsRendered, column: currentColumn)
-            {
-                currentColumn += 1
+        mutating func endRow() {
+            for index in columns.indices {
+                columns[index].span = columns[index].span?.next
+            }
+            for frame in pendingCellBorders {
+                guard let span = Span(frame.cell) else { continue }
+                for index in columns.indices where frame.cell.columns.contains(index) {
+                    columns[index].span = span
+                }
+            }
+            hasRows = true
+            pendingCellBorders = []
+        }
+
+        mutating func endRowGroup() {
+            for index in columns.indices {
+                columns[index].span = nil
             }
         }
     }

@@ -14,7 +14,4 @@
             init() {}
         }
     }
-
-    extension PDF.HTML.Render.Context.Section {
-    }
 #endif

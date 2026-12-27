@@ -177,6 +177,10 @@
                         .pop(.list), .text("C"),
                     ]
                 ),
+                (
+                    "text and list",
+                    [.text("A"), .push(.list(kind: .unordered, start: nil)), .push(.item), .text("B"), .pop(.item), .pop(.list)]
+                ),
                 ("item", [.push(.list(kind: .unordered, start: nil)), .push(.item), .text("A"), .pop(.item), .text("B"), .pop(.list)]),
                 ("link", [.push(.link(destination: "https://a.example")), .text("A"), .pop(.link), .text("B")]),
                 (
@@ -200,6 +204,28 @@
                 #expect(moved.map(\.contents).dropFirst() == direct.map(\.contents)[...], "\(name)")
                 #expect(moved.map(\.annotations).dropFirst() == direct.map(\.annotations)[...], "\(name)")
                 #expect(stream([moved[0]]).contains("(BEFORE)"), "\(name)")
+            }
+        }
+
+        private func marks(_ drawing: Drawing) -> [String] {
+            drawing.operators.filter { $0 != "ET" && !$0.hasSuffix(" l") }
+        }
+
+        @Test
+        func `each action draws the same inside a table cell`() throws {
+            var configuration = PDF.HTML.Render.Configuration()
+            configuration.table.padding = 0
+            for (name, actions) in kinds {
+                let direct = try Drawing.pages(actions).map { marks($0) }
+                let wide = element("tr", element("td", [.text(String(repeating: "W", count: 40))]))
+                let cell = try Drawing.pages(
+                    configuration: configuration,
+                    element("table", element("tr", element("td", actions)) + wide)
+                ).map { marks($0) }
+                #expect(cell.count == direct.count, "\(name)")
+                for (cell, direct) in zip(cell, direct) {
+                    #expect(cell.prefix(direct.count) == direct[...], "\(name)")
+                }
             }
         }
 
@@ -253,7 +279,7 @@
         func `a line break puts the text after it lower at the same place`() throws {
             let content = stream(try PDF.HTML.Render.pages { Actions(actions: [.text("A"), .break(.line), .text("B")]) })
             let move = try #require(content.split(separator: "\n").last { $0.hasSuffix(" Td") })
-            #expect(move.hasPrefix("0 -"))
+            #expect(move == "0 -14.4 Td")
         }
     }
 #endif

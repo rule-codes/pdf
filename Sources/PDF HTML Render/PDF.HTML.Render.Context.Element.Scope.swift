@@ -21,7 +21,7 @@
 
             let savedTable: PDF.HTML.Render.Context.Table?
 
-            let savedPendingMargin: ISO.`32000`.`2`.UserSpace.Height
+            var savedPendingMargin: ISO.`32000`.`2`.UserSpace.Height
 
             let isVoid: Bool
 
@@ -30,8 +30,5 @@
             var pendingBorderBottom: Side? = nil
             var pendingBorderLeft: Side? = nil
         }
-    }
-
-    extension PDF.HTML.Render.Context.Element.Scope {
     }
 #endif

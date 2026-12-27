@@ -22,6 +22,7 @@
     import Renderer_Document
     import Storage
     import Store
+    import WHATWG_HTML
 
     extension PDF.HTML.Render {
 
@@ -86,10 +87,6 @@
             bottom bottomMargin: ISO.`32000`.`2`.UserSpace.Height
         ) {
 
-            if pdf.inline.hasRuns {
-                pdf.flush.inline()
-            }
-
             let collapsedMargin = max(pendingBottomMargin, topMargin)
 
             if collapsedMargin > .quantized(0) {
@@ -101,17 +98,6 @@
 
         mutating func resetMarginCollapsing() {
             pendingBottomMargin = .quantized(0)
-        }
-    }
-
-    extension PDF.HTML.Render.Context {
-        mutating func with<T>(
-            _ keyPath: WritableKeyPath<PDF.HTML.Render.Context, T?>,
-            _ body: (inout T) -> Void
-        ) {
-            guard var value = self[keyPath: keyPath] else { return }
-            body(&value)
-            self[keyPath: keyPath] = value
         }
     }
 
@@ -241,50 +227,17 @@
                 recording.commands.append(.text(copy))
 
                 if recording.currentCellColumn != nil {
-                    let runs: [PDF.Render.Run]
-                    do throws(PDF.Render.Text.Error) {
-                        runs = try PDF.Render.Run.runs(
-                            encoding: copy,
-                            font: pdf.style.font,
-                            size: pdf.style.size,
-                            color: pdf.style.color
-                        )
-                    } catch {
-                        refuse(error)
-                        runs = []
-                    }
-                    let spaceWidth = pdf.style.font.winAnsi.width(
-                        of: [Byte(UInt8.ascii.space)],
-                        atSize: pdf.style.size
-                    )
-                    var maxToken: ISO.`32000`.`2`.UserSpace.Width = .quantized(0)
-                    var lineWidth: ISO.`32000`.`2`.UserSpace.Width = .quantized(0)
-                    for run in runs {
-                        var tokenStart = 0
-                        for (i, byte) in run.bytes.enumerated() {
-                            if ASCII.Classification.isWhitespace(byte.underlying) {
-                                if i > tokenStart {
-                                    let tokenBytes = Array(run.bytes[tokenStart..<i])
-                                    let w = run.font.winAnsi.width(of: tokenBytes, atSize: run.size)
-                                    if w > maxToken { maxToken = w }
-                                    lineWidth += w
-                                }
-                                lineWidth += spaceWidth
-                                tokenStart = i + 1
-                            }
+                    let style = pdf.style
+                    let runs = try? PDF.Render.Run.runs(encoding: copy, font: style.font, size: style.size, color: style.color)
+                    let space = style.font.winAnsi.width(of: [Byte(UInt8.ascii.space)], atSize: style.size)
+                    for run in runs ?? [] {
+                        for word in run.bytes.split(whereSeparator: { ASCII.Classification.isWhitespace($0.underlying) }) {
+                            recording.append(word: run.font.winAnsi.width(of: word, atSize: run.size))
                         }
-                        if tokenStart < run.bytes.count {
-                            let tokenBytes = Array(run.bytes[tokenStart...])
-                            let w = run.font.winAnsi.width(of: tokenBytes, atSize: run.size)
-                            if w > maxToken { maxToken = w }
-                            lineWidth += w
+                        for byte in run.bytes where ASCII.Classification.isWhitespace(byte.underlying) {
+                            recording.currentLineWidth += space
                         }
                     }
-                    if maxToken > recording.currentCellMinWidth {
-                        recording.currentCellMinWidth = maxToken
-                    }
-
-                    recording.currentLineWidth += lineWidth
                 }
                 table?.recording = recording
                 return
@@ -320,18 +273,15 @@
             if var recording = table?.recording.take() {
                 recording.commands.append(.lineBreak)
 
-                if recording.currentCellColumn != nil {
-                    let lw = recording.currentLineWidth
-                    if lw > recording.currentCellMaxWidth {
-                        recording.currentCellMaxWidth = lw
-                    }
-                    recording.currentLineWidth = .quantized(0)
-                }
+                recording.endLine()
                 table?.recording = recording
                 return
             }
-            pdf.flush.inline()
-            pdf.advance.line()
+            if pdf.inline.hasRuns {
+                pdf.flush.inline()
+            } else {
+                pdf.advance.line()
+            }
         }
 
         mutating func thematicBreak() {
@@ -378,15 +328,14 @@
                 return
             }
             pdf.flush.inline()
-            pdf.flush.text()
             pdf.page.new()
         }
 
         mutating func set(attribute name: String, _ value: String?) {
             if table?.recording != nil {
                 table?.recording?.commands.append(.setAttribute(name: name, value: value))
-                if name == "colspan" {
-                    table?.recording?.pendingColspan = Int(value ?? "1") ?? 1
+                if name == "colspan" && table?.recording?.elementDepth == 1 {
+                    table?.recording?.pendingColspan = value.map { .init(value: $0) } ?? 1
                 }
                 return
             }
@@ -409,32 +358,21 @@
                 return true
             }
 
-            let unwrapped: Any
-            let mirror = Mirror(reflecting: property)
-            if mirror.displayStyle == .optional {
-                guard let first = mirror.children.first else { return false }
-                unwrapped = first.value
-            } else {
-                unwrapped = property
-            }
-
             var handled = false
 
-            if unwrapped is W3C.CSS.Width {
+            if property is W3C.CSS.Width {
 
                 pendingExplicitWidth = true
             }
 
-            if let modifier = unwrapped as? any PDF.HTML.Render.Style.Modifier {
+            if let modifier = property as? any PDF.HTML.Render.Style.Modifier {
 
-                if pdf.inline.hasRuns {
-                    pdf.flush.inline()
-                }
+                pdf.flush.inline()
                 modifier.apply(to: &pdf, configuration: configuration)
                 handled = true
             }
 
-            if let htmlModifier = unwrapped as? any PDF.HTML.Render.Style.Context.Modifier {
+            if let htmlModifier = property as? any PDF.HTML.Render.Style.Context.Modifier {
                 htmlModifier.apply(to: &self)
                 handled = true
             }
@@ -460,17 +398,9 @@
             from property: Any,
             into recording: inout PDF.HTML.Render.Context.Table.Recording
         ) {
-            let unwrapped: Any
-            let mirror = Mirror(reflecting: property)
-            if mirror.displayStyle == .optional {
-                guard let first = mirror.children.first else { return }
-                unwrapped = first.value
-            } else {
-                unwrapped = property
-            }
-            guard let width = unwrapped as? W3C.CSS.Width else { return }
-            if case .lengthPercentage(.percentage(.literal(let percent))) = width {
-                recording.pendingCellWidthPercent = percent
+            guard let width = property as? W3C.CSS.Width else { return }
+            if case .lengthPercentage(.percentage(.literal(let percent))) = width, percent >= 0 {
+                recording.currentCell.percent = PDF.HTML.Render.CSS.supported(percent)
             }
         }
 
@@ -478,33 +408,11 @@
             from property: Any,
             into recording: inout PDF.HTML.Render.Context.Table.Recording
         ) {
-            let unwrapped: Any
-            let mirror = Mirror(reflecting: property)
-            if mirror.displayStyle == .optional {
-                guard let first = mirror.children.first else { return }
-                unwrapped = first.value
-            } else {
-                unwrapped = property
+            if case .lengthPercentage(.length(.length(let padding, .px)))? = property as? W3C.CSS.PaddingRight {
+                recording.currentCellPadding += max(0, PDF.HTML.Render.CSS.supported(padding))
+            } else if case .lengthPercentage(.length(.length(let padding, .px)))? = property as? W3C.CSS.PaddingLeft {
+                recording.currentCellPadding += max(0, PDF.HTML.Render.CSS.supported(padding))
             }
-            if let r = unwrapped as? W3C.CSS.PaddingRight {
-                recording.pendingCellHorizontalPadding += pxValue(of: r)
-            } else if let l = unwrapped as? W3C.CSS.PaddingLeft {
-                recording.pendingCellHorizontalPadding += pxValue(of: l)
-            }
-        }
-
-        private static func pxValue(of right: W3C.CSS.PaddingRight) -> Double {
-            guard case .lengthPercentage(let lp) = right else { return 0 }
-            return pxValue(of: lp)
-        }
-        private static func pxValue(of left: W3C.CSS.PaddingLeft) -> Double {
-            guard case .lengthPercentage(let lp) = left else { return 0 }
-            return pxValue(of: lp)
-        }
-        private static func pxValue(of lp: W3C.CSS.LengthPercentage) -> Double {
-            guard case .length(let length) = lp else { return 0 }
-            if case .length(let v, .px) = length { return v }
-            return 0
         }
 
         static func _pushBlock(
@@ -513,17 +421,11 @@
             style: Renderer::Renderer.Document.Style
         ) {
             if record(.pushBlock(role: role, style: style), context: &context) { return }
-            if context.pdf.inline.hasRuns {
-                context.pdf.flush.inline()
-            }
             PDF.Render._pushBlock(&context.pdf, role: role, style: style)
         }
 
         static func _popBlock(_ context: inout Self) {
             if record(.popBlock, context: &context) { return }
-            if context.pdf.inline.hasRuns {
-                context.pdf.flush.inline()
-            }
             PDF.Render._popBlock(&context.pdf)
         }
 
@@ -639,45 +541,15 @@
                 if !isTransparent {
 
                     if recording.elementDepth == 0 && tagName == "tr" {
-                        recording.cellsPushedInCurrentRow = 0
+                        recording.startRow()
                     }
 
-                    if recording.elementDepth == 1
-                        && (tagName == "td" || tagName == "th")
-                    {
-                        let columnIdx = recording.cellsPushedInCurrentRow
-                        if let weight = recording.pendingCellWidthPercent {
-                            recording.columnWidthWeights[columnIdx] = weight
-                            recording.pendingCellWidthPercent = nil
-                        }
-                        let colspan = recording.pendingColspan
-                        recording.pendingColspan = 1
-                        recording.cellsPushedInCurrentRow += colspan
-
-                        if recording.topLevelRowIndex == 0 {
-                            recording.columnCount = max(
-                                recording.columnCount,
-                                recording.cellsPushedInCurrentRow
-                            )
-                        }
-                        recording.currentCellColumn = columnIdx
-                        recording.currentCellMinWidth = .quantized(0)
-                        recording.currentCellMaxWidth = .quantized(0)
-                        recording.currentLineWidth = .quantized(0)
-                        recording.currentCellPadding =
-                            recording.pendingCellHorizontalPadding
-                        recording.pendingCellHorizontalPadding = 0
+                    if recording.elementDepth == 1 && (tagName == "td" || tagName == "th") {
+                        recording.pushCell()
                     }
 
-                    if recording.elementDepth > 1
-                        && tagName == "tr"
-                        && recording.currentCellColumn != nil
-                    {
-                        let lw = recording.currentLineWidth
-                        if lw > recording.currentCellMaxWidth {
-                            recording.currentCellMaxWidth = lw
-                        }
-                        recording.currentLineWidth = .quantized(0)
+                    if recording.elementDepth > 1 && tagName == "tr" {
+                        recording.endLine()
                     }
                     recording.elementDepth += 1
                 }
@@ -774,9 +646,7 @@
             }
 
             if isBlock {
-                if context.pdf.inline.hasRuns {
-                    context.pdf.flush.inline()
-                }
+                context.pdf.flush.inline()
 
                 let isNestedList = (tagName == "ul" || tagName == "ol") && context.pdf.list.depth > 0
                 let userOverrodeMargin =
@@ -831,39 +701,12 @@
                 recording.elementDepth -= 1
                 guard recording.elementDepth < 0 else {
 
-                    if recording.elementDepth == 1,
-                        let col = recording.currentCellColumn
-                    {
-
-                        let lw = recording.currentLineWidth
-                        if lw > recording.currentCellMaxWidth {
-                            recording.currentCellMaxWidth = lw
-                        }
-                        recording.currentLineWidth = .quantized(0)
-
-                        let pad = recording.currentCellPadding
-                        if pad > 0 {
-                            recording.currentCellMaxWidth +=
-                                ISO.`32000`.`2`.UserSpace.Width.quantized(pad)
-                            recording.currentCellMinWidth +=
-                                ISO.`32000`.`2`.UserSpace.Width.quantized(pad)
-                        }
-                        let prevMin = recording.columnMinContentWidths[col] ?? .quantized(0)
-                        let prevMax = recording.columnMaxContentWidths[col] ?? .quantized(0)
-                        if recording.currentCellMinWidth > prevMin {
-                            recording.columnMinContentWidths[col] =
-                                recording.currentCellMinWidth
-                        }
-                        if recording.currentCellMaxWidth > prevMax {
-                            recording.columnMaxContentWidths[col] =
-                                recording.currentCellMaxWidth
-                        }
-                        recording.currentCellColumn = nil
+                    if recording.elementDepth == 1 {
+                        recording.popCell()
                     }
 
                     if recording.elementDepth == 0 {
-
-                        recording.topLevelRowIndex += 1
+                        recording.isFirstRow = false
                     }
                     recording.commands.append(.popElement(isBlock: isBlock))
                     context.table?.recording = recording
@@ -898,9 +741,7 @@
             if isBlock {
                 popBlockElement(scope, context: &context)
 
-                if context.pdf.inline.hasRuns {
-                    context.pdf.flush.inline()
-                }
+                context.pdf.flush.inline()
             } else {
                 popInlineElement(scope.tagName, context: &context)
             }
@@ -974,10 +815,6 @@
 
                 pdf.constraint.width = nil
             }
-            if pdf.constraint.height != nil {
-
-                pdf.constraint.height = nil
-            }
         }
     }
 
@@ -988,29 +825,10 @@
         ) {
             switch tagName {
             case "br":
-
-                if context.pdf.inline.runs.isEmpty {
-                    context.pdf.advance.line()
-                } else {
-                    context.pdf.flush.inline()
-                }
+                context.lineBreak()
 
             case "hr":
-                if context.pdf.inline.hasRuns {
-                    context.pdf.flush.inline()
-                }
-                let spacing =
-                    (context.configuration.text.size * context.configuration.gap)
-                    .height
-                context.pdf.advance(spacing)
-                let layoutBox = context.pdf.layout.box
-                context.pdf.emit.line(
-                    from: ISO.`32000`.`2`.UserSpace.Coordinate(x: layoutBox.llx, y: layoutBox.lly),
-                    to: ISO.`32000`.`2`.UserSpace.Coordinate(x: layoutBox.urx, y: layoutBox.lly),
-                    color: .gray(0.5),
-                    width: .quantized(1)
-                )
-                context.pdf.advance(spacing)
+                context.thematicBreak()
 
             default:
                 break
@@ -1040,37 +858,15 @@
                 )
                 context.table = Self.Table(
                     bounds: tableBounds,
-                    columnWidths: [],
-                    rowHeights: [],
                     cellPadding: cellPadding,
-                    borderColor: context.configuration.table.border.color,
-                    borderWidth: context.configuration.table.border.width,
-                    headerBackground: context.configuration.table.header,
-                    alternatingRowColor: context.configuration.table.stripe
+                    borderColor: context.pendingTableBorderColor.take() ?? context.configuration.table.border.color,
+                    borderWidth: context.pendingTableBorderWidth.take() ?? context.configuration.table.border.width,
+                    hasExplicitWidth: context.pendingExplicitWidth
                 )
-                let explicit = context.pendingExplicitWidth
-                context.table?.totalRowsRendered = 0
-                context.table?.tableStartY = tableStartY
-                context.table?.currentFragmentStartY = tableStartY
-                context.table?.currentFragmentEndY = tableStartY
-                context.table?.hasExplicitWidth = explicit
-
-                if context.table?.columnsInitialized == false {
-                    context.table?.recording = .init(savedY: tableStartY)
-                }
                 context.resetMarginCollapsing()
 
-                if let pendingColor = context.pendingTableBorderColor {
-                    context.table?.borderColor = pendingColor
-                    context.pendingTableBorderColor = nil
-                }
-                if let pendingWidth = context.pendingTableBorderWidth {
-                    context.table?.borderWidth = pendingWidth
-                    context.pendingTableBorderWidth = nil
-                }
-
             case "thead", "tbody", "tfoot":
-                break
+                context.table?.endRowGroup()
 
             case "tr":
                 if var tableCtx = context.table {
@@ -1078,7 +874,7 @@
 
                     if context.pdf.page.exceeds(adding: rowHeight) {
 
-                        if tableCtx.totalRowsRendered > 0 {
+                        if tableCtx.hasRows {
                             HTML.Tag.Element<Never>.drawFragmentRightAndBottomBorders(
                                 tableCtx: tableCtx,
                                 fragmentStartY: tableCtx.currentFragmentStartY,
@@ -1087,7 +883,6 @@
                             )
                         }
 
-                        context.pdf.flush.text()
                         context.pdf.page.new()
 
                         let newY = context.pdf.layout.box.lly
@@ -1095,9 +890,7 @@
                         tableCtx.currentFragmentEndY = newY
                     }
 
-                    tableCtx.currentColumn = 0
-                    tableCtx.maxCellHeightInCurrentRow = ISO.`32000`.`2`.UserSpace.Height(0)
-                    tableCtx.pendingCellBorders = []
+                    tableCtx.startRow()
                     tableCtx.bounds = ISO.`32000`.`2`.UserSpace.Rectangle(
                         x: tableCtx.bounds.llx,
                         y: context.pdf.layout.box.lly,
@@ -1109,29 +902,16 @@
                 }
 
             case "td", "th":
-                if var tableCtx = context.table, tableCtx.columnsInitialized {
-
-                    tableCtx.advanceToNextAvailableColumn()
-
-                    let column = tableCtx.currentColumn
-                    let colspan = context.attributes["colspan"].flatMap { Int($0) } ?? 1
-                    let rowspan = context.attributes["rowspan"].flatMap { Int($0) } ?? 1
-
-                    if rowspan > 1 {
-                        tableCtx.spans.mark(
-                            fromRow: tableCtx.totalRowsRendered,
-                            column: column,
-                            rowspan: rowspan,
-                            colspan: colspan,
-                            columnCount: tableCtx.columnCount
-                        )
-                    }
-
+                if var tableCtx = context.table {
+                    tableCtx.startCell(
+                        colspan: context.attributes["colspan"].map { .init(value: $0) } ?? 1,
+                        rowspan: context.attributes["rowspan"].map { .init(value: $0) } ?? 1
+                    )
                     context.table = tableCtx
 
-                    if column < tableCtx.columnCount {
-                        let cellX = tableCtx.xForColumn(column)
-                        let cellWidth = tableCtx.widthForColumns(column, count: colspan)
+                    if let cell = tableCtx.cell {
+                        let cellX = tableCtx.bounds.llx + cell.start
+                        let cellWidth = cell.end - cell.start
                         let cellPadding = tableCtx.cellPadding
                         let contentX = cellX + cellPadding.width
                         let contentWidth = cellWidth - cellPadding.width * 2
@@ -1155,27 +935,11 @@
                     context.pdf.push(list: listType)
                     let indent = context.configuration.indent.list
                     context.pdf.layout.box.llx += indent
-                    let savedPendingMargin = context.pendingBottomMargin
-                    context.pendingBottomMargin = .quantized(0)
-
-                    if let last = context.elementStack.popLast() {
-                        context.elementStack.append(
-                            Element.Scope(
-                                tagName: last.tagName,
-                                isBlock: last.isBlock,
-                                style: last.style,
-                                llx: last.llx,
-                                urx: last.urx,
-                                preserveWhitespace: last.preserveWhitespace,
-                                noWrap: last.noWrap,
-                                linkURL: last.linkURL,
-                                internalLinkId: last.internalLinkId,
-                                savedTable: last.savedTable,
-                                savedPendingMargin: savedPendingMargin,
-                                isVoid: last.isVoid
-                            )
-                        )
+                    if var scope = context.elementStack.popLast() {
+                        scope.savedPendingMargin = context.pendingBottomMargin
+                        context.elementStack.append(scope)
                     }
+                    context.pendingBottomMargin = .quantized(0)
                 }
 
             case "li":
@@ -1185,10 +949,7 @@
                 case .text(let bytes, let font):
                     markerWidth = font.winAnsi.width(of: bytes, atSize: context.pdf.style.size)
 
-                case .strokedCircle(let circle, _):
-                    markerWidth = circle.diameter.width
-
-                case .filledCircle(let circle):
+                case .strokedCircle(let circle, _), .filledCircle(let circle):
                     markerWidth = circle.diameter.width
 
                 case .filledSquare(let rect):
@@ -1221,27 +982,22 @@
                 context.table = scope.savedTable
 
             case "thead", "tbody", "tfoot":
-                break
+                context.table?.endRowGroup()
 
             case "tr":
                 popTableRow(scope: scope, context: &context)
 
             case "td", "th":
-                popTableCell(scope: scope, isHeader: scope.tagName == "th", context: &context)
+                popTableCell(scope: scope, context: &context)
 
             case "ol", "ul":
-                if context.pdf.inline.hasRuns {
-                    context.pdf.flush.inline()
-                }
                 _ = context.pdf.list.stack.popLast()
 
                 context.pendingBottomMargin = scope.savedPendingMargin
 
             case "li":
 
-                if context.pdf.inline.hasRuns {
-                    context.pdf.flush.inline()
-                }
+                context.pdf.flush.inline()
                 context.pdf.list.marker = nil
 
             default:
@@ -1338,57 +1094,34 @@
             _ recording: Table.Recording,
             context: inout PDF.HTML.Render.Context
         ) {
-            guard var tableCtx = context.table, recording.columnCount > 0 else { return }
+            guard var tableCtx = context.table, !recording.columns.isEmpty else { return }
 
-            let n = recording.columnCount
+            let columns = recording.columns
             let totalWidth = tableCtx.bounds.width
-            let uniformPercentHint = 100.0 / Double(n)
+            let uniformPercentHint = 100.0 / Double(columns.count)
 
-            let columns = 0..<n
-            let measuredWidths = columns.compactMap { column in
-                recording.columnMaxContentWidths[column]?.underlying
-            }.filter { $0 > 0 }
-            let measuredCount = measuredWidths.count
-            let avgMeasured =
-                measuredCount > 0 ? measuredWidths.reduce(0, +) / Double(measuredCount) : 0.0
+            let measuredWidths = columns.map(\.maximum.underlying).filter { $0 > 0 }
+            let isMeasured = !measuredWidths.isEmpty
+            let avgMeasured = isMeasured ? measuredWidths.reduce(0, +) / Double(measuredWidths.count) : 0.0
 
-            let hasPercentHints = !recording.columnWidthWeights.isEmpty
             let useShrinkToFit =
                 !tableCtx.hasExplicitWidth
-                && !hasPercentHints
-                && measuredCount > 0
-            let rawWidths: [Double] =
-                if useShrinkToFit {
-                    columns.map { column in
-                        recording.columnMaxContentWidths[column]?.underlying ?? avgMeasured
-                    }
-                } else {
-                    columns.map { column in
-                        let pct = recording.columnWidthWeights[column] ?? uniformPercentHint
-                        let measured = recording.columnMaxContentWidths[column]?.underlying ?? 0
-                        let content = measured > 0 ? measured : avgMeasured
-                        return pct + content
-                    }
-                }
-            let rawSum = rawWidths.reduce(0, +)
-            let fitsAsMeasured = useShrinkToFit && rawSum > 0 && rawSum <= totalWidth.underlying
-            var columnWidths: [ISO.`32000`.`2`.UserSpace.Width] =
-                fitsAsMeasured
-                ? rawWidths.map { .quantized($0) }
-                : rawWidths.map { raw in totalWidth * Scale::Scale(raw / max(rawSum, .ulpOfOne)) }
-
-            for column in columnWidths.indices {
-                if let minC = recording.columnMinContentWidths[column], columnWidths[column] < minC {
-                    columnWidths[column] = minC
-                }
+                && columns.allSatisfy { $0.percent == nil }
+                && isMeasured
+            let rawWidths = columns.map { column in
+                let measured = column.maximum.underlying
+                let content = measured > 0 ? measured : avgMeasured
+                return useShrinkToFit ? content : (column.percent ?? uniformPercentHint) + content
             }
-            tableCtx.columnWidths = columnWidths
-            tableCtx.columnsInitialized = true
-            tableCtx.spans.preallocate(rows: 64, columns: recording.columnCount)
-
-            tableCtx.currentColumn = 0
-            tableCtx.maxCellHeightInCurrentRow = .quantized(0)
-            tableCtx.pendingCellBorders = []
+            let rawSum = rawWidths.reduce(0, +)
+            let fitsAsMeasured = useShrinkToFit && rawSum <= totalWidth.underlying
+            tableCtx.setColumns(
+                widths: zip(columns, rawWidths).map { column, raw in
+                    let width: ISO.`32000`.`2`.UserSpace.Width =
+                        fitsAsMeasured ? .quantized(raw) : totalWidth * Scale::Scale(raw / max(rawSum, .ulpOfOne))
+                    return max(width, column.minimum)
+                }
+            )
             context.table = tableCtx
 
             context.pdf.layout.box.lly = recording.savedY
@@ -1489,25 +1222,16 @@
         ) {
             guard var tableCtx = context.table else { return }
 
-            if context.pdf.inline.hasRuns {
-                context.pdf.flush.inline()
-            }
-
             let minRowHeight = context.pdf.style.line.height + tableCtx.cellPadding.height * 2
-            let actualRowHeight =
-                tableCtx.maxCellHeightInCurrentRow > minRowHeight
-                ? tableCtx.maxCellHeightInCurrentRow
-                : minRowHeight
+            let actualRowHeight = max(tableCtx.maxCellHeightInCurrentRow, minRowHeight)
 
             let rowStartY = tableCtx.bounds.lly
             let rowEndY = rowStartY + actualRowHeight
             for pending in tableCtx.pendingCellBorders {
-                let cellX = tableCtx.xForColumn(pending.column)
-                let cellWidth = tableCtx.widthForColumns(pending.column, count: pending.colspan)
                 let cellBounds = ISO.`32000`.`2`.UserSpace.Rectangle(
-                    x: cellX,
+                    x: tableCtx.bounds.llx + pending.cell.start,
                     y: rowStartY,
-                    width: cellWidth,
+                    width: pending.cell.end - pending.cell.start,
                     height: actualRowHeight
                 )
                 HTML.Tag.Element<Never>.drawCellBorder(
@@ -1541,80 +1265,50 @@
                 context: &context
             )
 
-            let currentRow = tableCtx.totalRowsRendered
             let borderColor = tableCtx.borderColor
             let borderWidth = tableCtx.borderWidth.width
-            for col in tableCtx.columnWidths.indices {
-                if let span = tableCtx.spans.span(atRow: currentRow, column: col),
-                    col == span.originColumn
-                {
-
-                    let cellX = tableCtx.xForColumn(col)
-                    context.pdf.emit.line(
-                        from: ISO.`32000`.`2`.UserSpace.Coordinate(x: cellX, y: rowStartY),
-                        to: ISO.`32000`.`2`.UserSpace.Coordinate(x: cellX, y: rowEndY),
-                        color: borderColor,
-                        width: borderWidth
-                    )
-                }
+            for (index, column) in tableCtx.columns.enumerated() where column.span?.firstColumn == index {
+                let cellX = tableCtx.bounds.llx + column.start
+                context.pdf.emit.line(
+                    from: ISO.`32000`.`2`.UserSpace.Coordinate(x: cellX, y: rowStartY),
+                    to: ISO.`32000`.`2`.UserSpace.Coordinate(x: cellX, y: rowEndY),
+                    color: borderColor,
+                    width: borderWidth
+                )
             }
-
-            tableCtx.rowHeights.append(actualRowHeight)
 
             let pageBrokeInRow = context.pdf.layout.box.lly < rowStartY
             let effectiveRowEndY = pageBrokeInRow ? context.pdf.layout.box.lly : rowEndY
             context.pdf.layout.box.lly = effectiveRowEndY
-            tableCtx.tableEndY = effectiveRowEndY
             tableCtx.currentFragmentEndY = effectiveRowEndY
-            tableCtx.totalRowsRendered += 1
-            tableCtx.currentColumn = 0
-            tableCtx.pendingCellBorders = []
+            tableCtx.endRow()
             context.table = tableCtx
         }
 
         private static func popTableCell(
             scope: Element.Scope,
-            isHeader: Bool,
             context: inout PDF.HTML.Render.Context
         ) {
-            if context.pdf.inline.hasRuns {
-                context.pdf.flush.inline()
+            context.pdf.flush.inline()
+
+            guard var tableCtx = context.table, let cell = tableCtx.cell.take() else { return }
+
+            let contentHeight =
+                (context.pdf.layout.box.lly - tableCtx.bounds.lly)
+                .retag(Space::Space.Extent.Y<ISO.`32000`.`2`.Space>.self) + tableCtx.cellPadding.height
+            if cell.height.height == 1 {
+                tableCtx.maxCellHeightInCurrentRow = max(tableCtx.maxCellHeightInCurrentRow, contentHeight)
             }
-
-            let colspan = context.attributes["colspan"].flatMap { Int($0) } ?? 1
-            let rowspan = context.attributes["rowspan"].flatMap { Int($0) } ?? 1
-            let textAlignment = context.pdf.style.alignment
-
-            let cellContentHeight: ISO.`32000`.`2`.UserSpace.Height
-            if let tableCtx = context.table {
-                cellContentHeight =
-                    (context.pdf.layout.box.lly - tableCtx.bounds.lly)
-                    .retag(Space::Space.Extent.Y<ISO.`32000`.`2`.Space>.self) + tableCtx.cellPadding.height
-            } else {
-                cellContentHeight = .quantized(0)
-            }
-
-            context.with(\.table) { tc in
-
-                if rowspan == 1 && cellContentHeight > tc.maxCellHeightInCurrentRow {
-                    tc.maxCellHeightInCurrentRow = cellContentHeight
-                }
-
-                tc.pendingCellBorders.append(
-                    .init(
-                        column: tc.currentColumn,
-                        colspan: colspan,
-                        rowspan: rowspan,
-                        isHeader: isHeader,
-                        textAlignment: textAlignment,
-                        pendingBorderTop: scope.pendingBorderTop,
-                        pendingBorderRight: scope.pendingBorderRight,
-                        pendingBorderBottom: scope.pendingBorderBottom,
-                        pendingBorderLeft: scope.pendingBorderLeft
-                    )
+            tableCtx.pendingCellBorders.append(
+                .init(
+                    cell: cell,
+                    pendingBorderTop: scope.pendingBorderTop,
+                    pendingBorderRight: scope.pendingBorderRight,
+                    pendingBorderBottom: scope.pendingBorderBottom,
+                    pendingBorderLeft: scope.pendingBorderLeft
                 )
-                tc.currentColumn += colspan
-            }
+            )
+            context.table = tableCtx
         }
 
         private static func drawScopeSideBorders(

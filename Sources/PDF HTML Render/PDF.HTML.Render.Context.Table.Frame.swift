@@ -1,22 +1,15 @@
 #if HTML
-    import Product_Macro
-    import Direction
-    import Layout
+    import PDF_Render
 
     extension PDF.HTML.Render.Context.Table {
 
-        @Memberwise
         struct Frame {
-            let column: Int
-            let colspan: Int
-            let rowspan: Int
-            let isHeader: Bool
-            let textAlignment: Direction::Direction.Horizontal.Alignment
+            let cell: Cell
 
-            @Default(nil) let pendingBorderTop: PDF.HTML.Render.Context.Element.Scope.Side?
-            @Default(nil) let pendingBorderRight: PDF.HTML.Render.Context.Element.Scope.Side?
-            @Default(nil) let pendingBorderBottom: PDF.HTML.Render.Context.Element.Scope.Side?
-            @Default(nil) let pendingBorderLeft: PDF.HTML.Render.Context.Element.Scope.Side?
+            let pendingBorderTop: PDF.HTML.Render.Context.Element.Scope.Side?
+            let pendingBorderRight: PDF.HTML.Render.Context.Element.Scope.Side?
+            let pendingBorderBottom: PDF.HTML.Render.Context.Element.Scope.Side?
+            let pendingBorderLeft: PDF.HTML.Render.Context.Element.Scope.Side?
         }
     }
 #endif
