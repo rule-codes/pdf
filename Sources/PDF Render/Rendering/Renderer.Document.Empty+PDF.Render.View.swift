@@ -9,6 +9,5 @@
 
         }
 
-        public var body: Never { Self.unrendered }
     }
 #endif

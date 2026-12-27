@@ -39,7 +39,6 @@
 
         public mutating func page() {
             base.flush.inline()
-            base.flush.text()
             base.page.new()
         }
     }

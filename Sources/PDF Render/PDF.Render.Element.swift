@@ -50,8 +50,7 @@
             for tag: Tag
         ) -> (ISO.`32000`.`2`.COS.Name, ISO.`32000`.`2`.COS.Dictionary?) {
 
-            if Tag.self == ISO.`32000`.`2`.Table.self {
-                let table = unsafe unsafeBitCast(tag, to: ISO.`32000`.`2`.Table.self)
+            if Tag.self == ISO.`32000`.`2`.Table.self, let table = tag as? ISO.`32000`.`2`.Table {
                 var props: ISO.`32000`.`2`.COS.Dictionary? = nil
                 if let summary = table.summary {
                     props = [.summary: .string(ISO.`32000`.`2`.COS.StringValue(summary))]
@@ -63,8 +62,7 @@
                 return (.tr, nil)
             }
 
-            if Tag.self == ISO.`32000`.`2`.TH.self {
-                let th = unsafe unsafeBitCast(tag, to: ISO.`32000`.`2`.TH.self)
+            if Tag.self == ISO.`32000`.`2`.TH.self, let th = tag as? ISO.`32000`.`2`.TH {
                 var props: ISO.`32000`.`2`.COS.Dictionary = [:]
                 if th.row.span != 1 {
                     props[.rowSpan] = .integer(Int64(th.row.span))
@@ -84,8 +82,7 @@
                 return (.th, props.isEmpty ? nil : props)
             }
 
-            if Tag.self == ISO.`32000`.`2`.TD.self {
-                let td = unsafe unsafeBitCast(tag, to: ISO.`32000`.`2`.TD.self)
+            if Tag.self == ISO.`32000`.`2`.TD.self, let td = tag as? ISO.`32000`.`2`.TD {
                 var props: ISO.`32000`.`2`.COS.Dictionary = [:]
                 if td.row.span != 1 {
                     props[.rowSpan] = .integer(Int64(td.row.span))

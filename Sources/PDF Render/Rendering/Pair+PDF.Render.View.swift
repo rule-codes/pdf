@@ -10,13 +10,11 @@
     extension Pair: PDF.Render.View where First: PDF.Render.View, Second: PDF.Render.View {
         public typealias Content = Never
 
-        public var body: Never { Self.unrendered }
-
         public static func _render(_ view: Self, context: inout PDF.Render) throws(PDF.Render.Text.Error) {
 
-            if First.self == PDF.Render.Rectangle.self {
-                try unsafe _renderRectangleContent(
-                    unsafeBitCast(view.first, to: PDF.Render.Rectangle.self),
+            if First.self == PDF.Render.Rectangle.self, let rectangle = view.first as? PDF.Render.Rectangle {
+                try _renderRectangleContent(
+                    rectangle,
                     content: view.second,
                     context: &context
                 )
@@ -49,9 +47,11 @@
             }
         }
 
-        private static func _renderRectangleContent(
+        fileprivate static func _renderRectangleContent(
             _ rect: PDF.Render.Rectangle,
             content: Second,
+            padding: ISO.`32000`.`2`.UserSpace.Size<1> = 4,
+            verticalAlignment: Direction::Direction.Vertical.Alignment = .center,
             context: inout PDF.Render
         ) throws(PDF.Render.Text.Error) {
             let startX = context.layout.box.llx
@@ -67,10 +67,18 @@
             let ascender = font.metrics.ascender(atSize: size)
             let capHeight = font.metrics.capHeight(atSize: size)
 
-            let padding: ISO.`32000`.`2`.UserSpace.Size<1> = 4
+            let contentY: ISO.`32000`.`2`.UserSpace.Y
+            switch verticalAlignment {
+            case .top:
+                contentY = startY + padding.height + capHeight - ascender
 
-            let baselineFromTop = (rectHeight + capHeight) / 2
-            let contentY = startY + baselineFromTop - ascender
+            case .center:
+                let baselineFromTop = (rectHeight + capHeight) / 2
+                contentY = startY + baselineFromTop - ascender
+
+            case .bottom, .baseline:
+                contentY = startY + rectHeight - padding.height - ascender
+            }
 
             context.layout.box.llx = startX + padding.width
             context.layout.box.lly = contentY
@@ -94,44 +102,13 @@
             verticalAlignment: Direction::Direction.Vertical.Alignment = .center,
             context: inout PDF.Render
         ) throws(PDF.Render.Text.Error) {
-            let startX = context.layout.box.llx
-            let startY = context.layout.box.lly
-
-            let rectWidth = first.rect.width
-            let rectHeight = first.rect.height
-
-            try PDF.Render.Rectangle._render(first, context: &context)
-
-            let font = context.style.font
-            let size = context.style.size
-            let ascender = font.metrics.ascender(atSize: size)
-            let capHeight = font.metrics.capHeight(atSize: size)
-
-            let contentY: ISO.`32000`.`2`.UserSpace.Y
-            switch verticalAlignment {
-            case .top:
-                contentY = startY + padding.height + capHeight - ascender
-
-            case .center:
-                let baselineFromTop = (rectHeight + capHeight) / 2
-                contentY = startY + baselineFromTop - ascender
-
-            case .bottom, .baseline:
-                contentY = startY + rectHeight - padding.height - ascender
-            }
-
-            context.layout.box.llx = startX + padding.width
-            context.layout.box.lly = contentY
-
-            try Second._render(second, context: &context)
-
-            if context.spacing.isHorizontal {
-                context.layout.box.llx = startX + rectWidth
-                context.layout.box.lly = startY + rectHeight
-            } else {
-                context.layout.box.llx = startX
-                context.layout.box.lly = startY + rectHeight
-            }
+            try Self._renderRectangleContent(
+                first,
+                content: second,
+                padding: padding,
+                verticalAlignment: verticalAlignment,
+                context: &context
+            )
         }
     }
 #endif

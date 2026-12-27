@@ -235,28 +235,20 @@
     extension PDF.Render {
 
         public mutating func push(list type: List) {
-            let startIndex: Int
-            switch type {
-            case .unordered:
-                startIndex = 0
-
-            case .ordered(let start):
-                startIndex = start
-            }
-            list.stack.append((type: type, currentIndex: startIndex))
+            list.stack.append(List.Level(type: type))
         }
 
         private static let bullet: [Byte] = [ISO.`32000`.`2`.WinAnsiEncoding.Code.bullet]
 
         public mutating func marker() -> Marker {
-            guard !list.stack.isEmpty else {
+            let totalDepth = list.stack.count
+            guard var level = list.stack.popLast() else {
                 return .text(bytes: Self.bullet, font: style.font)
             }
-            let index = list.stack.endIndex - 1
-            switch list.stack[index].type {
+            defer { list.stack.append(level) }
+            switch level.type {
             case .unordered:
 
-                let totalDepth = list.stack.count
                 switch totalDepth {
                 case 1:
 
@@ -285,9 +277,8 @@
                     return .filledSquare(rect)
                 }
 
-            case .ordered:
-                let num = list.stack[index].currentIndex
-                list.stack[index].currentIndex += 1
+            case .ordered(let start):
+                let num = level.next(from: start)
 
                 return .text(bytes: "\(num).".utf8.map(Byte.init(bitPattern:)), font: style.font)
             }
@@ -371,18 +362,18 @@
             }
 
             return pages.enumerated().map { index, page in
-                guard let pageLinks = linksByPage[Ordinal(UInt(index))], !pageLinks.isEmpty else {
+                guard let pageLinks = linksByPage[Ordinal(UInt(bitPattern: index))], !pageLinks.isEmpty else {
                     return page
                 }
 
                 var newAnnotations = page.annotations
                 for pendingLink in pageLinks {
-                    if let dest = destinations[pendingLink.anchor] {
+                    if let (number, y) = destinations[pendingLink.anchor], number > 0, number <= pages.count {
 
                         let destination = ISO.`32000`.`2`.Destination.xyz(
-                            page: dest.pageNumber - 1,
+                            page: number - 1,
                             left: nil,
-                            top: dest.yPosition,
+                            top: y,
                             zoom: nil
                         )
                         let link = ISO.`32000`.`2`.Annotation.Link(destination: destination)

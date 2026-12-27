@@ -102,6 +102,7 @@ let package = Package(
                 .product(name: "ISO", package: "iso"),
                 .product(name: "ISO 14496-22", package: "iso-14496-22"),
                 .product(name: "Byte", package: "byte"),
+                .product(name: "Direction", package: "direction"),
                 .target(name: "PDF Render"),
                 .product(name: "Space", package: "space"),
                 .product(name: "ISO 32000-2", package: "iso-32000-2"),

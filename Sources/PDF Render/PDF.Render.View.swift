@@ -23,7 +23,7 @@
 
     extension PDF.Render.View where Content == Never {
 
-        static var unrendered: Never {
+        public var body: Never {
             fatalError("A view whose Content is Never has no body; rendering is performed by _render")
         }
     }

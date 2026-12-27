@@ -29,8 +29,6 @@
     extension PDF.Render.Divider {
         public typealias Content = Never
 
-        public var body: Never { Self.unrendered }
-
         public static func _render(_ view: Self, context: inout PDF.Render) throws(PDF.Render.Text.Error) {
 
             context.page.ensure(height: view.padding + view.thickness.height + view.padding)

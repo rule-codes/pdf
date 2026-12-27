@@ -165,8 +165,9 @@
             var segments: [(bytes: [Byte], dingbats: Bool)] = []
 
             func append(_ bytes: some Swift::Collection<Byte>, dingbats: Bool) {
-                if let last = segments.indices.last, segments[last].dingbats == dingbats {
-                    segments[last].bytes.append(contentsOf: bytes)
+                if segments.last?.dingbats == dingbats, var last = segments.popLast() {
+                    last.bytes.append(contentsOf: bytes)
+                    segments.append(last)
                 } else {
                     segments.append(([Byte](bytes), dingbats))
                 }
@@ -202,7 +203,7 @@
             var index = codes.startIndex
             while index + 1 < codes.endIndex {
                 let glyph = UInt16(codes[index].underlying) << 8 | UInt16(codes[index + 1].underlying)
-                total += Int(embedded.fontFile.hmtx.advanceWidth(for: glyph))
+                total &+= Int(embedded.fontFile.hmtx.advanceWidth(for: glyph))
                 index += 2
             }
             return ISO.`32000`.`2`.FontDesign.Width(total).scaled(

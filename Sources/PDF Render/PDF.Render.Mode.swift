@@ -9,7 +9,7 @@
 
             public var measurement: Bool = false
 
-            public var breaks: Int = 0
+            public internal(set) var breaks: Int = 0
             public init() {}
         }
     }

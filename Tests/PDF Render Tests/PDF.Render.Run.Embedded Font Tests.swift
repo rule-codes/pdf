@@ -63,6 +63,88 @@
                     try PDF.Render.Run(encoding: "мир 中", font: font, size: 12, color: .black)
                 }
             }
+
+            @Test
+            func `Text in an embedded font is one run with a glyph code for each character`() throws {
+                let font = try Fixture.font()
+                let runs = try PDF.Render.Run.runs(encoding: "мир", font: font, size: 12, color: .black)
+
+                #expect(runs == [try PDF.Render.Run(encoding: "мир", font: font, size: 12, color: .black)])
+                #expect(runs.map(\.scalars) == [["м", "и", "р"]])
+            }
+
+            @Test
+            func `Glyph codes without their characters are shown as one word`() throws {
+                let font = try Fixture.font()
+                let encoded = try PDF.Render.Run(encoding: "a b", font: font, size: 12, color: .black)
+                var context = Self.page()
+                context.append(inline: PDF.Render.Run(bytes: encoded.bytes, font: font, size: 12, color: .black))
+                context.flush.inline()
+
+                var expected = Self.page()
+                expected.emit.text(encoded.bytes, at: .init(x: 1, y: 1), font: font, size: 12, color: .black)
+                #expect(Self.shown(context).count == 1)
+                #expect(Self.shown(context) == Self.shown(expected))
+            }
+
+            @Test
+            func `A last byte that is half a glyph code is not shown`() throws {
+                let font = try Fixture.font()
+                let encoded = try PDF.Render.Run(encoding: "ab", font: font, size: 12, color: .black)
+                let half = PDF.Render.Run(
+                    bytes: encoded.bytes + [Byte(bitPattern: 0x00)],
+                    scalars: encoded.scalars,
+                    font: font,
+                    size: 12,
+                    color: .black
+                )
+                var context = Self.page()
+                context.append(inline: half)
+                context.flush.inline()
+                var expected = Self.page()
+                expected.append(inline: encoded)
+                expected.flush.inline()
+                #expect(context.stream.data == expected.stream.data)
+            }
+
+            @Test
+            func `A string and a text view in an embedded font show its glyph codes`() throws {
+                let font = try Fixture.font()
+                let codes = try PDF.Render.Run(encoding: "ab", font: font, size: 12, color: .black).bytes
+                var expected = Self.page()
+                expected.emit.text(codes, at: .init(x: 1, y: 1), font: font, size: 12, color: .black)
+
+                var string = Self.page()
+                try string.emit.text("ab", at: .init(x: 1, y: 1), font: font, size: 12, color: .black)
+                #expect(string.stream.data == expected.stream.data)
+
+                var view = Self.page()
+                view.style.font = font
+                try ISO.`32000`.`2`.Text("ab").render(context: &view)
+                #expect(Self.shown(view) == Self.shown(expected))
+            }
+
+            @Test
+            func `A text view in an embedded font names what the font does not cover`() throws {
+                var context = Self.page()
+                context.style.font = try Fixture.font()
+                #expect(throws: PDF.Render.Text.Error.unencodable(["é"])) {
+                    try ISO.`32000`.`2`.Text("é").render(context: &context)
+                }
+                #expect(throws: PDF.Render.Text.Error.unencodable(["\u{FFFD}"])) {
+                    try ISO.`32000`.`2`.Text(bytes: [Byte(bitPattern: 0x81)]).render(context: &context)
+                }
+            }
+
+            private static func page() -> PDF.Render {
+                PDF.Render(x: 10, y: 10, availableWidth: 200, availableHeight: 400, paper: .letter)
+            }
+
+            private static func shown(_ context: PDF.Render) -> [ArraySlice<Byte>] {
+                context.stream.data.split(separator: Byte(UInt8(ascii: "\n"))).filter { line in
+                    line.suffix(2).elementsEqual("Tj".utf8.map(Byte.init(bitPattern:)))
+                }
+            }
         }
 
         private enum Fixture {

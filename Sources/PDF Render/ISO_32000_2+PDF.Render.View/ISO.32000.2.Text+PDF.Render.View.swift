@@ -9,8 +9,7 @@
     import Layout
 
     extension ISO.`32000`.`2`.Text: PDF.Render.View {
-
-        public var body: Never { Self.unrendered }
+        public typealias Content = Never
 
         public static func _render(_ text: Self, context: inout PDF.Render) throws(PDF.Render.Text.Error) {
 
@@ -120,7 +119,7 @@
             var rest = ArraySlice(bytes)
             while !rest.isEmpty {
                 let word = rest.prefix { $0 != spaceByte }
-                rest = rest[word.endIndex...].dropFirst()
+                rest = rest.dropFirst(word.count).dropFirst()
                 guard !word.isEmpty else { continue }
                 isBlank = false
 

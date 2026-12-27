@@ -1,8 +1,7 @@
 #if Render
     import ISO
     extension PDF.Render.Rectangle: PDF.Render.View {
-
-        public var body: Never { Self.unrendered }
+        public typealias Content = Never
 
         public static func _render(_ view: Self, context: inout PDF.Render) throws(PDF.Render.Text.Error) {
 
@@ -22,13 +21,9 @@
             )
 
             if context.spacing.isHorizontal {
-
                 context.advance.x(view.rect.width)
-                context.advance(view.rect.height)
-            } else {
-
-                context.advance(view.rect.height)
             }
+            context.advance(view.rect.height)
         }
     }
 #endif

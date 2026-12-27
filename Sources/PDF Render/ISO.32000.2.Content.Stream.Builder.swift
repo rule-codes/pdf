@@ -12,14 +12,10 @@
             moveTo(x: start.x, y: start.y)
 
             for segment in circle.bezierCurves {
-                curveTo(
-                    x1: segment.controlPoints[1].x,
-                    y1: segment.controlPoints[1].y,
-                    x2: segment.controlPoints[2].x,
-                    y2: segment.controlPoints[2].y,
-                    x3: segment.end.x,
-                    y3: segment.end.y
-                )
+                var points = segment.controlPoints.dropFirst().makeIterator()
+                if let first = points.next(), let second = points.next(), let end = points.next() {
+                    curveTo(x1: first.x, y1: first.y, x2: second.x, y2: second.y, x3: end.x, y3: end.y)
+                }
             }
 
             closePath()

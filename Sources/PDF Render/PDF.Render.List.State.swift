@@ -7,7 +7,7 @@
 
         public struct State: Sendable {
 
-            public var stack: [(type: PDF.Render.List, currentIndex: Int)] = []
+            public var stack: [Level] = []
 
             public var marker: (marker: PDF.Render.Marker, x: ISO.`32000`.`2`.UserSpace.X)?
             public init() {}

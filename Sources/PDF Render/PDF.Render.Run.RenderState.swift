@@ -18,8 +18,6 @@
             _ runs: [PDF.Render.Run],
             context: inout PDF.Render
         ) {
-            guard !runs.isEmpty else { return }
-
             let actualText = buildActualText(from: runs)
             if !actualText.isEmpty {
                 context.stream.beginActualTextSpan(actualText)
@@ -42,14 +40,7 @@
             var currentRunIndex = 0
 
             func flush(_ state: inout RenderState, _ context: inout PDF.Render) {
-                let lines = Typesetting.lines(
-                    of: state.words.map { Typesetting.Word(width: $0.width.underlying, gap: $0.gapAfter.underlying) },
-                    within: measure
-                )
-                for line in lines {
-                    emitLine(&state, range: line, runs: runs, context: &context, isFirstLine: isFirstLine)
-                    isFirstLine = false
-                }
+                emitLines(state, runs: runs, measure: measure, isFirstLine: &isFirstLine, context: &context)
                 state.clearLine()
             }
 
@@ -75,15 +66,13 @@
 
                 let composite = run.font.isEmbedded
                 let unitLength = composite ? 2 : 1
-                var offset = 0
-                while offset + unitLength <= run.bytes.count {
+                var scalars = run.scalars.makeIterator()
+                var rest = run.bytes[...]
+                while rest.count >= unitLength, let byte = rest.first {
 
-                    let unit = run.bytes[offset..<(offset + unitLength)]
-                    let code: UInt32 =
-                        composite
-                        ? (run.scalars.indices.contains(offset / 2) ? run.scalars[offset / 2].value : 0)
-                        : UInt32(run.bytes[offset].underlying)
-                    offset += unitLength
+                    let unit = rest.prefix(unitLength)
+                    let code: UInt32 = composite ? (scalars.next()?.value ?? 0) : UInt32(byte.underlying)
+                    rest = rest.dropFirst(unitLength)
 
                     switch code {
                     case UInt32(UInt8.ascii.newline):
@@ -128,26 +117,52 @@
 
             var words: [WordDescriptor] = []
 
-            var wordStart = 0
+            private var wordStart = 0
+
+            init() {}
         }
 
         fileprivate struct WordDescriptor {
-            let byteStart: Int
             let byteLength: Int
             let width: ISO.`32000`.`2`.UserSpace.Width
             var gapAfter: ISO.`32000`.`2`.UserSpace.Width
             let runIndex: Int
+
+            init(_ bytes: ArraySlice<Byte>, width: ISO.`32000`.`2`.UserSpace.Width, runIndex: Int) {
+                self.byteLength = bytes.count
+                self.width = width
+                self.gapAfter = .quantized(0)
+                self.runIndex = runIndex
+            }
+        }
+
+        private static func emitLines(
+            _ state: borrowing RenderState,
+            runs: [PDF.Render.Run],
+            measure: Double?,
+            isFirstLine: inout Bool,
+            context: inout PDF.Render
+        ) {
+            let lines = Typesetting.lines(
+                of: state.words.map { Typesetting.Word(width: $0.width.underlying, gap: $0.gapAfter.underlying) },
+                within: measure
+            )
+            var bytes = state.lineBytes[...]
+            var words = state.words[...]
+            for line in lines {
+                emitLine(words.prefix(line.count), bytes: &bytes, runs: runs, context: &context, isFirstLine: isFirstLine)
+                words = words.dropFirst(line.count)
+                isFirstLine = false
+            }
         }
 
         private static func emitLine(
-            _ state: inout RenderState,
-            range: Range<Int>,
+            _ words: ArraySlice<WordDescriptor>,
+            bytes: inout ArraySlice<Byte>,
             runs: [PDF.Render.Run],
             context: inout PDF.Render,
             isFirstLine: Bool
         ) {
-            guard !range.isEmpty else { return }
-
             let leading = context.style.line.height
             context.page.ensure(height: leading)
 
@@ -159,12 +174,11 @@
             let baselineY = context.layout.box.lly + context.style.line.ascent
 
             var totalWidth: ISO.`32000`.`2`.UserSpace.Width = .quantized(0)
-            for i in range {
-                totalWidth += state.words[i].width
-                if i < range.upperBound - 1 {
-                    totalWidth += state.words[i].gapAfter
-                }
+            for word in words.dropLast() {
+                totalWidth += word.width
+                totalWidth += word.gapAfter
             }
+            if let last = words.last { totalWidth += last.width }
 
             let availableWidth = context.layout.box.width
             let alignmentOffset: ISO.`32000`.`2`.UserSpace.Width
@@ -185,14 +199,10 @@
             segmentBytes.reserveCapacity(256)
             var segmentStartX = currentX
             var segmentWidth: ISO.`32000`.`2`.UserSpace.Width = .quantized(0)
-            var currentStyle: StyleKey?
+            var current: (index: Int, run: PDF.Render.Run)?
 
-            for word in state.words[range] {
-                let run = runs[word.runIndex]
-
-                let wordStyle = StyleKey(run: run, index: word.runIndex)
-
-                if let current = currentStyle, current != wordStyle {
+            for word in words {
+                if let ended = current, ended.index != word.runIndex {
 
                     if !segmentBytes.isEmpty {
                         emitSegment(
@@ -200,7 +210,7 @@
                             at: segmentStartX,
                             width: segmentWidth,
                             baselineY: baselineY,
-                            run: runs[current.runIndex],
+                            run: ended.run,
                             context: &context
                         )
                         segmentBytes.removeAll(keepingCapacity: true)
@@ -209,22 +219,24 @@
                     segmentWidth = .quantized(0)
                 }
 
-                let wordBytes = state.lineBytes[word.byteStart..<(word.byteStart + word.byteLength)]
-                segmentBytes.append(contentsOf: wordBytes)
+                segmentBytes.append(contentsOf: bytes.prefix(word.byteLength))
+                bytes = bytes.dropFirst(word.byteLength)
                 segmentWidth += word.width
-                currentStyle = wordStyle
+                if current?.index != word.runIndex {
+                    current = (index: word.runIndex, run: runs[word.runIndex])
+                }
 
                 currentX += word.width
 
                 if word.gapAfter > .quantized(0) {
 
-                    if !segmentBytes.isEmpty, let style = currentStyle {
+                    if !segmentBytes.isEmpty, let current {
                         emitSegment(
                             bytes: segmentBytes,
                             at: segmentStartX,
                             width: segmentWidth,
                             baselineY: baselineY,
-                            run: runs[style.runIndex],
+                            run: current.run,
                             context: &context
                         )
                         segmentBytes.removeAll(keepingCapacity: true)
@@ -235,40 +247,18 @@
                 }
             }
 
-            if !segmentBytes.isEmpty, let style = currentStyle {
+            if !segmentBytes.isEmpty, let current {
                 emitSegment(
                     bytes: segmentBytes,
                     at: segmentStartX,
                     width: segmentWidth,
                     baselineY: baselineY,
-                    run: runs[style.runIndex],
+                    run: current.run,
                     context: &context
                 )
             }
 
             context.layout.box.lly += leading
-        }
-
-        private struct StyleKey: Equatable {
-            let runIndex: Int
-            let font: ISO.`32000`.`2`.Font
-            let size: ISO.`32000`.`2`.UserSpace.Size<1>
-            let color: ISO.`32000`.`2`.Color
-            let markup: ISO.`32000`.`2`.Annotation.Text.Markup.Kind?
-            let rise: ISO.`32000`.`2`.UserSpace.Height
-            let uri: IETF.RFC.`3986`.URI?
-            let anchor: String?
-
-            init(run: PDF.Render.Run, index: Int) {
-                self.runIndex = index
-                self.font = run.font
-                self.size = run.size
-                self.color = run.color
-                self.markup = run.markup
-                self.rise = run.rise
-                self.uri = run.uri
-                self.anchor = run.anchor
-            }
         }
 
         private static func emitSegment(
@@ -406,7 +396,7 @@
 
         internal static func buildActualText(from runs: [PDF.Render.Run]) -> String {
 
-            let totalBytes = runs.reduce(0) { $0 + $1.bytes.count }
+            let totalBytes = runs.reduce(0) { $0 &+ $1.bytes.count }
             var utf8Buffer: [Byte] = []
             utf8Buffer.reserveCapacity(totalBytes)
 
@@ -465,24 +455,17 @@
 
         var hasWord: Bool { wordStart < lineBytes.count }
 
-        var word: ArraySlice<Byte> { lineBytes[wordStart...] }
+        var word: ArraySlice<Byte> { lineBytes.dropFirst(wordStart) }
 
         mutating func endWord(width: ISO.`32000`.`2`.UserSpace.Width, runIndex: Int) {
-            words.append(
-                PDF.Render.Run.WordDescriptor(
-                    byteStart: wordStart,
-                    byteLength: lineBytes.count - wordStart,
-                    width: width,
-                    gapAfter: .quantized(0),
-                    runIndex: runIndex
-                )
-            )
+            words.append(PDF.Render.Run.WordDescriptor(word, width: width, runIndex: runIndex))
             wordStart = lineBytes.count
         }
 
         mutating func addGap(_ width: ISO.`32000`.`2`.UserSpace.Width) {
-            if !words.isEmpty {
-                words[words.index(before: words.endIndex)].gapAfter += width
+            if var last = words.popLast() {
+                last.gapAfter += width
+                words.append(last)
             }
         }
 
