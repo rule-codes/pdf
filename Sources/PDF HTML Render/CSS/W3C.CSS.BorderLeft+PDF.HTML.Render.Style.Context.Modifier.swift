@@ -19,7 +19,7 @@
             let currentSize = context.pdf.style.size
 
             guard
-                let width = widthKeyword.flatMap({
+                let width = widthKeyword.map({
                     pdfBorderWidth(
                         fromKeyword: $0,
                         currentSize: currentSize,

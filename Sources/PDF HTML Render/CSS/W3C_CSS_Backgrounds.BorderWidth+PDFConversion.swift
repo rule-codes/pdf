@@ -27,7 +27,7 @@
         fromKeyword keyword: W3C.CSS.BorderWidth.Width,
         currentSize: ISO.`32000`.`2`.UserSpace.Size<1>,
         baseFontSize: ISO.`32000`.`2`.UserSpace.Size<1>
-    ) -> ISO.`32000`.`2`.UserSpace.Size<1>? {
+    ) -> ISO.`32000`.`2`.UserSpace.Size<1> {
         switch keyword {
         case .thin: return .init(0.75)
         case .medium: return .init(2.25)

@@ -40,6 +40,21 @@
         }
     }
 
+    private struct Nested: Renderer.Document.View {
+        let beginnings: Set<Int>
+
+        var body: Never { fatalError("rendering is performed by _render") }
+
+        static func _render(_ view: borrowing Self, context: inout Renderer.Document.Context) {
+            if !view.beginnings.isEmpty { context.text("BEFORE") }
+            for (index, text) in ["A", "B"].enumerated() {
+                if view.beginnings.contains(index) { context.speculative.begin() }
+                context.text(text)
+            }
+            context.speculative.check(minimum: 100_000)
+        }
+    }
+
     private struct Speculative: Renderer.Document.View {
         let minimum: Cardinal
 
@@ -162,6 +177,7 @@
                         .pop(.list), .text("C"),
                     ]
                 ),
+                ("item", [.push(.list(kind: .unordered, start: nil)), .push(.item), .text("A"), .pop(.item), .text("B"), .pop(.list)]),
                 ("link", [.push(.link(destination: "https://a.example")), .text("A"), .pop(.link), .text("B")]),
                 (
                     "attributes",
@@ -185,6 +201,25 @@
                 #expect(moved.map(\.annotations).dropFirst() == direct.map(\.annotations)[...], "\(name)")
                 #expect(stream([moved[0]]).contains("(BEFORE)"), "\(name)")
             }
+        }
+
+        @Test
+        func `text after an item stands on a line of its own`() throws {
+            let actions = try #require(kinds.first { $0.0 == "item" }).1
+            let moves = stream(try PDF.HTML.Render.pages { Actions(actions: actions) }).split(separator: "\n").filter { $0.hasSuffix(" Td") }
+            #expect(moves == ["41 795.89 Td", "15 0 Td", "0 -14.4 Td"])
+        }
+
+        @Test
+        func `a check without a beginning moves nothing and a second beginning keeps the first`() throws {
+            let checked = try PDF.HTML.Render.pages { Nested(beginnings: []) }
+            #expect(checked.map { texts($0) } == [["(A)", "(B)"]])
+            let twice = try PDF.HTML.Render.pages { Nested(beginnings: [0, 1]) }
+            #expect(twice.map { texts($0) } == [["(BEFORE)"], ["(A)", "(B)"]])
+        }
+
+        private func texts(_ page: ISO.`32000`.`2`.Page) -> [String] {
+            stream([page]).split(separator: "\n").filter { $0.hasSuffix(" Tj") }.map { String($0.dropLast(3)) }
         }
 
         @Test

@@ -11,13 +11,11 @@
             case .values(let values):
                 let baseFontSize = context.configuration.text.size
                 let currentSize = context.pdf.style.size
-                guard
-                    let width = pdfBorderWidth(
-                        fromKeyword: values.top,
-                        currentSize: currentSize,
-                        baseFontSize: baseFontSize
-                    )
-                else { return }
+                let width = pdfBorderWidth(
+                    fromKeyword: values.top,
+                    currentSize: currentSize,
+                    baseFontSize: baseFontSize
+                )
 
                 if context.table != nil {
                     context.table?.borderWidth = width
