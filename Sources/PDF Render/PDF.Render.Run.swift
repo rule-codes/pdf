@@ -2,7 +2,6 @@
     import Product_Macro
     import ASCII
     public import Byte
-    import Cardinal
     public import IETF_RFC_3986
     public import ISO
     import ISO_14496_22
@@ -208,7 +207,7 @@
             }
             return ISO.`32000`.`2`.FontDesign.Width(total).scaled(
                 by: size,
-                unitsPerEm: Cardinal(UInt(clamping: embedded.metrics.unitsPerEm))
+                unitsPerEm: embedded.metrics.unitsPerEm
             )
         }
     }

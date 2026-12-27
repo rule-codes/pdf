@@ -1,5 +1,4 @@
 #if Render
-    import Cardinal
     public import ISO
     public import ISO_32000_2
     public import ISO_32000_2_Terms_and_definitions
@@ -40,14 +39,14 @@
         }
 
         private func multiplier(of height: ISO.`32000`.`2`.FontDesign.Height) -> Multiplier {
-            Multiplier(Double(height.underlying) / Double(metrics.unitsPerEm))
+            Multiplier(Double(height.underlying) / Double(metrics.unitsPerEm.count))
         }
 
         private func scaled(
             _ height: ISO.`32000`.`2`.FontDesign.Height,
             to fontSize: ISO.`32000`.`2`.UserSpace.Size<1>
         ) -> ISO.`32000`.`2`.UserSpace.Height {
-            height.scaled(by: fontSize, unitsPerEm: Cardinal(UInt(clamping: metrics.unitsPerEm)))
+            height.scaled(by: fontSize, unitsPerEm: metrics.unitsPerEm)
         }
     }
 #endif

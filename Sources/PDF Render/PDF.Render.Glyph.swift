@@ -1,5 +1,4 @@
 #if Render
-    import Cardinal
     public import ISO
     public import ISO_32000_2
     public import ISO_32000_2_Terms_and_definitions
@@ -24,7 +23,7 @@
         public func width(
             atSize fontSize: ISO.`32000`.`2`.UserSpace.Size<1>
         ) throws(ISO.`32000`.`2`.Unencodable) -> ISO.`32000`.`2`.UserSpace.Width {
-            try width.scaled(by: fontSize, unitsPerEm: Cardinal(UInt(clamping: metrics.unitsPerEm)))
+            try width.scaled(by: fontSize, unitsPerEm: metrics.unitsPerEm)
         }
     }
 #endif
