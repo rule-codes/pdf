@@ -1,0 +1,16 @@
+[
+  {
+    "place": "Sources/PDF Render/PDF.Render.Run.RenderState.swift emitLine index",
+    "digest": "9a78688c19aa81f8-64297e5ad4a39d5b",
+    "claim": "safe",
+    "reason": "word.runIndex is written only by WordDescriptor.init, which only RenderState.endWord calls, and renderRuns hands it currentRunIndex there: that starts at 0 and grows by one after each run of the same array runs that renderRuns hands on to emitLine, through emitLines. So it is always the position of a run in that array.",
+    "writer": 9639
+  },
+  {
+    "place": "Sources/PDF Render/PDF.Render.View.swift body fatal",
+    "digest": "780aef415f2282dd-1adbffd1b60dd169",
+    "claim": "precondition",
+    "reason": "body is a requirement of PDF.Render.View, a property that neither throws nor returns an optional, and for a view whose Content is Never its type is Never, which has no value to return. Every such view of this package states _render, so its body is not read. It is read only by a caller that asks for it, or by the default _render of a view that states neither. The test 'the body of a view without content stops the program' holds it.",
+    "writer": 9639
+  }
+]
