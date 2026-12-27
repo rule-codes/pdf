@@ -1,6 +1,6 @@
 #if HTML
     extension PDF.HTML.Render {
 
-        @frozen public enum Page {}
+        public enum Page {}
     }
 #endif

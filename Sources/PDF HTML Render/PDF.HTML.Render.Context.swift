@@ -228,15 +228,17 @@
 
                 if recording.currentCellColumn != nil {
                     let style = pdf.style
-                    let runs = try? PDF.Render.Run.runs(encoding: copy, font: style.font, size: style.size, color: style.color)
                     let space = style.font.winAnsi.width(of: [Byte(UInt8.ascii.space)], atSize: style.size)
-                    for run in runs ?? [] {
-                        for word in run.bytes.split(whereSeparator: { ASCII.Classification.isWhitespace($0.underlying) }) {
-                            recording.append(word: run.font.winAnsi.width(of: word, atSize: run.size))
+                    do throws(PDF.Render.Text.Error) {
+                        for run in try PDF.Render.Run.runs(encoding: copy, font: style.font, size: style.size, color: style.color) {
+                            for word in run.bytes.split(whereSeparator: { ASCII.Classification.isWhitespace($0.underlying) }) {
+                                recording.append(word: run.font.winAnsi.width(of: word, atSize: run.size))
+                            }
+                            for byte in run.bytes where ASCII.Classification.isWhitespace(byte.underlying) {
+                                recording.currentLineWidth += space
+                            }
                         }
-                        for byte in run.bytes where ASCII.Classification.isWhitespace(byte.underlying) {
-                            recording.currentLineWidth += space
-                        }
+                    } catch {
                     }
                 }
                 table?.recording = recording

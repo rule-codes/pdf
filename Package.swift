@@ -144,7 +144,6 @@ let package = Package(
                 .product(name: "Layout", package: "layout", condition: .when(traits: ["HTML"])),
                 .product(name: "Calendar", package: "calendar", condition: .when(traits: ["HTML"])),
                 .product(name: "Calendar Gregorian", package: "calendar", condition: .when(traits: ["HTML"])),
-                .product(name: "Direction", package: "direction", condition: .when(traits: ["HTML"])),
                 .product(name: "Dictionary", package: "dictionary", condition: .when(traits: ["HTML"])),
                 .product(name: "Dictionary Ordered", package: "dictionary", condition: .when(traits: ["HTML"])),
                 .product(name: "Byte", package: "byte", condition: .when(traits: ["HTML"])),
