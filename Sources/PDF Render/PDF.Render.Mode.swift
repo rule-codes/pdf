@@ -7,6 +7,8 @@
 
             public var nowrap: Bool = false
 
+            public var collapsesLineBreaks: Bool = false
+
             public var measurement: Bool = false
 
             public internal(set) var breaks: Int = 0

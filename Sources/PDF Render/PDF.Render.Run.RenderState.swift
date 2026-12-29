@@ -91,12 +91,12 @@
                     rest = rest.dropFirst(unitLength)
 
                     switch code {
-                    case UInt32(UInt8.ascii.newline):
+                    case UInt32(UInt8.ascii.newline) where preformatted || !context.mode.collapsesLineBreaks:
                         endWord()
                         flush(&state, &context)
                         lastWasWhitespace = !preformatted
 
-                    case UInt32(UInt8.ascii.space):
+                    case UInt32(UInt8.ascii.space), UInt32(UInt8.ascii.newline):
                         if state.hasWord {
                             endWord()
                             lastWasWhitespace = false

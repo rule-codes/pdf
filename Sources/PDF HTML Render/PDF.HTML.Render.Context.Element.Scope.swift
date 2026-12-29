@@ -16,6 +16,7 @@
             let urx: ISO.`32000`.`2`.UserSpace.X
             let preserveWhitespace: Bool
             let noWrap: Bool
+            let collapsesLineBreaks: Bool
             let linkURL: IETF.RFC.`3986`.URI?
             let internalLinkId: String?
 

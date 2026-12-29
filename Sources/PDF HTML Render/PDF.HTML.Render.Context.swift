@@ -4,6 +4,7 @@
     import Buffer_Ring
     import Buffer_Sharing
     import Byte
+    import Cardinal
     import Copy_on_Write
     import Dictionary
     import Dictionary_Ordered
@@ -60,7 +61,11 @@
 
             var unencodable: [Unicode.Scalar] = []
 
-            var speculativeActions: [Renderer::Renderer.Document.Action]?
+            var speculativeActions: [Command]?
+
+            var keptDepth: Cardinal?
+
+            var marginOverridden: Bool = false
 
             var section: Section = .init()
 
@@ -140,72 +145,12 @@
 
     extension PDF.HTML.Render.Context {
 
-        mutating func interpret(_ action: Renderer::Renderer.Document.Action) {
-            switch action {
-            case .text(let content): text(content)
+        var avoidsPageBreakInside: Bool {
+            avoidPageBreakInside || styleScopeStack.contains { $0.avoidPageBreakInside }
+        }
 
-            case .break(let kind):
-                switch kind {
-                case .line: lineBreak()
-                case .thematic: thematicBreak()
-                case .page: pageBreak()
-                }
-
-            case .image(let source, let alt): image(source: source, alt: alt)
-            case .attribute(let name, let value): set(attribute: name, value)
-
-            case .class, .raw, .style:
-                break
-
-            case .push(let push):
-                switch push {
-                case .block(let role, let style):
-                    Self._pushBlock(&self, role: role, style: style)
-
-                case .inline(let role, let style):
-                    Self._pushInline(&self, role: role, style: style)
-
-                case .list(let kind, let start):
-                    Self._pushList(&self, kind: kind, start: start)
-
-                case .item:
-                    Self._pushItem(&self)
-
-                case .link(let destination):
-                    Self._pushLink(&self, destination: destination)
-
-                case .attributes:
-                    Self._pushAttributes(&self)
-
-                case .element(let tagName, let isBlock, let isVoid, let isPreElement):
-                    Self._pushElement(
-                        &self,
-                        tagName: tagName,
-                        isBlock: isBlock,
-                        isVoid: isVoid,
-                        isPreElement: isPreElement
-                    )
-
-                case .style:
-                    Self._pushStyle(&self)
-
-                case .identity:
-                    break
-                }
-
-            case .pop(let pop):
-                switch pop {
-                case .block: Self._popBlock(&self)
-                case .inline: Self._popInline(&self)
-                case .list: Self._popList(&self)
-                case .item: Self._popItem(&self)
-                case .link: Self._popLink(&self)
-                case .attributes: Self._popAttributes(&self)
-                case .element(let isBlock): Self._popElement(&self, isBlock: isBlock)
-                case .style: Self._popStyle(&self)
-                case .identity: break
-                }
-            }
+        var avoidsPageBreakAfter: Bool {
+            avoidPageBreakAfter || styleScopeStack.contains { $0.avoidPageBreakAfter }
         }
     }
 
@@ -361,6 +306,8 @@
             }
 
             var handled = false
+            let margin = pdf.margin
+            let padding = pdf.padding
 
             if property is W3C.CSS.Width {
 
@@ -380,7 +327,7 @@
             }
 
             if handled {
-                applyBoxModel()
+                applyBoxModel(replacing: margin, padding)
             }
 
             return handled
@@ -388,7 +335,7 @@
 
         @inline(always)
         private static func record(
-            _ command: Table.Recording.Command,
+            _ command: Command,
             context: inout Self
         ) -> Bool {
             guard context.table?.recording != nil else { return false }
@@ -499,6 +446,7 @@
                     urx: context.pdf.layout.box.urx,
                     preserveWhitespace: context.pdf.mode.preformatted,
                     noWrap: context.pdf.mode.nowrap,
+                    collapsesLineBreaks: context.pdf.mode.collapsesLineBreaks,
                     linkURL: context.link.currentURL,
                     internalLinkId: context.link.currentInternalId,
                     savedTable: nil,
@@ -568,6 +516,7 @@
                     urx: context.pdf.layout.box.urx,
                     preserveWhitespace: context.pdf.mode.preformatted,
                     noWrap: context.pdf.mode.nowrap,
+                    collapsesLineBreaks: context.pdf.mode.collapsesLineBreaks,
                     linkURL: context.link.currentURL,
                     internalLinkId: context.link.currentInternalId,
                     savedTable: nil,
@@ -597,6 +546,7 @@
                 urx: context.pdf.layout.box.urx,
                 preserveWhitespace: context.pdf.mode.preformatted,
                 noWrap: context.pdf.mode.nowrap,
+                collapsesLineBreaks: context.pdf.mode.collapsesLineBreaks,
                 linkURL: context.link.currentURL,
                 internalLinkId: context.link.currentInternalId,
                 savedTable: tagName == "table" ? context.table : nil,
@@ -652,7 +602,8 @@
 
                 let isNestedList = (tagName == "ul" || tagName == "ol") && context.pdf.list.depth > 0
                 let userOverrodeMargin =
-                    context.pdf.margin.top != nil
+                    context.marginOverridden
+                    || context.pdf.margin.top != nil
                     || context.pdf.margin.bottom != nil
                 if !isNestedList,
                     !userOverrodeMargin,
@@ -753,6 +704,7 @@
             context.pdf.layout.box.urx = scope.urx
             context.pdf.mode.preformatted = scope.preserveWhitespace
             context.pdf.mode.nowrap = scope.noWrap
+            context.pdf.mode.collapsesLineBreaks = scope.collapsesLineBreaks
             context.link.currentURL = scope.linkURL
             context.link.currentInternalId = scope.internalLinkId
         }
@@ -761,6 +713,10 @@
             if record(.pushStyle, context: &context) { return }
             context.styleScopeStack.append(Style.Snapshot(from: context))
 
+            context.marginOverridden =
+                context.marginOverridden || context.pdf.margin.top != nil || context.pdf.margin.bottom != nil
+            context.pdf.margin = .init()
+            context.pdf.padding = .init()
             context.forcePageBreakAfter = false
             context.avoidPageBreakAfter = false
             context.avoidPageBreakInside = false
@@ -787,35 +743,35 @@
                 context.forcePageBreakAfter = snapshot.forcePageBreakAfter
                 context.avoidPageBreakAfter = snapshot.avoidPageBreakAfter
                 context.avoidPageBreakInside = snapshot.avoidPageBreakInside
+                context.marginOverridden = snapshot.marginOverridden
             }
         }
     }
 
     extension PDF.HTML.Render.Context {
 
-        mutating func applyBoxModel() {
-            if let marginTop = pdf.margin.top, marginTop > .zero {
-                pdf.advance(marginTop)
-            }
-            if let marginLeft = pdf.margin.left {
-                pdf.layout.box.llx += marginLeft
-            }
-            if let marginRight = pdf.margin.right {
-                pdf.layout.box.urx -= marginRight
-            }
-            if let paddingTop = pdf.padding.top, paddingTop > .zero {
-                pdf.advance(paddingTop)
-            }
-            if let paddingLeft = pdf.padding.left {
-                pdf.layout.box.llx += paddingLeft
-            }
-            if let paddingRight = pdf.padding.right {
-                pdf.layout.box.urx -= paddingRight
-            }
+        mutating func applyBoxModel(replacing margin: PDF.Render.Margin, _ padding: PDF.Render.Padding) {
+            advance(from: margin.top, to: pdf.margin.top)
+            pdf.layout.box.llx += (pdf.margin.left ?? .zero) - (margin.left ?? .zero)
+            pdf.layout.box.urx -= (pdf.margin.right ?? .zero) - (margin.right ?? .zero)
+            advance(from: padding.top, to: pdf.padding.top)
+            pdf.layout.box.llx += (pdf.padding.left ?? .zero) - (padding.left ?? .zero)
+            pdf.layout.box.urx -= (pdf.padding.right ?? .zero) - (padding.right ?? .zero)
             if let explicitWidth = pdf.constraint.width {
                 pdf.layout.box.urx = pdf.layout.box.llx + explicitWidth
 
                 pdf.constraint.width = nil
+            }
+        }
+
+        private mutating func advance(
+            from old: ISO.`32000`.`2`.UserSpace.Height?,
+            to new: ISO.`32000`.`2`.UserSpace.Height?
+        ) {
+            let old = max(old ?? .zero, .zero)
+            let new = max(new ?? .zero, .zero)
+            if old != new {
+                pdf.advance(new - old)
             }
         }
     }
@@ -1131,8 +1087,8 @@
             replay(recording.commands, context: &context)
         }
 
-        private static func replay(
-            _ commands: [Table.Recording.Command],
+        static func replay(
+            _ commands: [Command],
             context: inout PDF.HTML.Render.Context
         ) {
             for command in commands {

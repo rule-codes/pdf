@@ -377,7 +377,7 @@
                         let destination = ISO.`32000`.`2`.Destination.xyz(
                             page: number - 1,
                             left: nil,
-                            top: y,
+                            top: pages[number - 1].mediaBox.ury - (y - .zero),
                             zoom: nil
                         )
                         let link = ISO.`32000`.`2`.Annotation.Link(destination: destination)

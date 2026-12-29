@@ -2,7 +2,7 @@
     import Renderer
     import Renderer_Document
 
-    extension PDF.HTML.Render.Context.Table.Recording {
+    extension PDF.HTML.Render.Context {
 
         enum Command {
 

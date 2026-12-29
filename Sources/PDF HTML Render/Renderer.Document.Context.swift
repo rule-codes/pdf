@@ -1,4 +1,5 @@
 #if HTML
+    import Cardinal
     import Geometry
     import HTML
     import ISO
@@ -13,12 +14,23 @@
 
         static func pdfHTML(state: Ownership.Mutable<PDF.HTML.Render.Context>) -> Self {
 
-            func record(_ action: Renderer.Document.Action) {
-                state.value.speculativeActions?.append(action)
+            func record(_ command: PDF.HTML.Render.Context.Command) {
+                state.value.speculativeActions?.append(command)
+            }
+
+            func speculate() {
+                guard state.value.speculativeSnapshot == nil else { return }
+                state.value.speculativeSnapshot = state.value
+                state.value.speculativeActions = []
+            }
+
+            func openElements() -> Cardinal {
+                Cardinal(UInt(state.value.elementStack.count))
             }
 
             func resolveSpeculative(minimumRequired: ISO.`32000`.`2`.UserSpace.Height) {
-                guard let snapshot = state.value.speculativeSnapshot,
+                guard state.value.keptDepth == nil,
+                    let snapshot = state.value.speculativeSnapshot,
                     let actions = state.value.speculativeActions
                 else { return }
 
@@ -38,10 +50,35 @@
                 state.value.pdf.flush.inline()
                 state.value.pdf.page.new()
 
-                for action in actions {
-                    state.value.interpret(action)
+                PDF.HTML.Render.Context.replay(actions, context: &state.value)
+            }
+
+            func resolveKept(isHeading: Bool) {
+                state.value.keptDepth = nil
+                guard let snapshot = state.value.speculativeSnapshot,
+                    let actions = state.value.speculativeActions
+                else { return }
+
+                if state.value.pdf.finished.count > snapshot.pdf.finished.count && !snapshot.pdf.page.isEmpty {
+                    var moved = snapshot
+                    moved.pdf.flush.inline()
+                    moved.pdf.page.new()
+                    let pageCount = moved.pdf.finished.count
+                    PDF.HTML.Render.Context.replay(actions, context: &moved)
+
+                    if moved.pdf.finished.count == pageCount {
+                        state.value = moved
+                        return
+                    }
+                }
+
+                if !isHeading && !state.value.avoidsPageBreakAfter {
+                    state.value.speculativeSnapshot = nil
+                    state.value.speculativeActions = nil
                 }
             }
+
+            state.value.pdf.mode.collapsesLineBreaks = true
 
             return .init(
                 text: {
@@ -50,15 +87,15 @@
                 },
                 break: Renderer.Document.Break(
                     line: {
-                        record(.break(.line))
+                        record(.lineBreak)
                         state.value.lineBreak()
                     },
                     thematic: {
-                        record(.break(.thematic))
+                        record(.thematicBreak)
                         state.value.thematicBreak()
                     },
                     page: {
-                        record(.break(.page))
+                        record(.pageBreak)
                         state.value.pageBreak()
                     }
                 ),
@@ -68,34 +105,42 @@
                 },
                 push: Renderer.Document.Push(
                     block: {
-                        record(.push(.block(role: $0, style: $1)))
+                        record(.pushBlock(role: $0, style: $1))
                         PDF.HTML.Render.Context._pushBlock(&state.value, role: $0, style: $1)
                     },
                     inline: {
-                        record(.push(.inline(role: $0, style: $1)))
+                        record(.pushInline(role: $0, style: $1))
                         PDF.HTML.Render.Context._pushInline(&state.value, role: $0, style: $1)
                     },
                     list: {
-                        record(.push(.list(kind: $0, start: $1)))
+                        record(.pushList(kind: $0, start: $1))
                         PDF.HTML.Render.Context._pushList(&state.value, kind: $0, start: $1)
                     },
                     item: {
-                        record(.push(.item))
+                        record(.pushItem)
                         PDF.HTML.Render.Context._pushItem(&state.value)
                     },
                     link: {
-                        record(.push(.link(destination: $0)))
+                        record(.pushLink(destination: $0))
                         PDF.HTML.Render.Context._pushLink(&state.value, destination: $0)
                     },
                     attributes: {
-                        record(.push(.attributes))
+                        record(.pushAttributes)
                         PDF.HTML.Render.Context._pushAttributes(&state.value)
                     },
                     element: { tagName, isBlock, isVoid, isPreElement in
                         if isBlock {
                             let isHeading = HTML.Tag.Element<Never>.headingLevel(for: tagName) != nil
 
-                            if !isHeading && state.value.speculativeSnapshot != nil {
+                            if state.value.keptDepth == nil && state.value.table == nil
+                                && state.value.avoidsPageBreakInside
+                            {
+                                state.value.pdf.flush.inline()
+                                speculate()
+                                state.value.keptDepth = openElements()
+                            } else if isHeading {
+                                speculate()
+                            } else if state.value.speculativeSnapshot != nil && !state.value.avoidsPageBreakAfter {
                                 let lineHeight = state.value.pdf.style.line.height
                                 let marginTop = ISO.`32000`.`2`.UserSpace.Size<1>(
                                     HTML.Tag.Element<Never>.blockMargins(
@@ -109,21 +154,14 @@
                                 let minimumFollowingContent = marginTop + lineHeight * 3
                                 resolveSpeculative(minimumRequired: minimumFollowingContent)
                             }
-
-                            if isHeading && state.value.speculativeSnapshot == nil {
-                                state.value.speculativeSnapshot = state.value
-                                state.value.speculativeActions = []
-                            }
                         }
 
                         record(
-                            .push(
-                                .element(
-                                    tagName: tagName,
-                                    isBlock: isBlock,
-                                    isVoid: isVoid,
-                                    isPreElement: isPreElement
-                                )
+                            .pushElement(
+                                tagName: tagName,
+                                isBlock: isBlock,
+                                isVoid: isVoid,
+                                isPreElement: isPreElement
                             )
                         )
                         PDF.HTML.Render.Context._pushElement(
@@ -135,62 +173,66 @@
                         )
                     },
                     style: {
-                        record(.push(.style))
+                        record(.pushStyle)
                         PDF.HTML.Render.Context._pushStyle(&state.value)
                     }
                 ),
                 pop: Renderer.Document.Pop(
                     block: {
-                        record(.pop(.block))
+                        record(.popBlock)
                         PDF.HTML.Render.Context._popBlock(&state.value)
                     },
                     inline: {
-                        record(.pop(.inline))
+                        record(.popInline)
                         PDF.HTML.Render.Context._popInline(&state.value)
                     },
                     list: {
-                        record(.pop(.list))
+                        record(.popList)
                         PDF.HTML.Render.Context._popList(&state.value)
                     },
                     item: {
-                        record(.pop(.item))
+                        record(.popItem)
                         PDF.HTML.Render.Context._popItem(&state.value)
                     },
                     link: {
-                        record(.pop(.link))
+                        record(.popLink)
                         PDF.HTML.Render.Context._popLink(&state.value)
                     },
                     attributes: {
-                        record(.pop(.attributes))
+                        record(.popAttributes)
                         PDF.HTML.Render.Context._popAttributes(&state.value)
                     },
                     element: {
-                        record(.pop(.element(isBlock: $0)))
+                        record(.popElement(isBlock: $0))
+                        let tagName = state.value.elementStack.last?.tagName
                         PDF.HTML.Render.Context._popElement(&state.value, isBlock: $0)
+                        if $0, state.value.keptDepth == openElements() {
+                            resolveKept(
+                                isHeading: tagName.flatMap { HTML.Tag.Element<Never>.headingLevel(for: $0) } != nil
+                            )
+                        }
                     },
                     style: {
-                        record(.pop(.style))
+                        record(.popStyle)
                         PDF.HTML.Render.Context._popStyle(&state.value)
                     }
                 ),
                 setAttribute: {
-                    record(.attribute(set: $0, value: $1))
+                    record(.setAttribute(name: $0, value: $1))
                     state.value.set(attribute: $0, $1)
                 },
                 applyInlineStyle: {
+                    record(.inlineStyle($0))
                     let handled = state.value.apply(inlineStyle: $0)
 
-                    if state.value.avoidPageBreakAfter && state.value.speculativeSnapshot == nil {
-                        state.value.speculativeSnapshot = state.value
-                        state.value.speculativeActions = []
+                    if state.value.avoidPageBreakAfter {
+                        speculate()
                     }
                     return handled
                 },
                 speculative: Renderer.Document.Speculative(
                     begin: {
-                        guard state.value.speculativeSnapshot == nil else { return }
-                        state.value.speculativeSnapshot = state.value
-                        state.value.speculativeActions = []
+                        speculate()
                     },
                     check: { minimumRequired in
                         resolveSpeculative(

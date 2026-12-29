@@ -9,7 +9,7 @@
 
         struct Recording {
 
-            var commands: [Command] = []
+            var commands: [PDF.HTML.Render.Context.Command] = []
 
             let savedY: ISO.`32000`.`2`.UserSpace.Y
 

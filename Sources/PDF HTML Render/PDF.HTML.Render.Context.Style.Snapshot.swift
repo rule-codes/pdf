@@ -15,6 +15,10 @@
             let forcePageBreakAfter: Bool
             let avoidPageBreakAfter: Bool
             let avoidPageBreakInside: Bool
+            let marginOverridden: Bool
+            let preformatted: Bool
+            let nowrap: Bool
+            let collapsesLineBreaks: Bool
 
             init(from context: PDF.HTML.Render.Context) {
                 self.style = context.pdf.style
@@ -26,6 +30,10 @@
                 self.forcePageBreakAfter = context.forcePageBreakAfter
                 self.avoidPageBreakAfter = context.avoidPageBreakAfter
                 self.avoidPageBreakInside = context.avoidPageBreakInside
+                self.marginOverridden = context.marginOverridden
+                self.preformatted = context.pdf.mode.preformatted
+                self.nowrap = context.pdf.mode.nowrap
+                self.collapsesLineBreaks = context.pdf.mode.collapsesLineBreaks
             }
         }
     }
@@ -36,6 +44,9 @@
             context.pdf.margin = margin
             context.pdf.padding = padding
             context.pdf.constraint = constraint
+            context.pdf.mode.preformatted = preformatted
+            context.pdf.mode.nowrap = nowrap
+            context.pdf.mode.collapsesLineBreaks = collapsesLineBreaks
 
             context.pdf.layout.box.llx = layoutBoxLLX
             context.pdf.layout.box.urx = layoutBoxURX

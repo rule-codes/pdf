@@ -52,18 +52,12 @@
         }
 
         @Test
-        func `a class, raw bytes, a style sheet and an identity draw nothing`() {
-            var context = PDF.HTML.Render.prepareContext(configuration: .init())
-            context.interpret(.text("A"))
-            for action: Renderer.Document.Action in [
+        func `a class, raw bytes, a style sheet and an identity draw nothing`() throws {
+            let others: [Renderer.Document.Action] = [
                 .class(add: "wide"), .raw([]), .style(register: "a", atRule: nil, selector: nil, pseudo: nil),
                 .push(.identity(.init(1))), .pop(.identity),
-            ] {
-                context.interpret(action)
-            }
-            context.interpret(.text("B"))
-            context.pdf.flush.inline()
-            let drawing = context.pdf.pages.map(Drawing.init)
+            ]
+            let drawing = try Drawing.pages([.text("A")] + others + [.text("B")])
             #expect(drawing.map { $0.texts.keys.sorted() } == [["A", "B"]])
             #expect(drawing.first?.texts["A"]?.y == drawing.first?.texts["B"]?.y)
         }
