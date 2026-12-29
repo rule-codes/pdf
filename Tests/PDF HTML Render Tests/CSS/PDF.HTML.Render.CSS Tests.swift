@@ -244,11 +244,11 @@
                 .split(separator: "\n").dropFirst().joined(separator: " ")
         }
 
-        private let plain = "BT 0 g /F5 12 Tf 36 795.89 Td (A) Tj EMC ET"
+        private let plain = "BT 0 g /F5 12 Tf 36 795.89 Td (A) Tj ET EMC"
 
         @Test
         func `a color fills the text and a background fills behind it`() throws {
-            #expect(try drawn(W3C.CSS.Color.Property.color(.named(.lime))) == "BT 0 1 0 rg /F5 12 Tf 36 795.89 Td (A) Tj EMC ET")
+            #expect(try drawn(W3C.CSS.Color.Property.color(.named(.lime))) == "BT 0 1 0 rg /F5 12 Tf 36 795.89 Td (A) Tj ET EMC")
             #expect(try drawn(W3C.CSS.Color.Property.global(.inherit)) == plain)
             #expect(
                 try drawn(W3C.CSS.BackgroundColor.color(W3C.CSS.Color.named(.lime)))
@@ -260,8 +260,8 @@
 
         @Test
         func `a font style and a weight choose the face`() throws {
-            let italic = "BT 0 g /F7 12 Tf 36 795.89 Td (A) Tj EMC ET"
-            let bold = "BT 0 g /F6 12 Tf 36 795.89 Td (A) Tj EMC ET"
+            let italic = "BT 0 g /F7 12 Tf 36 795.89 Td (A) Tj ET EMC"
+            let bold = "BT 0 g /F6 12 Tf 36 795.89 Td (A) Tj ET EMC"
             #expect(try drawn(W3C.CSS.FontStyle.italic) == italic)
             #expect(try drawn(W3C.CSS.FontStyle.oblique) == italic)
             #expect(try drawn(W3C.CSS.FontStyle.normal) == plain)
@@ -323,7 +323,7 @@
                     .css.lineHeight(value)
                 }
                 .css.lineHeight(.multiple(3))
-                return try lines(stream(view), "Td").last?.last
+                return try Drawing.step(stream(view))
             }
             #expect(try distance(.normal) == -14.4)
             #expect(try distance(.multiple(2)) == -24)
@@ -340,9 +340,9 @@
         @Test
         func `an author line height reads normal a number and a percentage`() throws {
             for (value, y) in ["normal": -14.4, " 2 ": -24, "150%": -18, "nan": -14.4, "x%": -14.4, "inf": -14.4] {
-                #expect(try lines(authored("p { line-height: \(value) }"), "Td").last?.last == y, "\(value)")
+                #expect(try Drawing.step(authored("p { line-height: \(value) }")) == y, "\(value)")
             }
-            #expect(try lines(authored("br { line-height: 2 } p { line-height: 3 } p { line-height: normal }"), "Td").last?.last == -14.4)
+            #expect(try Drawing.step(authored("br { line-height: 2 } p { line-height: 3 } p { line-height: normal }")) == -14.4)
         }
 
         @Test

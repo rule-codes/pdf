@@ -855,10 +855,10 @@
                     }
                 }
                 let bytes = try pageBytes(PDF.HTML.Render.pages { V() })
-                let lineBreaks = bytes.tjPositions().filter { $0.y < 0 }.count
+                let lines = Set(bytes.absoluteTjPositions().map(\.y)).count
                 #expect(
-                    lineBreaks >= 2,
-                    "Paragraph with nowrap child in middle must still wrap at line boundaries; got \(lineBreaks) line-breaks (Tj with y<0). The nowrap child's mode mutation should be scoped to the child, not leak to the whole paragraph."
+                    lines >= 3,
+                    "Paragraph with nowrap child in middle must still wrap at line boundaries; got \(lines) lines. The nowrap child's mode mutation should be scoped to the child, not leak to the whole paragraph."
                 )
             }
 

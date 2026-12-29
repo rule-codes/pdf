@@ -38,6 +38,26 @@
             }
         }
 
+        static func step(_ content: String) -> Double? {
+            var y = 0.0
+            var baselines: [Double] = []
+            for line in content.split(separator: "\n") {
+                let words = line.split(separator: " ")
+                switch words.last {
+                case "BT": y = 0
+
+                case "Td": y += words.dropFirst().first.flatMap { Double($0) } ?? 0
+
+                case "Tj": baselines.append(y)
+
+                default: break
+                }
+            }
+            guard baselines.count > 1 else { return nil }
+            let last = baselines.suffix(2)
+            return ((last[last.endIndex - 1] - last[last.startIndex]) * 100).rounded() / 100
+        }
+
         static func pages(
             configuration: PDF.HTML.Render.Configuration = .init(),
             _ actions: [Renderer.Document.Action]

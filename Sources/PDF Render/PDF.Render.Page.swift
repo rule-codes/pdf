@@ -29,7 +29,7 @@
                 return
             }
 
-            base.flush.text()
+            base.closeMarks()
 
             let currentStream = ISO.`32000`.`2`.Content.Stream(
                 data: base.stream.data,
@@ -46,6 +46,7 @@
 
             base.stream = .init()
             base.annotations = []
+            base.reopenMarks()
 
             base.layout.box.lly = base.layout.initial.lly
         }
@@ -64,7 +65,7 @@
         }
 
         public var isEmpty: Bool {
-            base.stream.data.isEmpty
+            base.stream.data.count == base.reopened
                 && !base.text.blockOpen
                 && base.inline.runs.isEmpty
         }

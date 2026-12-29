@@ -233,7 +233,7 @@
         func `text after an item stands on a line of its own`() throws {
             let actions = try #require(kinds.first { $0.0 == "item" }).1
             let moves = stream(try PDF.HTML.Render.pages { Actions(actions: actions) }).split(separator: "\n").filter { $0.hasSuffix(" Td") }
-            #expect(moves == ["41 795.89 Td", "15 0 Td", "0 -14.4 Td"])
+            #expect(moves == ["41 795.89 Td", "15 0 Td", "56 781.49 Td"])
         }
 
         @Test
@@ -256,11 +256,11 @@
                 "thematic": ["0.5 G", "1 w", "36 799.89 m", "559.28 799.89 l"],
                 "page": ["0 g", "/F5 12 Tf", "36 795.89 Td", "(A) Tj", "0 g", "/F5 12 Tf", "36 795.89 Td", "(B) Tj"],
                 "image": ["0.5 g", "/F7 12 Tf", "36 795.89 Td", "([A]) Tj"],
-                "block": ["0.4 g", "/F6 20 Tf", "56 789.23 Td", "(A) Tj", "0 g", "/F5 12 Tf", "-20 -17.34 Td", "(B) Tj"],
+                "block": ["0.4 g", "/F6 20 Tf", "56 789.23 Td", "(A) Tj", "0 g", "/F5 12 Tf", "36 771.89 Td", "(B) Tj"],
                 "inline": ["0 g", "/F8 20 Tf", "36 795.89 Td", "(A) Tj", "/F5 12 Tf", "14.44 0 Td", "(B) Tj"],
                 "list": [
-                    "0 g", "/F5 12 Tf", "41 795.89 Td", "(3.) Tj", "15 0 Td", "(A) Tj", "-15 -14.4 Td", "(4.) Tj", "15 0 Td", "(B) Tj",
-                    "-20 -14.4 Td", "(C) Tj",
+                    "0 g", "/F5 12 Tf", "41 795.89 Td", "(3.) Tj", "15 0 Td", "(A) Tj", "0 g", "/F5 12 Tf", "41 781.49 Td", "(4.) Tj", "15 0 Td", "(B) Tj",
+                    "0 g", "/F5 12 Tf", "36 767.09 Td", "(C) Tj",
                 ],
                 "link": ["0 0 0.8 rg", "/F5 12 Tf", "36 795.89 Td", "(A) Tj", "0 0 0.8 RG"] + line
                     + ["0 g", "/F5 12 Tf", "44.66 795.89 Td", "(B) Tj"],
@@ -278,8 +278,8 @@
         @Test
         func `a line break puts the text after it lower at the same place`() throws {
             let content = stream(try PDF.HTML.Render.pages { Actions(actions: [.text("A"), .break(.line), .text("B")]) })
-            let move = try #require(content.split(separator: "\n").last { $0.hasSuffix(" Td") })
-            #expect(move == "0 -14.4 Td")
+            let places = content.split(separator: "\n").filter { $0.hasSuffix(" Td") }
+            #expect(places == ["36 795.89 Td", "36 781.49 Td"])
         }
     }
 #endif

@@ -57,6 +57,25 @@
             }
 
             @Test
+            func `A paragraph in an embedded font over two pages gives each page its own text`() throws {
+                let font = try Fixture.font()
+                var context = PDF.Render(x: 72, y: 72, availableWidth: 50, availableHeight: 20, paper: .letter)
+                context.append(inline: try PDF.Render.Run(encoding: "Привет мир", font: font, size: 12, color: .black))
+                context.flush.inline()
+
+                let spans = context.pages.map { page in
+                    page.contents.map { String(decoding: $0.data.map(\.underlying), as: UTF8.self).split(separator: "\n").first }
+                }
+                #expect(spans == [[Self.span("Привет ")], [Self.span("мир")]])
+            }
+
+            private static func span(_ text: String) -> Substring? {
+                var builder = ISO.`32000`.`2`.Content.Stream.Builder()
+                builder.beginActualTextSpan(text)
+                return String(decoding: builder.data.map(\.underlying), as: UTF8.self)[...]
+            }
+
+            @Test
             func `A document in an embedded font keeps text that the font does not cover out`() throws {
                 let font = try Fixture.font()
                 #expect(throws: PDF.Render.Text.Error.unencodable(["中"])) {

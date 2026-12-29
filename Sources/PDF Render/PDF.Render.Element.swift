@@ -35,15 +35,10 @@
 
             let (tagName, properties) = markedContentInfo(for: view.tag)
 
-            if let properties, !properties.isEmpty {
-                context.stream.beginMarkedContent(tag: tagName, properties: properties)
-            } else {
-                context.stream.beginMarkedContent(tag: tagName)
-            }
+            context.beginMarked(tagName, properties: properties)
+            defer { context.endMarked() }
 
             try Content._render(view.content, context: &context)
-
-            context.stream.endMarkedContent()
         }
 
         private static func markedContentInfo(

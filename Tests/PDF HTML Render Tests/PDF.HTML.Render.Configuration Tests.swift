@@ -30,17 +30,14 @@
     }
 
     private func distance(_ font: ISO.`32000`.`2`.Font, _ leading: W3C.CSS.LineHeight) throws -> Double? {
-        try PDF.HTML.Render.pages(configuration: .init(text: .init(font: font, leading: leading))) {
+        let pages = try PDF.HTML.Render.pages(configuration: .init(text: .init(font: font, leading: leading))) {
             "A"
             WHATWG.HTML.BR.Element()
             "B"
         }
-        .flatMap { page in
-            String(decoding: page.contents.flatMap { $0.data }, as: UTF8.self).split(separator: "\n")
-        }
-        .last { $0.hasSuffix(" Td") }
-        .flatMap { $0.split(separator: " ").dropFirst().first }
-        .flatMap { Double($0) }
+        return Drawing.step(
+            pages.map { String(decoding: $0.contents.flatMap { $0.data }, as: UTF8.self) }.joined(separator: "\n")
+        )
     }
 
     @Suite

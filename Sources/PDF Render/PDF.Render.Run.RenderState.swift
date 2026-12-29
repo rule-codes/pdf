@@ -5,6 +5,7 @@
     import ISO
     public import ISO_32000_2
     import ISO_32000_2_Interactive_features
+    import ISO_32000_2_Syntax
     import ISO_32000_2_Terms_and_definitions
     import ISO_32000_2_Graphics
     import ISO_32000_2_Text
@@ -20,13 +21,16 @@
         ) {
             let actualText = buildActualText(from: runs)
             if !actualText.isEmpty {
-                context.stream.beginActualTextSpan(actualText)
+                context.beginMarked(.span, properties: [.actualText: .string(actualText)])
             }
             defer {
                 if !actualText.isEmpty {
-                    context.stream.endActualTextSpan()
+                    context.endMarked()
                 }
             }
+
+            var written = Position(run: 0, offset: 0)
+            var cut = written
 
             let measure: Double? = context.mode.nowrap ? nil : context.layout.box.width.underlying
             let preformatted = context.mode.preformatted
@@ -40,7 +44,15 @@
             var currentRunIndex = 0
 
             func flush(_ state: inout RenderState, _ context: inout PDF.Render) {
-                emitLines(state, runs: runs, measure: measure, isFirstLine: &isFirstLine, context: &context)
+                emitLines(
+                    state,
+                    runs: runs,
+                    measure: measure,
+                    isFirstLine: &isFirstLine,
+                    written: &written,
+                    cut: &cut,
+                    context: &context
+                )
                 state.clearLine()
             }
 
@@ -61,13 +73,17 @@
 
                 func endWord() {
                     guard state.hasWord else { return }
-                    state.endWord(width: run.width(of: state.word), runIndex: currentRunIndex)
+                    state.endWord(
+                        width: run.width(of: state.word),
+                        end: Position(run: currentRunIndex, offset: consumed)
+                    )
                 }
 
                 let composite = run.font.isEmbedded
                 let unitLength = composite ? 2 : 1
                 var scalars = run.scalars.makeIterator()
                 var rest = run.bytes[...]
+                var consumed: Int { run.bytes.count - rest.count }
                 while rest.count >= unitLength, let byte = rest.first {
 
                     let unit = rest.prefix(unitLength)
@@ -126,14 +142,42 @@
             let byteLength: Int
             let width: ISO.`32000`.`2`.UserSpace.Width
             var gapAfter: ISO.`32000`.`2`.UserSpace.Width
-            let runIndex: Int
+            let end: Position
 
-            init(_ bytes: ArraySlice<Byte>, width: ISO.`32000`.`2`.UserSpace.Width, runIndex: Int) {
+            init(_ bytes: ArraySlice<Byte>, width: ISO.`32000`.`2`.UserSpace.Width, end: Position) {
                 self.byteLength = bytes.count
                 self.width = width
                 self.gapAfter = .quantized(0)
-                self.runIndex = runIndex
+                self.end = end
             }
+        }
+
+        fileprivate struct Position {
+            let run: Int
+            let offset: [Byte].Index
+        }
+
+        private static func actualText(
+            of runs: [PDF.Render.Run],
+            from start: Position,
+            to end: Position? = nil
+        ) -> String {
+            let last = end?.run ?? runs.index(before: runs.endIndex)
+            return buildActualText(
+                from: (start.run...last).map { index in
+                    let run = runs[index]
+                    let lower = index == start.run ? start.offset : 0
+                    let upper = index == end?.run ? end?.offset ?? run.bytes.count : run.bytes.count
+                    let unit = run.font.isEmbedded ? 2 : 1
+                    return PDF.Render.Run(
+                        bytes: Array(run.bytes[lower..<upper]),
+                        scalars: run.scalars.isEmpty ? [] : Array(run.scalars[lower / unit..<upper / unit]),
+                        font: run.font,
+                        size: run.size,
+                        color: run.color
+                    )
+                }
+            )
         }
 
         private static func emitLines(
@@ -141,6 +185,8 @@
             runs: [PDF.Render.Run],
             measure: Double?,
             isFirstLine: inout Bool,
+            written: inout Position,
+            cut: inout Position,
             context: inout PDF.Render
         ) {
             let lines = Typesetting.lines(
@@ -150,7 +196,19 @@
             var bytes = state.lineBytes[...]
             var words = state.words[...]
             for line in lines {
+                if !context.mode.measurement,
+                    context.page.exceeds(adding: context.style.line.height),
+                    context.splitActualText(
+                        before: actualText(of: runs, from: cut, to: written),
+                        after: actualText(of: runs, from: written)
+                    )
+                {
+                    cut = written
+                }
                 emitLine(words.prefix(line.count), bytes: &bytes, runs: runs, context: &context, isFirstLine: isFirstLine)
+                if let word = words.prefix(line.count).last {
+                    written = word.end
+                }
                 words = words.dropFirst(line.count)
                 isFirstLine = false
             }
@@ -202,7 +260,7 @@
             var current: (index: Int, run: PDF.Render.Run)?
 
             for word in words {
-                if let ended = current, ended.index != word.runIndex {
+                if let ended = current, ended.index != word.end.run {
 
                     if !segmentBytes.isEmpty {
                         emitSegment(
@@ -222,8 +280,8 @@
                 segmentBytes.append(contentsOf: bytes.prefix(word.byteLength))
                 bytes = bytes.dropFirst(word.byteLength)
                 segmentWidth += word.width
-                if current?.index != word.runIndex {
-                    current = (index: word.runIndex, run: runs[word.runIndex])
+                if current?.index != word.end.run {
+                    current = (index: word.end.run, run: runs[word.end.run])
                 }
 
                 currentX += word.width
@@ -457,8 +515,8 @@
 
         var word: ArraySlice<Byte> { lineBytes.dropFirst(wordStart) }
 
-        mutating func endWord(width: ISO.`32000`.`2`.UserSpace.Width, runIndex: Int) {
-            words.append(PDF.Render.Run.WordDescriptor(word, width: width, runIndex: runIndex))
+        mutating func endWord(width: ISO.`32000`.`2`.UserSpace.Width, end: PDF.Render.Run.Position) {
+            words.append(PDF.Render.Run.WordDescriptor(word, width: width, end: end))
             wordStart = lineBytes.count
         }
 

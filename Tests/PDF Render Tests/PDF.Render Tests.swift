@@ -33,10 +33,10 @@
         String(decoding: context.stream.data.map(\.underlying), as: UTF8.self).split(separator: "\n").map(String.init)
     }
 
-    private func shown(_ context: PDF.Render) -> [String] {
-        let written = lines(context)
-        #expect(written.count { $0.hasSuffix("BDC") } == written.count { $0 == "EMC" })
-        return written.filter { $0 != "EMC" }
+    private func lines(_ page: ISO.`32000`.`2`.Page) -> [String] {
+        page.contents.flatMap { content in
+            String(decoding: content.data.map(\.underlying), as: UTF8.self).split(separator: "\n").map(String.init)
+        }
     }
 
     private func text(_ marker: PDF.Render.Marker) -> String? {
@@ -750,12 +750,12 @@
             var line = page()
             try line.text("a")
             line.break.line()
-            #expect(shown(line) == ["/Span << /ActualText (a)>> BDC", "BT", "0 g", "/F1 12 Tf", "10 771.73 Td", "(a) Tj"])
+            #expect(lines(line) == ["/Span << /ActualText (a)>> BDC", "BT", "0 g", "/F1 12 Tf", "10 771.73 Td", "(a) Tj", "ET", "EMC"])
             var rule = page()
             try rule.text("a")
             rule.break.thematic()
             #expect(
-                shown(rule) == [
+                lines(rule) == [
                     "/Span << /ActualText (a)>> BDC",
                     "BT",
                     "0 g",
@@ -763,6 +763,7 @@
                     "10 771.73 Td",
                     "(a) Tj",
                     "ET",
+                    "EMC",
                     "0.7 G",
                     "0.5 w",
                     "10 761.6 m",
@@ -773,9 +774,8 @@
             var sheet = page()
             try sheet.text("a")
             sheet.break.page()
-            let finished = String(decoding: sheet.finished[0].contents[0].data.map(\.underlying), as: UTF8.self)
             #expect(
-                finished.split(separator: "\n").filter { $0 != "EMC" } == [
+                lines(sheet.finished[0]) == [
                     "/Span << /ActualText (a)>> BDC",
                     "BT",
                     "0 g",
@@ -783,9 +783,78 @@
                     "10 771.73 Td",
                     "(a) Tj",
                     "ET",
+                    "EMC",
                 ]
             )
             #expect(sheet.page.isEmpty)
+        }
+
+        @Test func `a word stands in a text block inside its span`() throws {
+            var context = page()
+            try context.text("a")
+            context.flush.inline()
+            #expect(lines(context) == ["/Span << /ActualText (a)>> BDC", "BT", "0 g", "/F1 12 Tf", "10 771.73 Td", "(a) Tj", "ET", "EMC"])
+        }
+
+        @Test func `a table cell opens and closes outside every text block`() throws {
+            var context = page()
+            try ISO.`32000`.`2`.Text("a").render(context: &context)
+            try PDF.Render.Element(tag: ISO.`32000`.`2`.TD()) { ISO.`32000`.`2`.Text("b") }.render(context: &context)
+            #expect(
+                lines(context) == [
+                    "BT", "0 g", "/F1 12 Tf", "10 773.38 Td", "(a) Tj", "ET",
+                    "/TD BMC",
+                    "BT", "0 g", "/F1 12 Tf", "10 758.98 Td", "(b) Tj", "ET",
+                    "EMC",
+                ]
+            )
+        }
+
+        @Test func `a paragraph over two pages has one span on each, with the text of that page`() throws {
+            var context = PDF.Render(x: 10, y: 10, availableWidth: 40, availableHeight: 20, paper: .letter)
+            try context.text("alpha beta")
+            context.flush.inline()
+            #expect(
+                context.pages.map(lines) == [
+                    ["/Span << /ActualText (alpha )>> BDC", "BT", "0 g", "/F1 12 Tf", "10 771.73 Td", "(alpha) Tj", "ET", "EMC"],
+                    ["/Span << /ActualText (beta)>> BDC", "BT", "0 g", "/F1 12 Tf", "10 771.73 Td", "(beta) Tj", "ET", "EMC"],
+                ]
+            )
+        }
+
+        @Test func `a cell that runs over a page is tagged on both pages`() throws {
+            var context = PDF.Render(x: 10, y: 10, availableWidth: 40, availableHeight: 20, paper: .letter)
+            try PDF.Render.Element(tag: ISO.`32000`.`2`.TD()) {
+                ISO.`32000`.`2`.Text("alpha beta")
+            }.render(context: &context)
+            #expect(
+                context.pages.map(lines) == [
+                    ["/TD BMC", "BT", "0 g", "/F1 12 Tf", "10 773.38 Td", "(alpha ) Tj", "ET", "EMC"],
+                    ["/TD BMC", "BT", "0 g", "/F1 12 Tf", "10 773.38 Td", "(beta) Tj", "ET", "EMC"],
+                ]
+            )
+        }
+
+        @Test func `a tag whose content starts on the next page moves there whole`() throws {
+            var context = PDF.Render(x: 10, y: 10, availableWidth: 200, availableHeight: 20, paper: .letter)
+            try ISO.`32000`.`2`.Text("a").render(context: &context)
+            try PDF.Render.Element(tag: ISO.`32000`.`2`.TD()) { ISO.`32000`.`2`.Text("b") }.render(context: &context)
+            #expect(
+                context.pages.map(lines) == [
+                    ["BT", "0 g", "/F1 12 Tf", "10 773.38 Td", "(a) Tj", "ET"],
+                    ["/TD BMC", "BT", "0 g", "/F1 12 Tf", "10 773.38 Td", "(b) Tj", "ET", "EMC"],
+                ]
+            )
+        }
+
+        @Test func `a tag that ends right after a page break leaves nothing on the new page`() throws {
+            var context = page()
+            context.beginMarked(.td)
+            try ISO.`32000`.`2`.Text("a").render(context: &context)
+            context.break.page()
+            context.endMarked()
+            #expect(context.page.isEmpty)
+            #expect(context.pages.map(lines) == [["/TD BMC", "BT", "0 g", "/F1 12 Tf", "10 773.38 Td", "(a) Tj", "ET", "EMC"]])
         }
 
         @Test func `a new page closes the text of the page before it`() throws {
@@ -937,7 +1006,7 @@
             try add(" h", .highlight(.gray(0.9)), .black)
             context.flush.inline()
             #expect(
-                shown(context) == [
+                lines(context) == [
                     "/Span << /ActualText (a bc u s h)>> BDC",
                     "BT",
                     "0 g",
@@ -977,6 +1046,8 @@
                     "/F1 10 Tf",
                     "47.8 771.73 Td",
                     "(h) Tj",
+                    "ET",
+                    "EMC",
                 ]
             )
         }

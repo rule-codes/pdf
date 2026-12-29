@@ -53,6 +53,10 @@
 
             internal var scopes: [Scope] = []
 
+            internal var marks: [Mark] = []
+
+            internal var reopened: [Byte].Index = 0
+
             public var paper: ISO.`32000`.`2`.UserSpace.Rectangle
 
             public var finished: [ISO.`32000`.`2`.Page] = []
