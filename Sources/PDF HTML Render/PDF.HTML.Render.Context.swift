@@ -168,25 +168,8 @@
 
             let copy = copy content
 
-            if var recording = table?.recording.take() {
-                recording.commands.append(.text(copy))
-
-                if recording.currentCellColumn != nil {
-                    let style = pdf.style
-                    let space = style.font.winAnsi.width(of: [Byte(UInt8.ascii.space)], atSize: style.size)
-                    do throws(PDF.Render.Text.Error) {
-                        for run in try PDF.Render.Run.runs(encoding: copy, font: style.font, size: style.size, color: style.color) {
-                            for word in run.bytes.split(whereSeparator: { ASCII.Classification.isWhitespace($0.underlying) }) {
-                                recording.append(word: run.font.winAnsi.width(of: word, atSize: run.size))
-                            }
-                            for byte in run.bytes where ASCII.Classification.isWhitespace(byte.underlying) {
-                                recording.currentLineWidth += space
-                            }
-                        }
-                    } catch {
-                    }
-                }
-                table?.recording = recording
+            if table?.recording != nil {
+                table?.recording?.commands.append(.text(copy))
                 return
             }
 
@@ -217,11 +200,8 @@
         }
 
         mutating func lineBreak() {
-            if var recording = table?.recording.take() {
-                recording.commands.append(.lineBreak)
-
-                recording.endLine()
-                table?.recording = recording
+            if table?.recording != nil {
+                table?.recording?.commands.append(.lineBreak)
                 return
             }
             if pdf.inline.hasRuns {
@@ -281,9 +261,6 @@
         mutating func set(attribute name: String, _ value: String?) {
             if table?.recording != nil {
                 table?.recording?.commands.append(.setAttribute(name: name, value: value))
-                if name == "colspan" && table?.recording?.elementDepth == 1 {
-                    table?.recording?.pendingColspan = value.map { .init(value: $0) } ?? 1
-                }
                 return
             }
             if let value {
@@ -294,15 +271,15 @@
         }
 
         mutating func apply(inlineStyle property: Any) -> Bool {
-            if var recording = table?.recording.take() {
-                recording.commands.append(.inlineStyle(property))
-
-                if recording.elementDepth == 1 {
-                    Self.captureCellWidthHint(from: property, into: &recording)
-                    Self.captureCellPaddingHint(from: property, into: &recording)
-                }
-                table?.recording = recording
+            if table?.recording != nil {
+                table?.recording?.commands.append(.inlineStyle(property))
                 return true
+            }
+
+            if pdf.mode.extent != nil, elementStack.last?.tagName == "tr", var hint = table?.hint {
+                Self.captureCellWidthHint(from: property, into: &hint)
+                Self.captureCellPaddingHint(from: property, into: &hint)
+                table?.hint = hint
             }
 
             var handled = false
@@ -345,22 +322,22 @@
 
         private static func captureCellWidthHint(
             from property: Any,
-            into recording: inout PDF.HTML.Render.Context.Table.Recording
+            into hint: inout PDF.HTML.Render.Context.Table.Column.Measure
         ) {
             guard let width = property as? W3C.CSS.Width else { return }
             if case .lengthPercentage(.percentage(.literal(let percent))) = width, percent >= 0 {
-                recording.currentCell.percent = PDF.HTML.Render.CSS.supported(percent)
+                hint.percent = PDF.HTML.Render.CSS.supported(percent)
             }
         }
 
         private static func captureCellPaddingHint(
             from property: Any,
-            into recording: inout PDF.HTML.Render.Context.Table.Recording
+            into hint: inout PDF.HTML.Render.Context.Table.Column.Measure
         ) {
             if case .lengthPercentage(.length(.length(let padding, .px)))? = property as? W3C.CSS.PaddingRight {
-                recording.currentCellPadding += max(0, PDF.HTML.Render.CSS.supported(padding))
+                hint.padding += max(0, PDF.HTML.Render.CSS.supported(padding))
             } else if case .lengthPercentage(.length(.length(let padding, .px)))? = property as? W3C.CSS.PaddingLeft {
-                recording.currentCellPadding += max(0, PDF.HTML.Render.CSS.supported(padding))
+                hint.padding += max(0, PDF.HTML.Render.CSS.supported(padding))
             }
         }
 
@@ -489,18 +466,6 @@
 
                 recording.pushedIsVoid.append(isTransparent)
                 if !isTransparent {
-
-                    if recording.elementDepth == 0 && tagName == "tr" {
-                        recording.startRow()
-                    }
-
-                    if recording.elementDepth == 1 && (tagName == "td" || tagName == "th") {
-                        recording.pushCell()
-                    }
-
-                    if recording.elementDepth > 1 && tagName == "tr" {
-                        recording.endLine()
-                    }
                     recording.elementDepth += 1
                 }
                 context.table?.recording = recording
@@ -653,20 +618,12 @@
                 }
                 recording.elementDepth -= 1
                 guard recording.elementDepth < 0 else {
-
-                    if recording.elementDepth == 1 {
-                        recording.popCell()
-                    }
-
-                    if recording.elementDepth == 0 {
-                        recording.isFirstRow = false
-                    }
                     recording.commands.append(.popElement(isBlock: isBlock))
                     context.table?.recording = recording
                     return
                 }
 
-                finalizeFirstRow(recording, context: &context)
+                finalize(recording, context: &context)
             }
 
             guard let scope = context.elementStack.popLast() else { return }
@@ -758,7 +715,9 @@
             pdf.layout.box.llx += (pdf.padding.left ?? .zero) - (padding.left ?? .zero)
             pdf.layout.box.urx -= (pdf.padding.right ?? .zero) - (padding.right ?? .zero)
             if let explicitWidth = pdf.constraint.width {
-                pdf.layout.box.urx = pdf.layout.box.llx + explicitWidth
+                if pdf.mode.extent == nil {
+                    pdf.layout.box.urx = pdf.layout.box.llx + explicitWidth
+                }
 
                 pdf.constraint.width = nil
             }
@@ -832,7 +791,7 @@
 
                     if context.pdf.page.exceeds(adding: rowHeight) {
 
-                        if tableCtx.hasRows {
+                        if tableCtx.rows > 0 {
                             HTML.Tag.Element<Never>.drawFragmentRightAndBottomBorders(
                                 tableCtx: tableCtx,
                                 fragmentStartY: tableCtx.currentFragmentStartY,
@@ -856,6 +815,10 @@
                         height: rowHeight
                     )
 
+                    let table = context.configuration.table
+                    let mayFill = (table.header != nil && tableCtx.hasHeaderCells) || table.stripe != nil
+                    tableCtx.rowPlace = mayFill && context.pdf.mode.extent == nil ? context.pdf.place() : nil
+
                     context.table = tableCtx
                 }
 
@@ -863,13 +826,16 @@
                 if var tableCtx = context.table {
                     tableCtx.startCell(
                         colspan: context.attributes["colspan"].map { .init(value: $0) } ?? 1,
-                        rowspan: context.attributes["rowspan"].map { .init(value: $0) } ?? 1
+                        rowspan: context.attributes["rowspan"].map { .init(value: $0) } ?? 1,
+                        isHeader: tagName == "th",
+                        addingColumns: context.pdf.mode.extent != nil
                     )
                     context.table = tableCtx
 
                     if let cell = tableCtx.cell {
+                        let isMeasuring = context.pdf.mode.extent != nil
                         let cellX = tableCtx.bounds.llx + cell.start
-                        let cellWidth = cell.end - cell.start
+                        let cellWidth = isMeasuring ? Self.unbounded : cell.end - cell.start
                         let cellPadding = tableCtx.cellPadding
                         let contentX = cellX + cellPadding.width
                         let contentWidth = cellWidth - cellPadding.width * 2
@@ -882,6 +848,12 @@
                             width: contentWidth,
                             height: contentHeight
                         )
+                        if isMeasuring {
+                            context.pdf.mode.extent = .init(
+                                origin: context.pdf.layout.box.llx,
+                                end: context.pdf.layout.box.urx
+                            )
+                        }
                         if tagName == "th" {
                             context.pdf.style.font = context.pdf.style.font.bold
                         }
@@ -1048,13 +1020,44 @@
 
     extension PDF.HTML.Render.Context {
 
-        private static func finalizeFirstRow(
+        private static var unbounded: ISO.`32000`.`2`.UserSpace.Width { .quantized(1_000_000) }
+
+        private static func measure(
+            _ recording: Table.Recording,
+            context: PDF.HTML.Render.Context
+        ) -> Table? {
+            var trial = context
+            trial.pdf.mode.measurement = true
+            trial.pdf.mode.extent = .init(origin: context.pdf.layout.box.llx, end: context.pdf.layout.box.urx)
+            trial.pdf.stream = .init()
+            trial.pdf.finished = []
+            trial.pdf.annotations = []
+            trial.pdf.layout.box.lly = recording.savedY
+            replay(recording.commands, context: &trial)
+            return trial.table
+        }
+
+        private static func finalize(
             _ recording: Table.Recording,
             context: inout PDF.HTML.Render.Context
         ) {
-            guard var tableCtx = context.table, !recording.columns.isEmpty else { return }
+            guard var tableCtx = context.table,
+                let measured = measure(recording, context: context),
+                !measured.columns.isEmpty
+            else { return }
 
-            let columns = recording.columns
+            let columns = measured.columns.map(\.measure)
+
+            if context.pdf.mode.extent != nil {
+                context.pdf.mode.extent?.include(
+                    line: columns.reduce(0) { $0 + max($1.maximum, $1.minimum).underlying },
+                    word: columns.reduce(0) { $0 + $1.minimum.underlying },
+                    from: tableCtx.bounds.llx,
+                    to: tableCtx.bounds.llx + tableCtx.bounds.width
+                )
+                return
+            }
+
             let totalWidth = tableCtx.bounds.width
             let uniformPercentHint = 100.0 / Double(columns.count)
 
@@ -1080,6 +1083,7 @@
                     return max(width, column.minimum)
                 }
             )
+            tableCtx.hasHeaderCells = measured.hasHeaderCells
             context.table = tableCtx
 
             context.pdf.layout.box.lly = recording.savedY
@@ -1237,6 +1241,17 @@
 
             let pageBrokeInRow = context.pdf.layout.box.lly < rowStartY
             let effectiveRowEndY = pageBrokeInRow ? context.pdf.layout.box.lly : rowEndY
+            if let place = tableCtx.rowPlace.take() {
+                context.pdf.underlay(
+                    tableCtx.bands(
+                        header: context.configuration.table.header,
+                        stripe: context.configuration.table.stripe
+                    ),
+                    at: place,
+                    top: rowStartY,
+                    bottom: effectiveRowEndY
+                )
+            }
             context.pdf.layout.box.lly = effectiveRowEndY
             tableCtx.currentFragmentEndY = effectiveRowEndY
             tableCtx.endRow()
@@ -1250,6 +1265,10 @@
             context.pdf.flush.inline()
 
             guard var tableCtx = context.table, let cell = tableCtx.cell.take() else { return }
+
+            if let extent = context.pdf.mode.extent {
+                tableCtx.measure(cell, extent: extent)
+            }
 
             let contentHeight =
                 (context.pdf.layout.box.lly - tableCtx.bounds.lly)

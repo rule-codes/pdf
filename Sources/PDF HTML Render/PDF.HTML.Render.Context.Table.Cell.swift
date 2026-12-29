@@ -16,6 +16,8 @@
             let end: ISO.`32000`.`2`.UserSpace.Width
 
             let height: WHATWG.HTML.RowSpan.Attribute
+
+            let isHeader: Bool
         }
     }
 #endif

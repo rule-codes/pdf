@@ -7,6 +7,8 @@
 
             let firstColumn: Int
 
+            let isHeader: Bool
+
             private var rows: Rows
 
             init?(_ cell: PDF.HTML.Render.Context.Table.Cell) {
@@ -18,6 +20,7 @@
                     self.rows = .count(height - 1)
                 }
                 self.firstColumn = cell.columns.lowerBound
+                self.isHeader = cell.isHeader
             }
         }
     }

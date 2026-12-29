@@ -13,6 +13,8 @@
             let end: ISO.`32000`.`2`.UserSpace.Width
 
             var span: Span?
+
+            var measure: Measure = .init()
         }
     }
 #endif

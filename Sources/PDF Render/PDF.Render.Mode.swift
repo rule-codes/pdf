@@ -11,6 +11,8 @@
 
             public var measurement: Bool = false
 
+            package var extent: Extent?
+
             public internal(set) var breaks: Int = 0
             public init() {}
         }

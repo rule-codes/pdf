@@ -113,15 +113,15 @@
         }
 
         @Test
-        func `a cell past the last column is drawn without a border of its own`() throws {
+        func `a row with more cells than the first draws each in a column of its own`() throws {
             let row = Drawing.element("tr", Drawing.element("td", [.text("A")]))
             let long = Drawing.element("tr", Drawing.element("td", [.text("B")]) + Drawing.element("td", [.text("C")]))
             var configuration = PDF.HTML.Render.Configuration()
             configuration.table.border.width = 1
             let drawing = try #require(try Drawing.pages(configuration: configuration, Drawing.element("table", row + long)).first)
             #expect(drawing.isAbove("A", "B"))
-            #expect(drawing.texts["C"] != nil)
-            #expect(drawing.lines.count == 6)
+            #expect(try #require(drawing.texts["B"]).x < #require(drawing.texts["C"]).x)
+            #expect(drawing.lines.count == 8)
         }
 
         private func height(from first: String, to second: String, in drawing: Drawing) throws -> Double {

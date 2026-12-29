@@ -19,7 +19,7 @@
             _ runs: [PDF.Render.Run],
             context: inout PDF.Render
         ) {
-            let actualText = buildActualText(from: runs)
+            let actualText = context.mode.extent == nil ? buildActualText(from: runs) : ""
             if !actualText.isEmpty {
                 context.beginMarked(.span, properties: [.actualText: .string(actualText)])
             }
@@ -191,8 +191,12 @@
         ) {
             let lines = Typesetting.lines(
                 of: state.words.map { Typesetting.Word(width: $0.width.underlying, gap: $0.gapAfter.underlying) },
-                within: measure
+                within: measure.map { $0 + rounding }
             )
+            if context.mode.extent != nil {
+                include(state.words, lines: lines, nowrap: measure == nil, context: &context)
+                return
+            }
             var bytes = state.lineBytes[...]
             var words = state.words[...]
             for line in lines {
@@ -211,6 +215,32 @@
                 }
                 words = words.dropFirst(line.count)
                 isFirstLine = false
+            }
+        }
+
+        private static var rounding: Double { 0.000_001 }
+
+        private static func include(
+            _ words: [WordDescriptor],
+            lines: [Range<Int>],
+            nowrap: Bool,
+            context: inout PDF.Render
+        ) {
+            let llx = context.layout.box.llx
+            let urx = context.layout.box.urx
+            for line in lines {
+                var width = 0.0
+                for word in words[line].dropLast() {
+                    width += word.width.underlying + word.gapAfter.underlying
+                }
+                var widest = 0.0
+                for word in words[line] {
+                    widest = max(widest, word.width.underlying)
+                }
+                if let last = words[line].last {
+                    width += last.width.underlying
+                }
+                context.mode.extent?.include(line: width, word: nowrap ? width : widest, from: llx, to: urx)
             }
         }
 
