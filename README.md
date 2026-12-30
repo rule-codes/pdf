@@ -4,7 +4,7 @@ Use this package for the PDF namespace that the PDF packages share.
 
 Class: composition.
 
-Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €1,000 a year.
+Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence), from €2,000 a year.
 
 ## Install
 
@@ -16,14 +16,6 @@ Licence: AGPL 3.0 only, or the [commercial licence](https://rule.codes/licence),
 Module `Either` here has the same name as the one of pointfreeco/swift-prelude; to use both, write:
 
 `.product(name: "Either", package: "swift-prelude", moduleAliases: ["Either": "PointFreeEither"])`
-
-Module `Lazy` here has the same name as the one of guillermomuntaner/Burritos; to use both, write:
-
-`.product(name: "Burritos", package: "Burritos", moduleAliases: ["Lazy": "BurritosLazy"])`
-
-Module `Storage` here has the same name as the one of supabase/supabase-swift; to use both, write:
-
-`.product(name: "Storage", package: "supabase-swift", moduleAliases: ["Storage": "SupabaseStorage"])`
 
 Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; to use both, write:
 
@@ -77,6 +69,7 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 ### PDF_Render
 
 - `Array.Content` (typealias)
+- `ISO.32000.2.Text.Content` (typealias)
 - `Never.Content` (typealias)
 - `Optional.Content` (typealias)
 - `PDF.Fallback` (enum)
@@ -97,14 +90,17 @@ Module `Tagged` here has the same name as the one of pointfreeco/swift-tagged; t
 - `PDF.Render.Line.Multiplier` (struct)
 - `PDF.Render.Link` (struct)
 - `PDF.Render.List` (enum)
+- `PDF.Render.List.Level` (struct)
 - `PDF.Render.List.State` (struct)
 - `PDF.Render.Margin` (struct)
+- `PDF.Render.Mark` (struct)
 - `PDF.Render.Marker` (enum)
 - `PDF.Render.Mode` (struct)
 - `PDF.Render.Outline` (struct)
 - `PDF.Render.Padding` (struct)
 - `PDF.Render.Page` (enum)
 - `PDF.Render.Rectangle` (struct)
+- `PDF.Render.Rectangle.Content` (typealias)
 - `PDF.Render.Reference` (struct)
 - `PDF.Render.Row` (struct)
 - `PDF.Render.Run` (struct)
