@@ -110,4 +110,8 @@
             }
         }
     }
+
+    extension PDF.Render.Element: Equatable where Tag: Equatable, Content: Equatable {}
+
+    extension PDF.Render.Element: Hashable where Tag: Hashable, Content: Hashable {}
 #endif

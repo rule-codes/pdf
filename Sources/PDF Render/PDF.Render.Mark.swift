@@ -89,4 +89,8 @@
             }
         }
     }
+
+    extension PDF.Render.Mark: Equatable {}
+
+    extension PDF.Render.Mark: Hashable {}
 #endif
