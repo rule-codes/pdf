@@ -23,7 +23,7 @@ let package = Package(
     dependencies: [
         .package(url: "https://github.com/rule-codes/product", branch: "main", traits: ["Macro"]),
         .package(url: "https://github.com/rule-codes/calendar", branch: "main", traits: [.trait(name: "Gregorian", condition: .when(traits: ["HTML"]))]),
-        .package(url: "https://github.com/rule-codes/iso", branch: "main"),
+        .package(url: "https://github.com/rule-codes/iso-publications", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-32000-2", branch: "main", traits: ["Flate"]),
         .package(url: "https://github.com/rule-codes/iso-14496-22", branch: "main"),
         .package(url: "https://github.com/rule-codes/iec-publications", branch: "main"),
@@ -64,7 +64,7 @@ let package = Package(
             dependencies: [
                 .product(name: "Product Macro", package: "product"),
                 .target(name: "PDF"),
-                .product(name: "ISO", package: "iso"),
+                .product(name: "ISO", package: "iso-publications"),
                 .product(name: "ISO 14496-22", package: "iso-14496-22"),
                 .product(name: "ISO 32000-2", package: "iso-32000-2"),
                 .product(name: "ISO 32000-2 Flate", package: "iso-32000-2"),
@@ -99,7 +99,7 @@ let package = Package(
         .testTarget(
             name: "PDF Render Tests",
             dependencies: [
-                .product(name: "ISO", package: "iso"),
+                .product(name: "ISO", package: "iso-publications"),
                 .product(name: "ISO 14496-22", package: "iso-14496-22"),
                 .product(name: "Byte", package: "byte"),
                 .product(name: "Direction", package: "direction"),
@@ -132,7 +132,7 @@ let package = Package(
                 .product(name: "ISO 32000-2 Graphics", package: "iso-32000-2", condition: .when(traits: ["HTML"])),
                 .product(name: "ISO 32000-2 Text", package: "iso-32000-2", condition: .when(traits: ["HTML"])),
                 .product(name: "ISO 32000-2 Interactive features", package: "iso-32000-2", condition: .when(traits: ["HTML"])),
-                .product(name: "ISO", package: "iso", condition: .when(traits: ["HTML"])),
+                .product(name: "ISO", package: "iso-publications", condition: .when(traits: ["HTML"])),
                 .product(name: "IEC", package: "iec-publications", condition: .when(traits: ["HTML"])),
                 .product(name: "IEC 61966-2-1", package: "iec-61966-2-1", condition: .when(traits: ["HTML"])),
                 .product(name: "Renderer Document", package: "renderer", condition: .when(traits: ["HTML"])),
@@ -172,7 +172,7 @@ let package = Package(
                 .product(name: "ISO 32000-2 Graphics", package: "iso-32000-2", condition: .when(traits: ["HTML"])),
                 .product(name: "ISO 32000-2 Text", package: "iso-32000-2", condition: .when(traits: ["HTML"])),
                 .product(name: "ISO 32000-2 Interactive features", package: "iso-32000-2", condition: .when(traits: ["HTML"])),
-                .product(name: "ISO", package: "iso", condition: .when(traits: ["HTML"])),
+                .product(name: "ISO", package: "iso-publications", condition: .when(traits: ["HTML"])),
                 .product(name: "Byte", package: "byte", condition: .when(traits: ["HTML"])),
                 .target(name: "PDF HTML Render"),
                 .product(name: "HTML", package: "html", condition: .when(traits: ["HTML"])),
