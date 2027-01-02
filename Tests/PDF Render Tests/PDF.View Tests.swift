@@ -8,6 +8,7 @@
     import Space
     import Testing
 
+    import PDF_Render_Test_Support
     @testable import PDF_Render
 
     @Suite
@@ -36,6 +37,11 @@
             try TwoLines._render(view, context: &context)
 
             #expect(!context.stream.data.isEmpty)
+        }
+
+        @Test
+        func `a text keeps the law of a view`() {
+            #expect(PDF.Render.Laws.renders(ISO.`32000`.`2`.Text("Hello, World!")))
         }
 
         @Test

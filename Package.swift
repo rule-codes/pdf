@@ -15,6 +15,7 @@ let package = Package(
         .library(name: "PDF", targets: ["PDF"]),
         .library(name: "PDF Render", targets: ["PDF Render"]),
         .library(name: "PDF HTML Render", targets: ["PDF HTML Render"]),
+        .library(name: "PDF Render Test Support", targets: ["PDF Render Test Support"]),
     ],
     traits: [
         .trait(name: "Render", description: "PDF Render: PDF pages laid out as composable views"),
@@ -96,9 +97,19 @@ let package = Package(
                 .product(name: "Typesetting", package: "typesetting"),
             ]
         ),
+        .target(
+            name: "PDF Render Test Support",
+            dependencies: [
+                .target(name: "PDF Render"),
+                .product(name: "ISO 32000-2", package: "iso-32000-2"),
+                .product(name: "ISO 32000-2 Graphics", package: "iso-32000-2"),
+                .product(name: "ISO 32000-2 Text", package: "iso-32000-2"),
+            ]
+        ),
         .testTarget(
             name: "PDF Render Tests",
             dependencies: [
+                .target(name: "PDF Render Test Support"),
                 .product(name: "ISO", package: "iso-publications"),
                 .product(name: "ISO 14496-22", package: "iso-14496-22"),
                 .product(name: "Byte", package: "byte"),
